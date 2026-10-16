@@ -1,0 +1,14 @@
+{
+  "application_build_id": "0x1E78F092",
+  "xsa_sha256": "6fb5837f722312da5972bcfc8f38427066bd09ee0f9f3da654800829a20dc996",
+  "software_directory": "_codex_cw5",
+  "reason": "Matched JTAG epoch11 and TCP HELLO; CW5 actual RF sequence passed 2026-10-14",
+  "verified_preflight": "reports/cw_sequence_upgrade/board_20261014/preflight.mat",
+  "rf_evidence": "reports/cw_sequence_upgrade/board_20261014/rf_run1/result.json",
+  "timing_status": "EXPERIMENTAL_SETUP_NOT_CLOSED",
+  "previous_software_directory": "_codex_k",
+  "signal_dac_current_requested_ua": 40000,
+  "signal_dac_current_readback_ua": 39987,
+  "software_manifest": "/home/ryangin/projects/DDS_Agility_NLFM/work/project/_codex_cw5/build_result.json",
+  "selection_scope": "previous deployed hardware, retained for diagnostics; no deployment performed"
+}

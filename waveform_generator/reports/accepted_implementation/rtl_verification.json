@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "records": [
+    {
+      "test": "tb_rf_envelope",
+      "log": "/home/ryangin/projects/DDS_Agility_NLFM/build/semantic_names_20261016_01/rtl_verification/xsim_tb_rf_envelope.log",
+      "results": [
+        "RF_ENVELOPE_CASE_PASS case=0 period_words=512 frames=8",
+        "RF_ENVELOPE_CASE_PASS case=1 period_words=512 frames=8",
+        "RF_ENVELOPE_CASE_PASS case=2 period_words=800 frames=7",
+        "RF_ENVELOPE_CASE_PASS case=3 period_words=800 frames=7",
+        "RF_ENVELOPE_CASE_PASS case=4 period_words=512 frames=8",
+        "RF_ENVELOPE_PASS cases=5 samples=774656 checks=1364514"
+      ]
+    },
+    {
+      "test": "tb_parallel_phase",
+      "log": "/home/ryangin/projects/DDS_Agility_NLFM/build/semantic_names_20261016_01/rtl_verification/xsim_tb_parallel_phase.log",
+      "results": [
+        "V108_COMPACT_HOT_BUFFER_PASS cases=7 words=800 values=25600 starts=4 lasts=4 max_prepare_cycles=50",
+        "V108_COMPACT_QUALITY_PASS words=800 values=25600 envelope_instances=1 extra_word_latency=3",
+        "V108_COMPACT_ILLEGAL_START_PASS good_words=9 rejected_word=9 control_restart=0 extra_word_latency=3",
+        "V108_COMPACT_FAULT_PIPELINE_PASS cases=5 good_words_before_amplitude_fault=8 extra_word_latency=3",
+        "V108_COMPACT_PHASE_PASS words=204241 values=6535712 reads=798 starts=5 lasts=5 negatives=3 max_prefetch_cycles=22 long_words=200000 pool_rows=128 agile_profiles=3",
+        "V108_COMPACT_LOCAL_START_PASS copies=32 parameter=1 rejected_starts=3 raw_scalar_tie=1"
+      ]
+    },
+    {
+      "test": "tb_frequency_hopping",
+      "log": "/home/ryangin/projects/DDS_Agility_NLFM/build/semantic_names_20261016_01/rtl_verification/xsim_tb_frequency_hopping.log",
+      "results": [
+        "CW_INTEGRATED_PASS points=256 codes=6 switches=13 loops=2 fault_reload=1 invalid_mode=1 final_markers=35 checks=491272"
+      ]
+    },
+    {
+      "test": "tb_rf_equivalence",
+      "log": "/home/ryangin/projects/DDS_Agility_NLFM/build/semantic_names_20261016_01/rtl_verification/xsim_tb_rf_equivalence.log",
+      "results": [
+        "RF_ENVELOPE_CASE_PASS case=0 period_words=512 frames=8",
+        "RF_ENVELOPE_CASE_PASS case=1 period_words=512 frames=8",
+        "RF_ENVELOPE_CASE_PASS case=2 period_words=800 frames=7",
+        "RF_ENVELOPE_CASE_PASS case=3 period_words=800 frames=7",
+        "RF_ENVELOPE_CASE_PASS case=4 period_words=512 frames=8",
+        "RF_ENVELOPE_PASS cases=5 samples=774656 checks=1364514",
+        "TIMING_CHANGE_SAMPLED_OUTPUT_MATCH checks=995064"
+      ]
+    }
+  ],
+  "scope": "Behavioral simulation; RF samples and envelopes are digital checks, no hardware or analog measurements."
+}

@@ -1,3 +1,15 @@
+# 当前工程：Linux 功能命名版本（2026-10-16）
+
+当前源目录为 [waveform_generator/](waveform_generator/)，从 [README](waveform_generator/README.md) 开始。MATLAB 入口为 `waveform_generator/start_waveform_control.m`；Vivado 重建入口为 `waveform_generator/tools/build_vivado.tcl`。当前已移除波形组捷变，保留最多 256 点 CW 码流/随机捷变频及普通脉冲波形。
+
+本次数字功能回归通过，400 MHz 所选实现 WNS −0.031 ns、TNS −3.455 ns，setup 尚未完全收敛；用户明确接受当前时序并要求保留收尾。hold、脉宽及 bus skew 检查通过。详见 [收尾记录](waveform_generator/docs/BUILD_ACCEPTANCE.md) 和 [原生报告](waveform_generator/reports/accepted_implementation/)。
+
+源快照对应本地提交 `3cbcbad5678f50b520faeed7a46836ea0ced6a20`。本次上传作为远端现有 main 的后续提交，保留远端历史和迁移包，不将独立本地快照伪装为原历史的延续。当前没有新 bitstream、未烧录、未启动板上 RF，JTAG 连接继续留空；active/pending 文件仅为历史身份记录。大型 DCP 不纳入 Git，保存位置与 SHA-256 见 [清单](waveform_generator/delivery/accepted_implementation.json)。
+
+以下均为先前迁移包的历史说明；目录、功能、固件、时序和运行状态以当前段及本次收尾记录为准。
+
+---
+
 # DDS_Agility_NLFM 最小迁移交接
 
 本包导出于2026-10-15，来自 `D:\vivado_workspace\DDS_Agility_NLFM` 当前工作文件（包含未提交修改），不是旧Git提交的重放。以本文件和 `delivery/active_software.json` 为准；旧AGENTS、脚本注释或文档中的三槽位、_codex_k、旧IP等是历史。原目录未删除、未修改镜像。本包不包含.git。

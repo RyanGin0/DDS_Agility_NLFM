@@ -1,0 +1,8 @@
+{
+  "upstream_repository": "https://github.com/RyanGin0/DDS_Agility_NLFM.git",
+  "exported_head": "ed2629ac229fc8ca15058295fa71ddc64bcec64b",
+  "export_was_clean_head": false,
+  "git_metadata_in_export": false,
+  "local_repository": "Independent normalized-source snapshot; no upstream ancestry asserted",
+  "source_state_record": "/home/ryangin/projects/DDS_Agility_NLFM/work/SOURCE_STATE.txt"
+}

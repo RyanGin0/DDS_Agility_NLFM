@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "bd_rename_only": true,
+  "identical_connectivity_addressing_ip_parameters": true,
+  "bd_metadata_differences": 42,
+  "dds_configuration_parameters_identical": 103,
+  "legacy_source_dependencies": 0,
+  "source_entries": 19,
+  "project_saved_reopened_and_validated": true
+}

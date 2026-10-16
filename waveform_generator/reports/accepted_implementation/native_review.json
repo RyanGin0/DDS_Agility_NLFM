@@ -1,0 +1,37 @@
+{
+  "reviewed_at": "2026-10-16T19:00:53.217446+08:00",
+  "scope": "reported_current_constraints_and_existing_findings",
+  "setup_closed": false,
+  "route_fully": true,
+  "drc": {
+    "errors": 0,
+    "critical_warnings": 0,
+    "warnings": 37
+  },
+  "methodology_warnings": 15,
+  "cdc_critical_rows": 18,
+  "cdc_critical_set_unchanged": true,
+  "findings": [
+    "Setup remains negative: WNS -0.031 ns, TNS -3.455 ns, 304 failing endpoints. User explicitly accepted this result.",
+    "Hold, pulse-width and all four bus-skew checks pass at the unchanged 400 MHz clock.",
+    "37 DRC warnings and 15 methodology warnings retained; no Error/Critical Warning DRC entries.",
+    "18 critical CDC rows exactly match the previous baseline after hierarchy renaming; CDC is not claimed clean.",
+    "External PL_SYSREF_P input and trigger1 output delay coverage remains incomplete; no fabricated constraints or waivers added.",
+    "Three-stage external trigger synchronizer route checks pass; no MTBF, input pulse-width or board RF acceptance claimed."
+  ],
+  "reviewed_report_sha256": {
+    "bus_skew.rpt": "96f3cee7afb69493537da40233a3f44d9c997a7d48b77f74ec356f668f1989c5",
+    "cdc.rpt": "933733050cc1f08ee4a113a11d3716976a2e7c1b4ed6ce90d33104973bbcd727",
+    "clocks.rpt": "b27af6b8d487a943f8dfa2a1e414480bbaf1ebabc4f872e1609365c143d17b28",
+    "constraints.xdc": "a012f944a7cdfdd03b1c4fc01fbba7ac6e7351db51db8a64406d4f502147e3ed",
+    "drc.rpt": "52e92256bb129970842c53800cdcd1ebacc4584cbe5c5c2f259b4a25d2849b4f",
+    "hold.rpt": "b3376d4136d5fca3528c59e81e06ae72be461c31d54f5b7db724d7d470fe261e",
+    "methodology.rpt": "2f4f8700cb3c36dd8f80b02b020a2d248f6f10a4a7482b7bea56d9de282efbbe",
+    "methodology_objects.tsv": "f337a24faa29f60ff7eb9a77235ec21f834d1fb22aca6264671b673ef6e59abc",
+    "negative_paths.tsv": "257201666cbbfaf319b47779f11f057145ed24b83d173d9b3fbeaf5fe7953d83",
+    "routing.rpt": "4f399f93eca3bf6f63fffad71646bb4b1f083dd1278b40c5c3971fa6f231eca2",
+    "setup.rpt": "d877ab9f3d46dc40df1afa2180bcf600b8632db13639ebb344b8ebb92e6802f0",
+    "timing_summary.rpt": "03ced0a45b3a065340c6a5adc7210cb95e8923e71f622905656691d37dcfaa7b",
+    "utilization.rpt": "6e3fe26e3e7e9f512200926a1e64a8ee094fdd715550426189456ec4d9f854a7"
+  }
+}

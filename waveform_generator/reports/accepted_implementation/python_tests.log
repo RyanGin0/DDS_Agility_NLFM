@@ -1,0 +1,27 @@
+test_both_disabled_and_nonlogical_rejected_before_transport (test_channel_enable.ChannelEnableTests.test_both_disabled_and_nonlogical_rejected_before_transport) ... ok
+test_crc_and_untrusted_slot_enable_rejected (test_channel_enable.ChannelEnableTests.test_crc_and_untrusted_slot_enable_rejected) ... ok
+test_default_packets_byte_identical_to_before_change (test_channel_enable.ChannelEnableTests.test_default_packets_byte_identical_to_before_change) ... ok
+test_quality_h_compensation_lut_preserved_when_one_channel_disabled (test_channel_enable.ChannelEnableTests.test_quality_h_compensation_lut_preserved_when_one_channel_disabled) ... ok
+test_retired_waveform_groups_rejected (test_channel_enable.ChannelEnableTests.test_retired_waveform_groups_rejected) ... ok
+test_single_channel_disable_preserves_waveform_and_gain (test_channel_enable.ChannelEnableTests.test_single_channel_disable_preserves_waveform_and_gain) ... ok
+test_stitch_requires_two_active_channels (test_channel_enable.ChannelEnableTests.test_stitch_requires_two_active_channels) ... ok
+test_cubic_phase_analytic_integral_and_fractional_delay (test_compact_compiler.LabCompilerTests.test_cubic_phase_analytic_integral_and_fractional_delay) ... ok
+test_declared_dac_frame_reference_preserves_packets (test_compact_compiler.LabCompilerTests.test_declared_dac_frame_reference_preserves_packets) ... ok
+test_exact_sample_advance_and_signed_rf_trim (test_compact_compiler.LabCompilerTests.test_exact_sample_advance_and_signed_rf_trim) ... ok
+test_full500_directions_zones_and_frequency_bound (test_compact_compiler.LabCompilerTests.test_full500_directions_zones_and_frequency_bound) ... ok
+test_quality500_existing_lut_and_fk_unchanged (test_compact_compiler.LabCompilerTests.test_quality500_existing_lut_and_fk_unchanged) ... ok
+test_quality_stitch_weights_preserved_and_schedule (test_compact_compiler.LabCompilerTests.test_quality_stitch_weights_preserved_and_schedule) ... ok
+test_rejects_unsupported_lab_scope (test_compact_compiler.LabCompilerTests.test_rejects_unsupported_lab_scope) ... ok
+test_removed_curve_rejected_in_all_current_compiler_entries (test_compact_compiler.LabCompilerTests.test_removed_curve_rejected_in_all_current_compiler_entries) ... ok
+test_schedule_late_one_word_guard_and_strict_deadline (test_compact_compiler.LabCompilerTests.test_schedule_late_one_word_guard_and_strict_deadline) ... ok
+test_waveform_group_mode_removed (test_compact_compiler.LabCompilerTests.test_waveform_group_mode_removed) ... ok
+test_invalid_mapping (test_dual_lo_quadratic.DualLoTest.test_invalid_mapping) ... ok
+test_shared_rf_trajectory (test_dual_lo_quadratic.DualLoTest.test_shared_rf_trajectory) ... ok
+test_full_recurrence_and_wire (test_global_quadratic.GlobalTest.test_full_recurrence_and_wire) ... ok
+test_reject_unsupported (test_global_quadratic.GlobalTest.test_reject_unsupported) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.700s
+
+OK
+GLOBAL500 split_samples=2262747 split_us=353.55421875 exact_state=True

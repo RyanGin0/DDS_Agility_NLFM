@@ -1,0 +1,6 @@
+#ifndef PROCESSOR_BOARD_CONFIG_H
+#define PROCESSOR_BOARD_CONFIG_H
+
+#define STDOUT_IS_PSU_UART
+#define UART_DEVICE_ID 0
+#endif

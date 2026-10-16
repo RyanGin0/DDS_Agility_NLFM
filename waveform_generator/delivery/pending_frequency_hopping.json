@@ -1,0 +1,16 @@
+{
+  "status": "OFFLINE_READY_NOT_PROGRAMMED",
+  "capability": "CWQ2",
+  "max_points": 256,
+  "max_codes": 256,
+  "application_build_id": "0x76187F15",
+  "software_manifest": "/home/ryangin/projects/DDS_Agility_NLFM/build/vitis_cw256_20261016_01/build_result.json",
+  "software_directory": "../../build/vitis_cw256_20261016_01",
+  "hardware_directory": "../../build/cw256_20261016_01/candidate",
+  "hardware_manifest": "../../build/cw256_20261016_01/artifact_hashes.json",
+  "timing_status": "WNS_TARGET_MET_SETUP_NOT_CLOSED",
+  "xsa_sha256": "85a2b46c0ec2e6e2fc22e34aa68c9b5616c91106852952f3b5b3e7a51104dda4",
+  "JTAG_connection": null,
+  "RF_measurement": "NOT_RUN",
+  "selection_scope": "previous matched offline image; final renamed design is not yet a deployable selection"
+}

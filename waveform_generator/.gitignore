@@ -1,0 +1,25 @@
+# Local tool bridge settings and caches
+.codex/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.asv
+
+# Rebuildable Vivado/Vitis output belongs in external build directories.
+.Xil/
+.vivado-ai/
+*.jou
+*.log
+*.dcp
+*.bit
+*.ltx
+*.xsa
+*.elf
+*.runs/
+*.cache/
+*.sim/
+*.hw/
+build/
+
+# Retain the small verification transcript as source-controlled evidence.
+!reports/accepted_implementation/python_tests.log

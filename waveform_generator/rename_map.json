@@ -1,0 +1,1163 @@
+{
+  "files": [
+    {
+      "old": "rtl/v1/v106_cdc_session.sv",
+      "new": "fpga/rtl/clock_domain_session.sv",
+      "reason": "RTL/module name describes its hardware role",
+      "original_sha256": "de979aae94ba3801c30ad9b6827959d9eef3e264d0fb001b1a2622978b54d922",
+      "sha256": "b68b7438f421c173df91664c1f9cce9a8aee93a060ac6aea88f055048a0e4e53"
+    },
+    {
+      "old": "rtl/v108/v108_control.sv",
+      "new": "fpga/rtl/waveform_command_decoder.sv",
+      "reason": "RTL/module name describes its hardware role",
+      "original_sha256": "bc8d2a3f6bd00ebb2fe019a055b6541b2d8d2716edacb7ab61f3221d10042a2a",
+      "sha256": "21d17ffd73117e5a6d635b48db6d626d052658e1c23e4a6717bdd84a5a89d9c8"
+    },
+    {
+      "old": "rtl/v108/v108_cw_sequence.sv",
+      "new": "fpga/rtl/cw_hop_controller.sv",
+      "reason": "RTL/module name describes its hardware role",
+      "original_sha256": "59c5e32125582965127e5b4187a73f8d490794b4ee984b490fbf2521b8ffb4b1",
+      "sha256": "d5cdb73675b4a9be3b5b1432e4fe15a9dc8b3e162fe8992946fa85fb54a52f8a"
+    },
+    {
+      "old": "rtl/v108/v108_pair_fanout.sv",
+      "new": "fpga/rtl/dac_stream_fanout.sv",
+      "reason": "RTL/module name describes its hardware role",
+      "original_sha256": "af4c0376844b5b16a095272a1186fad0955217452acea1b0147368536ddac3b1",
+      "sha256": "0f6e515d85fafc5004827262f5816d90a6c81f000beab407b24cdc194c8a256f"
+    },
+    {
+      "old": "rtl/v108/v108_phase_compact.sv",
+      "new": "fpga/rtl/parallel_phase_generator.sv",
+      "reason": "RTL/module name describes its hardware role",
+      "original_sha256": "1b9ba59c51058a4c32d7344b079870cc4afa63be29e420a291cd97c57253f47f",
+      "sha256": "50c9664cb1d0aea03c195368d3982b41a280088787faadf25fc7d3dc37b74f05"
+    },
+    {
+      "old": "rtl/v108/v108_wave_engine.sv",
+      "new": "fpga/rtl/waveform_engine.sv",
+      "reason": "RTL/module name describes its hardware role",
+      "original_sha256": "d09939712a3d05b666845876804e9ebb0aa7094432dcc076384d76920476dc80",
+      "sha256": "33deee8a3f9f7ac5f0126d284f534fd7291380b8059e3b6398d22bcc307adef0"
+    },
+    {
+      "old": "rtl/v108/v108_waveform_axi.sv",
+      "new": "fpga/rtl/waveform_axi_registers.sv",
+      "reason": "RTL/module name describes its hardware role",
+      "original_sha256": "444e0bc0b907eefb573ac81841626f3bd05c1345d05c60dfde68c5710f822f77",
+      "sha256": "916c594ab6f401b9277f9e22259a31653de4178340180c4f49f20584cadc951c"
+    },
+    {
+      "old": "rtl/integration/v106_waveform_axi_bd_adapter.v",
+      "new": "fpga/rtl/waveform_axi_adapter.v",
+      "reason": "RTL/module name describes its hardware role",
+      "original_sha256": "97e1a51c89cba7329dd16a5ba748e904c7165dbced0c211416596cb401c08408",
+      "sha256": "ebd041ea23c56e9f57d676b591e3367d3a6a2f2f8accadad7e398ceaffe4f148"
+    },
+    {
+      "old": "rtl/v108/v108_marker_gpio.sv",
+      "new": "fpga/rtl/rf_envelope_gpio.sv",
+      "reason": "RTL/module name describes its hardware role",
+      "original_sha256": "9bb7fad5fdf30576d634fc7e6b44f932d182b00e1c68fe287998650b959a5b5b",
+      "sha256": "d0d3c29cbf9c302df552578ab5c986e3a07d4ab251907026c4acad8a079807b6"
+    },
+    {
+      "old": "rtl/integration/v107_marker_gpio_bd_adapter.v",
+      "new": "fpga/rtl/rf_trigger_gpio_adapter.v",
+      "reason": "RTL/module name describes its hardware role",
+      "original_sha256": "1c9c4cc6229ebb68589b75eead0d4bc6b51a9277e9a3922ad042f57392dee285",
+      "sha256": "1ba3468ceb7be895317d803c1a09f1c178062d9d70c1b7ff32d21e13ec9079ff"
+    },
+    {
+      "old": "47DR_ADDA_PS.srcs/sources_1/new/diff_single_g.v",
+      "new": "fpga/rtl/differential_clock_buffer.v",
+      "reason": "RTL/module name describes its hardware role",
+      "original_sha256": "3c58fcc423522d4853e427ddefd21d75006d8c779dc1ef4a5b8abe72fd32ae0f",
+      "sha256": "7f6377da9eed38a259f9628b7c0eb0d1d4ebeb02af1ce8894924ebf1e13bf464"
+    },
+    {
+      "old": "47DR_ADDA_PS.srcs/sources_1/imports/new/MTS_CLK.v",
+      "new": "fpga/rtl/rfdc_sysref_bridge.v",
+      "reason": "RTL/module name describes its hardware role",
+      "original_sha256": "f221aebb69277d2560e66b0c7c77fe07e4dbb97aabe9500e037ddc2cffe76ae4",
+      "sha256": "b4dde2ef5851732eda0faea33c7ce48d4d0cc887bf4d8c314a6c9f820b8fefc7"
+    },
+    {
+      "old": "47DR_ADDA_PS.srcs/sources_1/new/debug_supervisor.v",
+      "new": "fpga/rtl/system_status_monitor.v",
+      "reason": "RTL/module name describes its hardware role",
+      "original_sha256": "950a4390b04412d8760ee2446082e725f045297a1af09176480e0298cf2f26e8",
+      "sha256": "20e50df6c1b91cb6a044b4eb890f5209aa83162fa8f8555aa3df7b7512e62eaa"
+    },
+    {
+      "old": "47DR_ADDA_PS.srcs/sources_1/new/ila_debug_pack.v",
+      "new": "fpga/rtl/supervisor_debug_signals.v",
+      "reason": "RTL/module name describes its hardware role",
+      "original_sha256": "74b4fb3378a9c0a35b335de2e47a25f0ea7193eb686fdb4732196c6080423d1a",
+      "sha256": "4ef506aaf4d48409112cc8087163ec85227429e27e891077e2bf4dbd181b33f7"
+    },
+    {
+      "old": "47DR_ADDA_PS.srcs/sources_1/new/myrftest.v",
+      "new": "fpga/rtl/waveform_generator_top.v",
+      "reason": "RTL/module name describes its hardware role",
+      "original_sha256": "d4daf596d91f9e6db0e83658ee088ae956762936b08242746b275f312d50d86b",
+      "sha256": "eb8e2bde743f3775e49db29a7548866026405a06e63344be97c5496d0416d4b5"
+    },
+    {
+      "old": "47DR_ADDA_PS.srcs/constrs_1/new/overvoltage_sign.xdc",
+      "new": "fpga/constraints/board_pins.xdc",
+      "reason": "Board pins or specific clock/CDC constraint",
+      "original_sha256": "27db2b1912e7118e80d91a46a53764247ad9b677504dd2ac65b5bfab8c056292",
+      "sha256": "ff9d895f34073823121d705a42421a0c90fb5a817629931b42a692334b88c9f4"
+    },
+    {
+      "old": "47DR_ADDA_PS.srcs/constrs_1/new/debug_ila_cdc.xdc",
+      "new": "fpga/constraints/debug_status_cdc.xdc",
+      "reason": "Board pins or specific clock/CDC constraint",
+      "original_sha256": "96a948ca1695f5ae6f44f5e240c445d5805a51a09d22754422856d1885bac34b",
+      "sha256": "27c151243c5129fc9c41691c2460b775c65b8330c47ca8f37a866a252eccb23a"
+    },
+    {
+      "old": "47DR_ADDA_PS.srcs/constrs_1/new/v106_root_clock.xdc",
+      "new": "fpga/constraints/pl_reference_clock.xdc",
+      "reason": "Board pins or specific clock/CDC constraint",
+      "original_sha256": "3483310cb592aab530aca118f53e88fff9e540d1b45d9304b7ff3c290f3ab74d",
+      "sha256": "1334b271ed22cf2ca035a9fdd3f025742ceb9ba8b2083f1120b3c42508ffb6d3"
+    },
+    {
+      "old": "47DR_ADDA_PS.srcs/constrs_1/new/v108_trigger_input.xdc",
+      "new": "fpga/constraints/external_trigger_cdc.xdc",
+      "reason": "Board pins or specific clock/CDC constraint",
+      "original_sha256": "21f7a7310614a286719a915f9022a30ad8c799d1f35c5784995afe771e61a720",
+      "sha256": "dddcf107da215ee3d194fb7f0479c185059c82ff92fc534c8290b3cd3aec22fd"
+    },
+    {
+      "old": "host/v108/compiler.py",
+      "new": "python/waveform_compiler/compiler.py",
+      "reason": "Current waveform compiler / compact plan / wire format",
+      "original_sha256": "d2400ee779e814b7a6ac9eba4ebb0efb4d8cf2c6bd227806e0a5196aaf934ab8",
+      "sha256": "adc6841741b2f4d4785c2d3cc0eeb5a8ae2589e01eb189c8a63e6fe4989228d8"
+    },
+    {
+      "old": "host/v108/lab.py",
+      "new": "python/waveform_compiler/compact_plan.py",
+      "reason": "Current waveform compiler / compact plan / wire format",
+      "original_sha256": "dea8a46daaf0912b299d94d41aa89e9fdadcc6bb538d2460211292db6f0aa975",
+      "sha256": "689a360cfe497f5de0d516f4f85c1e0e8390a6a94aeed21a92d712cd2c8b6af1"
+    },
+    {
+      "old": "host/v108/wire.py",
+      "new": "python/waveform_compiler/protocol.py",
+      "reason": "Current waveform compiler / compact plan / wire format",
+      "original_sha256": "7ec08c944e41238e407da3e00b359dfae85534df52d3343b610ad2c31dadea8e",
+      "sha256": "fb2d23a5cc4fe3509c70f375b928b8b480ef65db6e5bef504db2c20860b98fc5"
+    },
+    {
+      "old": "host/v108/global_quadratic.py",
+      "new": "python/waveform_compiler/quadratic_sweep.py",
+      "reason": "Current waveform compiler / compact plan / wire format",
+      "original_sha256": "935f9af781348fef180eb805256ae627a276a5d31efdcc8a48452d12f66600aa",
+      "sha256": "be7d6ee697cb6e367f3b4dc1e82fcf22a1f3445f1454cf4a9a7eba66db699fd7"
+    },
+    {
+      "old": "host/v108/__init__.py",
+      "new": "python/waveform_compiler/__init__.py",
+      "reason": "Current waveform compiler / compact plan / wire format",
+      "original_sha256": "eb39e23f1892d9eaf3ad97cd344d8baf5e39d1350fedc2bba9403b090bea776d",
+      "sha256": "eb39e23f1892d9eaf3ad97cd344d8baf5e39d1350fedc2bba9403b090bea776d"
+    },
+    {
+      "old": "matlab/analyze_saved_scope.m",
+      "new": "matlab/analyze_saved_scope.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "0743bc769de881c27c938ed31b64ccd4600fd2f8a8ff7a0fb5c2b04ca993e7e8",
+      "sha256": "21308659d8fd195d5947663f8674510c5fe92e2d9270b48a251198f5ddb4bddb"
+    },
+    {
+      "old": "matlab/dds_analysis_track.m",
+      "new": "matlab/capture_frequency_track.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "cde8809cf29138137eab068532d594c8ddd9e1063fa2cc7e76bb98673aca2bb7",
+      "sha256": "ecc436254f8b73ebffc2de99962bc1b96a5bc88ebacd388564c5a12eac2ecf83"
+    },
+    {
+      "old": "matlab/dds_chassis_lfm_profile.m",
+      "new": "matlab/wideband_lfm_profile.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "0771101cfe6acfac6168fdea6508b874abbe904c54f0295fd6a895c1d750cfa3",
+      "sha256": "a2e4e4e2249b7cce4031de6ba002fc129646f83a4f02185da7fded60454bfe47"
+    },
+    {
+      "old": "matlab/dds_control_config.m",
+      "new": "matlab/waveform_config.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "2fac83b272dcb2d9a0bf8f678a297a587e0e15ff8c9be75e80b4d31f9a942ebd",
+      "sha256": "82f29bdc7398f426d7fd02798cce203bbe0712e262b0c191b314ab6f0eb61a29"
+    },
+    {
+      "old": "matlab/dds_control_panel.m",
+      "new": "matlab/waveform_advanced_panel.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "351de7f418ac433eb7c1a3facf87b521f1d93e613e84ce36020d40762dd1da37",
+      "sha256": "b9dc6018f5bf53a6c0e7d6bf555363d949253d6ab1346105e51abd10b828e981"
+    },
+    {
+      "old": "matlab/dds_control_tools.m",
+      "new": "matlab/waveform_config_tools.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "1bec151fe05503c296a66ce5d7b6ca6f2986dcf82d8844329fb3e7ec947540e6",
+      "sha256": "1f1d8c932877fad111db2a4859c42cd2d425067cded646bb77069195d0f05032"
+    },
+    {
+      "old": "matlab/dds_control_workflow.m",
+      "new": "matlab/waveform_control_state.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "dfa3a9fe06b25fca2a53103c64eb2256d1fef2ee8939b05b59f5a5cdc6f444bc",
+      "sha256": "9c42f29a614efb369e5e9368e8fe7e3f81a9812780ed7de66f63ad464f5c38f1"
+    },
+    {
+      "old": "matlab/dds_cw_editor.m",
+      "new": "matlab/cw_hop_editor.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "3f25e68d3ea6ffd3dd1a4b16fa8c26a191aeecca70f9e7dd7a8f852a0be0bde2",
+      "sha256": "1a2d392d32a2d4983da9fa8386dc5d91150f09651ac7f3a188eb10ee5ede015f"
+    },
+    {
+      "old": "matlab/dds_cw_plan.m",
+      "new": "matlab/cw_hop_plan.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "314bd835e69966b8e4b54eb3600885985f44f58585ff2d3edd9b8c40468dd872",
+      "sha256": "d565047f964f130ff2592e693fe0c4991b5a60be43e30e5d804311f4d22d6fde"
+    },
+    {
+      "old": "matlab/dds_cw_sequence.m",
+      "new": "matlab/cw_hop_control.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "3a10834d5282289df8bb9a932b5731bdeb4899ff6edc1587565f9ef981ad64fc",
+      "sha256": "aa5105af1eebd92962a7e246b0c8ddab561b2e1323ad9fa8188b39209c25a0d4"
+    },
+    {
+      "old": "matlab/dds_cw_sequence_config.m",
+      "new": "matlab/cw_hop_connection.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "456c497088ffd3901e2a54cebca832d03f3db663549621a342ce34a758e07ff1",
+      "sha256": "efe4ec85a585c2cc55e591d06365719e61b53758f4aa6282cc8128da063f534f"
+    },
+    {
+      "old": "matlab/dds_cw_sequence_controls.m",
+      "new": "matlab/cw_hop_panel.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "296b83e91be8770c6b707e8826600c11100687c4e29e690f7ab883e85781ee17",
+      "sha256": "477388f7cc5adedd9498e3304e45e8e3aa3dcabea64262f6c172cfab9735e9ce"
+    },
+    {
+      "old": "matlab/dds_duallo_profile.m",
+      "new": "matlab/dual_lo_rf_profile.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "ac11351780a9583cb07b34816661729e4c033ac6d85e71122e7df396b934e047",
+      "sha256": "c28d65a2c74501c70fd35388cba6b12f053df170e22f46cfa853b226093f1b38"
+    },
+    {
+      "old": "matlab/dds_lab.m",
+      "new": "matlab/waveform_controller.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "71d162bce9b88618da4a85c87deb22851fe39d4130f46ffb23588060882db711",
+      "sha256": "a7786a01dfd873bd20e2fef7bdce3cb9de8dd1089524bcbafd633cc869b16ac4"
+    },
+    {
+      "old": "matlab/dds_rf_config.m",
+      "new": "matlab/rf_waveform_config.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "97453c672d66b617cd7275919fddec93a00a34f4e0ee0bff1b3be4a6551c74e9",
+      "sha256": "1313ad50865df070eb42b88d622683bb335bdf8344f9bce5740d39b3bf333902"
+    },
+    {
+      "old": "matlab/dds_waveform_panel.m",
+      "new": "matlab/waveform_control_panel.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "37f2dfbe36d114960b59d6a4ce70791e54a8338115535c1b9b3362677684cf3d",
+      "sha256": "a04638668213694be2af8972f0a0cd3c5e06fee700304e9ca116d4b5802df59c"
+    },
+    {
+      "old": "matlab/find_scope_file.m",
+      "new": "matlab/find_scope_file.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "a5a5d611d8f5cbf8ae9cac913f2f04484aee18f37ae6992bc2d2be545873e90d",
+      "sha256": "a5a5d611d8f5cbf8ae9cac913f2f04484aee18f37ae6992bc2d2be545873e90d"
+    },
+    {
+      "old": "matlab/lfm_analysis.m",
+      "new": "matlab/lfm_analysis.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "3d09c9560024b584cbbe8e155b7982198166cf912fa699f6f55b95c7821ab81d",
+      "sha256": "3d09c9560024b584cbbe8e155b7982198166cf912fa699f6f55b95c7821ab81d"
+    },
+    {
+      "old": "matlab/lfm_linearity_stft.m",
+      "new": "matlab/lfm_linearity_stft.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "913f4253cf5662c60f69fbc5b8fe9e9d16bb1d6f7d6a5fce838a3e1469e7293d",
+      "sha256": "913f4253cf5662c60f69fbc5b8fe9e9d16bb1d6f7d6a5fce838a3e1469e7293d"
+    },
+    {
+      "old": "matlab/lfm_toolkit_compression.m",
+      "new": "matlab/lfm_toolkit_compression.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "d1c75396cb5c670847b48f2963043f3e334c43044d4d685c7ce022d2f3c2b1f7",
+      "sha256": "d1c75396cb5c670847b48f2963043f3e334c43044d4d685c7ce022d2f3c2b1f7"
+    },
+    {
+      "old": "matlab/lfm_toolkit_linearity.m",
+      "new": "matlab/lfm_toolkit_linearity.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "a5faa4e30962748d7819fe9ee78e530bc7866df0ee3ba84867ae78ddbc05f1ba",
+      "sha256": "a5faa4e30962748d7819fe9ee78e530bc7866df0ee3ba84867ae78ddbc05f1ba"
+    },
+    {
+      "old": "matlab/nlfm_analysis.m",
+      "new": "matlab/nlfm_analysis.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "c1f54f8cfac748182ccfb00e2e390761202e7d75771e3e5e62fabf077173a3c4",
+      "sha256": "c1f54f8cfac748182ccfb00e2e390761202e7d75771e3e5e62fabf077173a3c4"
+    },
+    {
+      "old": "matlab/read_scope_segment.m",
+      "new": "matlab/read_scope_segment.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "f1029683a961c77a6b4b95625ed3c66a4d9a7c5f405ffb2801766ea9b3677a24",
+      "sha256": "f1029683a961c77a6b4b95625ed3c66a4d9a7c5f405ffb2801766ea9b3677a24"
+    },
+    {
+      "old": "matlab/scope_stft_track.m",
+      "new": "matlab/scope_stft_track.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "1e97ba3f910c21f52bed359deacac2902ba740f47f3354bf94315fcc2a1a10e8",
+      "sha256": "1e97ba3f910c21f52bed359deacac2902ba740f47f3354bf94315fcc2a1a10e8"
+    },
+    {
+      "old": "matlab/sha256_hex_compat.m",
+      "new": "matlab/sha256_hex_compat.m",
+      "reason": "Current MATLAB control, configuration, or capture analysis",
+      "original_sha256": "70bad3e89fe3f2a79dfb654ef7b9f0677ea83ebb8cbb9d8cb55434b92858311d",
+      "sha256": "70bad3e89fe3f2a79dfb654ef7b9f0677ea83ebb8cbb9d8cb55434b92858311d"
+    },
+    {
+      "old": "matlab/+wavev1/analyzeCapture.m",
+      "new": "matlab/+waveform/analyzeCapture.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "f5cb170a2925cb6ebdd1af88391b90a398b7de9e23b5e86f89a0512030180d54",
+      "sha256": "934e1980afae1f933016fc742ba9f274cc56eecd771174fd9a14c1edcf7b6e46"
+    },
+    {
+      "old": "matlab/+wavev1/bootHello.m",
+      "new": "matlab/+waveform/bootHello.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "f1d32651c6a5f99b9af167aebab93c3e54dc4bc935a81405f7492193fc9745ea",
+      "sha256": "fdd2aae23d05ed5e2f94cc3c61ca4e4e53ec27e43a8fad836219ed381b9d8c9a"
+    },
+    {
+      "old": "matlab/+wavev1/commandReceipt.m",
+      "new": "matlab/+waveform/commandReceipt.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "ecc089414cf82eaa2be55b873f7ef956fb7b73e1224d354ef32d8238f63076ef",
+      "sha256": "1d7e87f19923b84bdc69547dd062c3efd39ef5efb560152e5aa5dd1fdb9dc9d7"
+    },
+    {
+      "old": "matlab/+wavev1/compile.m",
+      "new": "matlab/+waveform/compile.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "0c61675aeed95a8e04bc1ee9fdf077d93f5da38f7ca356bb4b68712726f91fb7",
+      "sha256": "12775249b41adc8fd546252fd3bfc2ebe1dd11f447a6862a9f62243017a555b6"
+    },
+    {
+      "old": "matlab/+wavev1/control.m",
+      "new": "matlab/+waveform/control.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "1f5bd44c7b0b6ca73ee68bbe7b588ecddfa1bbbe2f74b72daebfc4685234a066",
+      "sha256": "e2dea930df385a62d9cbce7bf6f9e621a87dcfa3a998bf9792762285c81c6659"
+    },
+    {
+      "old": "matlab/+wavev1/example.m",
+      "new": "matlab/+waveform/example.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "ea58ccb136675cf66507b3e724b80937aee79fa28b8298952f1b15eb11a5f229",
+      "sha256": "ad4a11524364fffa1470c4020f08dec2972c3c64c28f4212dcdc6429cac70b0b"
+    },
+    {
+      "old": "matlab/+wavev1/exchange.m",
+      "new": "matlab/+waveform/exchange.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "d8cc00ae2d7075b79a62f2c64cd358993dd8752a84b2ad4d520b0e55c05c9e92",
+      "sha256": "ced3d7a5427e5a5c800b24d21f1c052c767bf98dffac87916e1a30f4b70d0957"
+    },
+    {
+      "old": "matlab/+wavev1/frame.m",
+      "new": "matlab/+waveform/frame.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "cf4b05d855f62804102dc0b2c340dedec38d70fbb719766931c2ced4d1708c1c",
+      "sha256": "a138625ec7c8306aac0a0e5dbb47d226262f61dcb9aad2180d03dc99de826b5c"
+    },
+    {
+      "old": "matlab/+wavev1/nyquist.m",
+      "new": "matlab/+waveform/nyquist.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "ed01fe5b014e4ce90e02f25700adcb5170fc65176f587717a0293c20fa5a27f9",
+      "sha256": "4b91ef47aa6d6644d5167758e5643bf8de58c3519f576fdd0c63ecc20b3a350f"
+    },
+    {
+      "old": "matlab/+wavev1/requireBuildIdentity.m",
+      "new": "matlab/+waveform/requireBuildIdentity.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "a1f76c350fe570eeecd6ee6800e49bae8bb399e0fd4f34f70afca8805bddc18b",
+      "sha256": "6724fe2a595b78817cd405d3062487178ddaee5cc9b31e37990176019023a928"
+    },
+    {
+      "old": "matlab/+wavev1/response.m",
+      "new": "matlab/+waveform/response.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "f2caade29a07b1ad277b03502ed9cdcfe645d1c856ff8591aa166ac83e7fdddc",
+      "sha256": "ffaedf167baeb708f3490d97592290044891698b140461b44a47543e707e1748"
+    },
+    {
+      "old": "matlab/+wavev1/run.m",
+      "new": "matlab/+waveform/run.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "ab4cf83fd3bfe46a7f3c71312313db32544448b15f97a33c1b08afa852adc0e0",
+      "sha256": "70350c14b3e0ea2a6e47a4ba82c7f7050cb8f9adaca77e87370f376beb76abf8"
+    },
+    {
+      "old": "matlab/+wavev1/scope.m",
+      "new": "matlab/+waveform/scope.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "6f5f5bd23b19af974b909816435b0edde763515a89b1fa8130dba36768630f79",
+      "sha256": "6813f20f2ee0a5b6aa782ddb244e336082b58bfa16dfd47b1b1609e8eda5374d"
+    },
+    {
+      "old": "matlab/+wavev1/scopeControl.m",
+      "new": "matlab/+waveform/scopeControl.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "0e27a083009b4e3f65cacf2b4a0620cebb18c65c456b3433c67ada917c7ddcdb",
+      "sha256": "25251343e837c26dcdfe574ac90b330583be672a5d7d02c8f9084d328fdd146f"
+    },
+    {
+      "old": "matlab/+wavev1/scopeErrors.m",
+      "new": "matlab/+waveform/scopeErrors.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "ffd38708f38b275299b6e16f3bf7c62022f1d086d303309dc873f0f988c20dc6",
+      "sha256": "82555e538ccf4efa475599a3d84bc6da7edcd88cea425de81e7536820f703880"
+    },
+    {
+      "old": "matlab/+wavev1/status.m",
+      "new": "matlab/+waveform/status.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "ada0311c825364ce9aeba77556147dc6c7131706fd063ba109a967982fd5a003",
+      "sha256": "ec14179b68cdeae708d4c10d7f8ca0eef47e98442375518ff844d3bcf335dc8f"
+    },
+    {
+      "old": "matlab/+wavev1/timings.m",
+      "new": "matlab/+waveform/timings.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "e06cb1ac829d939ca603c896a617fa91b6eea2a3e237f6f7b38ee339dab8541c",
+      "sha256": "984785c55194a643b017eedcb5a5819b8183ece8d9df0066cd70ed8cf9042a88"
+    },
+    {
+      "old": "matlab/+lfmquality/analyzeStitch.m",
+      "new": "matlab/+lfm_correction/analyzeStitch.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "5cb9be15f0ed2b717f3cfa4908f7a4a6839832be4c58f1b9b0a2b4f74bd9c9cb",
+      "sha256": "054a3c64acdb75887e75bf2a7e48dcfb2bc18d7fb77e9692960e469ee2c4e8e3"
+    },
+    {
+      "old": "matlab/+lfmquality/bindModel.m",
+      "new": "matlab/+lfm_correction/bindModel.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "eb0cc16899527cbc9c272fc0a4fa5eb71fe38e8ff9c85504a8796c9f0c686204",
+      "sha256": "53e9802d88cb93a440b8f26b33d00bda8a3ff57ecdf71e897bd98d34ac62d883"
+    },
+    {
+      "old": "matlab/+lfmquality/compareControls.m",
+      "new": "matlab/+lfm_correction/compareControls.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "a896b5b88bf365609304926427c89dab5d35939568003e3fd2f5ee09aa727413",
+      "sha256": "a896b5b88bf365609304926427c89dab5d35939568003e3fd2f5ee09aa727413"
+    },
+    {
+      "old": "matlab/+lfmquality/compilePairV108.m",
+      "new": "matlab/+lfm_correction/compileSampleAlignedPair.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "62a592164b8027d671167192c3e6cf3e67514afc5ad976bd4beae3ee448f7cb3",
+      "sha256": "d316199c029023a88f46569a2482cde4f65ca60bff6ce399dd518cf1fb66ce78"
+    },
+    {
+      "old": "matlab/+lfmquality/reference.m",
+      "new": "matlab/+lfm_correction/reference.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "6a0aaeb1d2a6b5643c2d8e48894473ef8d4f7059476324961bbb6719902c325d",
+      "sha256": "6a0aaeb1d2a6b5643c2d8e48894473ef8d4f7059476324961bbb6719902c325d"
+    },
+    {
+      "old": "matlab/+lfmquality/validateMapping.m",
+      "new": "matlab/+lfm_correction/validateMapping.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "468d7350795a693afae8aeda353992142dbc42abc07f0eb1aeb9b4dc2ead9f3a",
+      "sha256": "468d7350795a693afae8aeda353992142dbc42abc07f0eb1aeb9b4dc2ead9f3a"
+    },
+    {
+      "old": "matlab/+lfmquality/validatePhaseReference.m",
+      "new": "matlab/+lfm_correction/validatePhaseReference.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "f424609f4d9212c42b297a35af048c4656c425ee1c45fb5d4fee41b8cf53e1e5",
+      "sha256": "f424609f4d9212c42b297a35af048c4656c425ee1c45fb5d4fee41b8cf53e1e5"
+    },
+    {
+      "old": "matlab/+wp8a/build_manifest.m",
+      "new": "matlab/+correction_image/build_manifest.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "71ce172858586e1b8017beac885e4109b8a008dcff5db08c3d298e9b259f3284",
+      "sha256": "87bf210d78d4e5aebaad13a4618ca05d509978ba43cebb8a078458e34ab9f748"
+    },
+    {
+      "old": "matlab/+wp8a/crc32.m",
+      "new": "matlab/+correction_image/crc32.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "62f8412e925a4945603980d40500e9f061b1ed37b5934783b940ae8594fe02ea",
+      "sha256": "62f8412e925a4945603980d40500e9f061b1ed37b5934783b940ae8594fe02ea"
+    },
+    {
+      "old": "matlab/+wp8a/duration_to_channel_words.m",
+      "new": "matlab/+correction_image/duration_to_channel_words.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "b6a76235b1c6e30d05b934304253ada2bfbc02755fbde1ed1e944fb43a668e48",
+      "sha256": "b6a76235b1c6e30d05b934304253ada2bfbc02755fbde1ed1e944fb43a668e48"
+    },
+    {
+      "old": "matlab/+wp8a/is_duplicate_conflict.m",
+      "new": "matlab/+correction_image/is_duplicate_conflict.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "51eb921de226ce73bf9e948be037a6723d0140513da628b1d53952c062fdf66d",
+      "sha256": "51eb921de226ce73bf9e948be037a6723d0140513da628b1d53952c062fdf66d"
+    },
+    {
+      "old": "matlab/+wp8a/load_dpd_image.m",
+      "new": "matlab/+correction_image/load_dpd_image.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "5149e5e7794572f2f9310234a2ce28f96cbf1b2d09e2e0dd78eff622a5573c96",
+      "sha256": "0f8c7c597936a18c8d4a9072f8ce0763ed1cb97294cedfa49861b86c23a5f219"
+    },
+    {
+      "old": "matlab/+wp8a/make_artificial_lut.m",
+      "new": "matlab/+correction_image/make_artificial_lut.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "2a13c77070443916b143bd5f52826c06d92239bf5db7a9f1a5d7acccb1bef309",
+      "sha256": "9cebb1fc6568231917f95cba7b850595d07e4bae1ff9d246f4ed8b1c7ab3e064"
+    },
+    {
+      "old": "matlab/+wp8a/make_error_mutations.m",
+      "new": "matlab/+correction_image/make_error_mutations.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "a96aebf5781be27ae0554dd31cbb2733990eb5ef7f66e485cf54c2d0704e77f6",
+      "sha256": "8951d51d36216b538bcc83de226342a2df3144015b490c61a901022b24481152"
+    },
+    {
+      "old": "matlab/+wp8a/make_identity_lut.m",
+      "new": "matlab/+correction_image/make_identity_lut.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "e181df5217952f1274062da5732f37941f4720cdf09a30fa97c4eaf6b90ef0f6",
+      "sha256": "e181df5217952f1274062da5732f37941f4720cdf09a30fa97c4eaf6b90ef0f6"
+    },
+    {
+      "old": "matlab/+wp8a/pack_dpd_image.m",
+      "new": "matlab/+correction_image/pack_dpd_image.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "c8a2db968bb8aa36455b5ad659f61de572828927feee8bed83661295b8cd2e0c",
+      "sha256": "f98a948d5c28267dccd73036cc3a556bd8c22ac0af965aaef120edfc1d071197"
+    },
+    {
+      "old": "matlab/+wp8a/private/error_result.m",
+      "new": "matlab/+correction_image/private/error_result.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "9527e60eda2204d49d2b784214594cbdd9a1cd5af804bee7f6867426426c3968",
+      "sha256": "9527e60eda2204d49d2b784214594cbdd9a1cd5af804bee7f6867426426c3968"
+    },
+    {
+      "old": "matlab/+wp8a/private/get_u16le.m",
+      "new": "matlab/+correction_image/private/get_u16le.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "81cb926413fafd49f7d6a8d148b142c51d081a832302ec74d4d82997c1e16c14",
+      "sha256": "81cb926413fafd49f7d6a8d148b142c51d081a832302ec74d4d82997c1e16c14"
+    },
+    {
+      "old": "matlab/+wp8a/private/get_u32le.m",
+      "new": "matlab/+correction_image/private/get_u32le.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "3355c0db80bd64bb2aeeb69db51487f50420edaf587e12b8f95bef059788c517",
+      "sha256": "3355c0db80bd64bb2aeeb69db51487f50420edaf587e12b8f95bef059788c517"
+    },
+    {
+      "old": "matlab/+wp8a/private/header_crc.m",
+      "new": "matlab/+correction_image/private/header_crc.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "3b8ee5109a58306b8bc060318be909f87f5ec3095570113ec23e2fa03c3cb612",
+      "sha256": "2ce0b823ae844a9593337f16aebc3a07d18b61f8c926f07b97acd57179b5c1f6"
+    },
+    {
+      "old": "matlab/+wp8a/private/put_u16le.m",
+      "new": "matlab/+correction_image/private/put_u16le.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "fdc4acde1c56f8d6c6b93ab148288d20eb25381d79c7f141e6bc22339ed9f0e2",
+      "sha256": "fdc4acde1c56f8d6c6b93ab148288d20eb25381d79c7f141e6bc22339ed9f0e2"
+    },
+    {
+      "old": "matlab/+wp8a/private/put_u32le.m",
+      "new": "matlab/+correction_image/private/put_u32le.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "1a3b52fd09b17a52507bd61d2101acbf810034b3d50ec0c39e013bca3b7fb391",
+      "sha256": "1a3b52fd09b17a52507bd61d2101acbf810034b3d50ec0c39e013bca3b7fb391"
+    },
+    {
+      "old": "matlab/+wp8a/private/require_integer.m",
+      "new": "matlab/+correction_image/private/require_integer.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "3a98186eaa5fbcd59fa5a1bbfcc67e3c0ddfab6715c4d64f140a87eb5aab2e34",
+      "sha256": "3a98186eaa5fbcd59fa5a1bbfcc67e3c0ddfab6715c4d64f140a87eb5aab2e34"
+    },
+    {
+      "old": "matlab/+wp8a/private/sha256_hex.m",
+      "new": "matlab/+correction_image/private/sha256_hex.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "f9fe5fa788526968f2e50c79d1fe1d796e53e8cdad0464f3a21699faaf12f137",
+      "sha256": "f9fe5fa788526968f2e50c79d1fe1d796e53e8cdad0464f3a21699faaf12f137"
+    },
+    {
+      "old": "matlab/+wp8a/private/status_name.m",
+      "new": "matlab/+correction_image/private/status_name.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "05769631be7e72684c749f3fdf3a55fa9afb9a62034e24a020e51feb39d17688",
+      "sha256": "05769631be7e72684c749f3fdf3a55fa9afb9a62034e24a020e51feb39d17688"
+    },
+    {
+      "old": "matlab/+wp8a/private/success_result.m",
+      "new": "matlab/+correction_image/private/success_result.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "8415e653eb9146ff95b3491e3d96b59e67047ead6b510605d0f6d197016b4f8d",
+      "sha256": "8415e653eb9146ff95b3491e3d96b59e67047ead6b510605d0f6d197016b4f8d"
+    },
+    {
+      "old": "matlab/+wp8a/private/words_to_bytes.m",
+      "new": "matlab/+correction_image/private/words_to_bytes.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "2a160c9ba14a6c75e93a846c8647c68a0007e65c42114448a6f1cb585356789a",
+      "sha256": "2a160c9ba14a6c75e93a846c8647c68a0007e65c42114448a6f1cb585356789a"
+    },
+    {
+      "old": "matlab/+wp8a/s32_to_wire_u32.m",
+      "new": "matlab/+correction_image/s32_to_wire_u32.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "b4c723898d72420d9e273efcac87fff59dbabb0fe2138be1e1cf4e5c0108a045",
+      "sha256": "b4c723898d72420d9e273efcac87fff59dbabb0fe2138be1e1cf4e5c0108a045"
+    },
+    {
+      "old": "matlab/+wp8a/save_dpd_image.m",
+      "new": "matlab/+correction_image/save_dpd_image.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "9cd8039225f504faab3467b2819edb50c843cb144ee9efc0cc421ec13053a823",
+      "sha256": "d70db93b032908067e7b286281a78ec61122bda2f7dfcd886d13ae21ac3077f0"
+    },
+    {
+      "old": "matlab/+wp8a/structural_lut_length.m",
+      "new": "matlab/+correction_image/structural_lut_length.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "1987026132cca6c6773894ccd6d0f12336dcbe5814a5744a3a4442189cece8d2",
+      "sha256": "cd3c4f6c13f919ec46766b1d4da2de16719a5e0fb5df06b7685214ac97c2fc31"
+    },
+    {
+      "old": "matlab/+wp8a/unpack_dpd_image.m",
+      "new": "matlab/+correction_image/unpack_dpd_image.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "475e6ec9233e80966dfded0764d4a5b9951d3e535ea518444c66cd7b0808a8d2",
+      "sha256": "987ace257e6410cf36de8fe9a4e7ca49e9a6463a1505fe0fec4d3a6e427e0fd9"
+    },
+    {
+      "old": "matlab/+wp8a/validate_config.m",
+      "new": "matlab/+correction_image/validate_config.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "43269cd79bbe16789d8dc685c36ca9ea77d9a27afbb83ea83d0e352163e18824",
+      "sha256": "43269cd79bbe16789d8dc685c36ca9ea77d9a27afbb83ea83d0e352163e18824"
+    },
+    {
+      "old": "matlab/+wp8a/validate_frame.m",
+      "new": "matlab/+correction_image/validate_frame.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "1a1b6a6d5abd8f6eb52268b80c181cf99bf51320b50a37ba153df9db24d26320",
+      "sha256": "43af569d2955fd9d757690e21fc9bbac8397b8d8d437002b0e75f0882d10d492"
+    },
+    {
+      "old": "matlab/+wp8a/wire_u32_to_s32.m",
+      "new": "matlab/+correction_image/wire_u32_to_s32.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "d6be196d7d7f09ff3d58bc44bf0dc1fadc7f1b57249f0a75969f79f4127860e5",
+      "sha256": "d6be196d7d7f09ff3d58bc44bf0dc1fadc7f1b57249f0a75969f79f4127860e5"
+    },
+    {
+      "old": "matlab/+wp8b/chooseHold.m",
+      "new": "matlab/+link_correction/chooseHold.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "8ed4d748c6a1d7215401c2dbd3020673253a77ad1653a9465c5578862dd2c1b2",
+      "sha256": "261ec576e0a541497844bcb0240ee407439a6622e3eadbed16c91c4c31d8e0ea"
+    },
+    {
+      "old": "matlab/+wp8b/compileChannel.m",
+      "new": "matlab/+link_correction/compileChannel.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "767aac603ce4492e777ca262438cf84ff1f500c3e2c55eda5c602838d333d2c8",
+      "sha256": "1a57829877bcc21a9f47f2444347d26fa76d872e09000b8c9f15dc74e1a3b4fa"
+    },
+    {
+      "old": "matlab/+wp8b/evaluateLink.m",
+      "new": "matlab/+link_correction/evaluateLink.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "bbc7027dc5b1fcfc532a449dd409b925c2634f846d6d84adbc0a3c77191c0a56",
+      "sha256": "39a3f48ba6bda7cd95739150e78c2e637a583be03edabcdee9f0885a4b151f67"
+    },
+    {
+      "old": "matlab/+wp8b/identifyLink.m",
+      "new": "matlab/+link_correction/identifyLink.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "6cb069e0675306b72412d9b63e7dd0ae04c8b8215eed242e369f06ac97e0e73b",
+      "sha256": "9c69923a28cfe18a9a0921e1a00949b54eda60fec8461c5cdaf6f3d85e4cf26b"
+    },
+    {
+      "old": "matlab/+wp8b/inputDigest.m",
+      "new": "matlab/+link_correction/inputDigest.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "e9763f0bfe38133a7917e9b174287f7a834c48158889686fc0a84e41671493ff",
+      "sha256": "e9763f0bfe38133a7917e9b174287f7a834c48158889686fc0a84e41671493ff"
+    },
+    {
+      "old": "matlab/+wp8b/linkModel.m",
+      "new": "matlab/+link_correction/linkModel.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "f890edfd553e997de365834f83160d8cffc43e8a0be5c5daa69697dabec0cfad",
+      "sha256": "f890edfd553e997de365834f83160d8cffc43e8a0be5c5daa69697dabec0cfad"
+    },
+    {
+      "old": "matlab/+wp8b/private/prepareHoldScreen.m",
+      "new": "matlab/+link_correction/private/prepareHoldScreen.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "15bec529bea9b4b4c5515102e07e18a160921141d4bc37951235aad873149339",
+      "sha256": "b182b998dc6765a97c4b51c27d87b031b1ee1c6c30812d9f3f960832ce1e5f87"
+    },
+    {
+      "old": "matlab/+wp8b/private/rejectHoldScreen.m",
+      "new": "matlab/+link_correction/private/rejectHoldScreen.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "3900cecae1e7fb4d26f144b99bfed4ea26357523cb6236de1d4126ec986254bc",
+      "sha256": "3900cecae1e7fb4d26f144b99bfed4ea26357523cb6236de1d4126ec986254bc"
+    },
+    {
+      "old": "matlab/+wp8b/provenanceJson.m",
+      "new": "matlab/+link_correction/provenanceJson.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "7764d39aba7b1531aa2d9a2d20e909cddb00a12c09377cbbddee7090a094e2e7",
+      "sha256": "4a7ae3ec131f324209b6d2992ec71e2f552ade420b657ebf9169a9d8719a3663"
+    },
+    {
+      "old": "matlab/+wp5/applyPhase.m",
+      "new": "matlab/+dac_math/applyPhase.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "decc49cef51fc743cf6a51a8ccab6c24047060f5dee7878986d41bbf7ff46711",
+      "sha256": "3a84e579feed2b4d4ee11acf18579a7cad5f2ee3662563cee5ea33d73a801fff"
+    },
+    {
+      "old": "matlab/+wp5/gain.m",
+      "new": "matlab/+dac_math/gain.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "5c4808679e9f3af0271c9391cf96baa2edcad1aae25c0646f2d33371c80ac4ab",
+      "sha256": "7c59ac9b3b8e1a319ca2d2c3b1f0067388f63be474c525155ab6d062e861f401"
+    },
+    {
+      "old": "matlab/+wp5/quantizeAmplitude.m",
+      "new": "matlab/+dac_math/quantizeAmplitude.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "682f399e1ea359464a16a3be64aa0bc7634a4be5d5c4b7c011bc49c4c29600cb",
+      "sha256": "1baa95a848905a636699a14dc733b3121574d6ff154429fc5cd62a9608c03056"
+    },
+    {
+      "old": "matlab/+wp5/quantizePhase.m",
+      "new": "matlab/+dac_math/quantizePhase.m",
+      "reason": "Function-named MATLAB package for current math, protocol, or correction",
+      "original_sha256": "b14ecab1b5f41530217b12b330c74f11d441ebaad2b5aea54b26b77423445c90",
+      "sha256": "5528d19b483e06a42cd1913e73891d7caa1c0035566677e5b6d8b9ecd83361d5"
+    },
+    {
+      "old": "PS/Test/src/dpd_lut_memtest.c",
+      "new": "processor/src/correction_ram_selftest.c",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "64c8b8f98d1c2e4b87f0fb9df93485b9dbbf7313fd40bd0288ff85f631955ee5",
+      "sha256": "1432121a86f7f8f1f010c67085afd78477459cd9d053f4fecab1fd3a245156c4"
+    },
+    {
+      "old": "PS/Test/src/dpd_lut_memtest.h",
+      "new": "processor/src/correction_ram_selftest.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "13408a54c9537b98c986faa9b5be7908ccae215a03f7542c3325eb02e468f7f7",
+      "sha256": "bfb8705cf8048aab224b9ffec34d70dd6a0c2c614ffd1a9308185d61169ca15a"
+    },
+    {
+      "old": "PS/Test/src/dpd_netif.c",
+      "new": "processor/src/ethernet_interface.c",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "275d3fc771d87eb1169c561a76793d552f8d8db484877e6666b0d7e3667d17d3",
+      "sha256": "cb8e2f7b981ac2e5eb69f44530326e8aa0f97358d85d1cdbb47cb260b89be05b"
+    },
+    {
+      "old": "PS/Test/src/dpd_netif.h",
+      "new": "processor/src/ethernet_interface.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "1580de6b25c7b5b0af59a963f0764c252c9a366d3c2cd294ac416829d815221e",
+      "sha256": "0547b045527b05e2d2c1ef04b3dcf508460067aadf7973a8fdbaa79c23252d20"
+    },
+    {
+      "old": "PS/Test/src/dpd_protocol.c",
+      "new": "processor/src/waveform_protocol.c",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "916640dc33b49a3cf7f615254ccaf5171abeeec1ecad274df4b8329c14f033ac",
+      "sha256": "2cbb73ee4a310269656dbc4c37569b48e247c4d9baca87e0ed9af5d01af548e8"
+    },
+    {
+      "old": "PS/Test/src/dpd_protocol.h",
+      "new": "processor/src/waveform_protocol.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "da1c330699786e50f489574f13698dda07f29f8f8a0b6357fda0157d416be206",
+      "sha256": "6e8e289c562d2862e2c2df1526df463dd865d9fac11af861b1703b454188d2cc"
+    },
+    {
+      "old": "PS/Test/src/dpd_tcp.c",
+      "new": "processor/src/waveform_tcp_server.c",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "095d659389eddd29c5f4a9be6f8e0a0974bc4b8f72de6a0a6b749bc7d7347b28",
+      "sha256": "d05582fda3cd27a47b89fb658a62071606c4ab7d89ca0c380531897b3088b2ca"
+    },
+    {
+      "old": "PS/Test/src/dpd_tcp.h",
+      "new": "processor/src/waveform_tcp_server.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "fd690fd9c18aeeadc2a0bf6c550397ee3f3a3fde9c3635e95f480d837085e196",
+      "sha256": "189ede8967fdb1d5205a1e716a5214a253db0666052b5099db8c09d987e39229"
+    },
+    {
+      "old": "PS/Test/src/dpd_transaction.c",
+      "new": "processor/src/correction_transaction.c",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "ff906a0731810a46280e46bf30e66074ec34589e7e63d5f05435e8e2ff6cfcd5",
+      "sha256": "cd4e5a183d8f55051fb2f9ea456c7a1ed17619f31d8b93fed7a36b7edcdb8346"
+    },
+    {
+      "old": "PS/Test/src/dpd_transaction.h",
+      "new": "processor/src/correction_transaction.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "5753eba31cf97a5ce154febb3c92703b659a5f1e4e19a197711e2d8abe85ef5c",
+      "sha256": "260adec666054021a78a58cb6375517175193335c98462846bd0ac328b3e6ff6"
+    },
+    {
+      "old": "PS/Test/src/dpd_transaction_platform.c",
+      "new": "processor/src/correction_device_adapter.c",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "5ceac86780da0b4c8949fb6c08d80d80a2f179f122248d850c2eeb31e4216e4b",
+      "sha256": "942def33ef644303e03108f239c8e7f77d3dcc8f59c5141e263424d02c80b4cc"
+    },
+    {
+      "old": "PS/Test/src/dpd_transaction_platform.h",
+      "new": "processor/src/correction_device_adapter.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "0351866239b9f54f475b28344a860acbcd1aa30633a50c027a9e83877f7bcdd2",
+      "sha256": "e79208cc4e18aa9543613eef9e3d4ad6d66afeb6e5b924d09acf8e5ed268ee37"
+    },
+    {
+      "old": "PS/Test/src/lfm_dpd_ctrl.c",
+      "new": "processor/src/correction_controller.c",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "faf8b4874faaab1068fe97059cee63ad8db54563575abc770f7c5abbb64117b4",
+      "sha256": "e9b56d1d94d18e409b20dc8359cad4834e8ccebd213a3ad8c27d0c6c049506a5"
+    },
+    {
+      "old": "PS/Test/src/lfm_dpd_ctrl.h",
+      "new": "processor/src/correction_controller.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "8f0512c5be4ba2f29e29eb8ce69652b357061814f3a39bad5049561933016e23",
+      "sha256": "a526fb3857883693585af320f780e157d038b45495136ea2f2eb52172b6aa27e"
+    },
+    {
+      "old": "PS/Test/src/lfm_dpd_hw_map.h",
+      "new": "processor/src/correction_register_map.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "d9a52a856553f98ceed7e8f8d25a0e3f899f80d0fa61e9f46b90ed4c705e76bd",
+      "sha256": "32de451bfeef26d9464afa63073326c9faefa7594e436d0738e8a777637e5be5"
+    },
+    {
+      "old": "PS/Test/src/lmk_pin_status.c",
+      "new": "processor/src/clock_chip_status.c",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "33fdc511481b929ab27b7e3abe77448519b0c2f74e878339c252081c86526905",
+      "sha256": "c2a081483e668b7f11860f053c17204496b81c799cfde209ea90efa3136d89ee"
+    },
+    {
+      "old": "PS/Test/src/lmk_pin_status.h",
+      "new": "processor/src/clock_chip_status.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "1cd202b97dad4e298069575b6c5f23eaaa4a973d435a7c005a3016bdaa3c8511",
+      "sha256": "00106b6d49ac3e8fee6633ab708d1c7521ae728bda870b3b4f17c7c194e8a519"
+    },
+    {
+      "old": "PS/Test/src/main.c",
+      "new": "processor/src/waveform_server_main.c",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "a53084fe57548047d05ba0bbd8a36cfa6548017751e1d02ecb9223827812b7c6",
+      "sha256": "84934917553e591cd6f8c25227fa4f030ac94bf67c893d16bfe8add82a197b41"
+    },
+    {
+      "old": "PS/Test/src/platform.c",
+      "new": "processor/src/processor_platform.c",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "d417c35ea4a283aa4a4a5b43362d05b024668b7eb1d2da2fe4c87c0ac8610d6c",
+      "sha256": "3c4a9bc26593093cb061e4d8500993a820a5243539e5df91cae0989ed2783b09"
+    },
+    {
+      "old": "PS/Test/src/platform.h",
+      "new": "processor/src/processor_platform.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "9253c4a945340271c4479ae34af2a16b5f4aab84bb62722b6691b1ad5a21a93a",
+      "sha256": "ce612efced9ea5b589fc677cbe001978402d939fbde7792057ddc905a604656a"
+    },
+    {
+      "old": "PS/Test/src/platform_config.h",
+      "new": "processor/src/processor_board_config.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "020b306a2b08d0cafbd8cb49778409224c5ba02dcb238b00604a274046db1bec",
+      "sha256": "2b7e7ea29ce9ced01820bd7af0e83e481783f12bd6ccce358bb4458883d29051"
+    },
+    {
+      "old": "PS/Test/src/sig_data0.h",
+      "new": "processor/src/dac_channel0_reference.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "0474ff8c19429b7464df7e80a465cb5d551566916c520d9631a92398f018043c",
+      "sha256": "079bb6c12cd0c14a3a88829a549698f73f59383c3a243e6bd39f7632baa25148"
+    },
+    {
+      "old": "PS/Test/src/sig_data1.h",
+      "new": "processor/src/dac_channel1_reference.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "443a7eebbfb54fe9b5adbd21f076b3881cc4234af850db6b6639696865c6488c",
+      "sha256": "17d71efd9f1256a04a0129e30905f900b100eaef1248be9e3f157280744d7d35"
+    },
+    {
+      "old": "PS/Test/src/spi_ctrl.c",
+      "new": "processor/src/clock_chip_spi.c",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "7bde01a23bc1292d811915b3e25920ab1ec06a2ca85a0a4dceee4be6f38d4e42",
+      "sha256": "58f4f9bc5a18593379f630370d3d2da23615f9da6705c65764a9350d95801f4a"
+    },
+    {
+      "old": "PS/Test/src/spi_ctrl.h",
+      "new": "processor/src/clock_chip_spi.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "84c705b3cbb97fe6f0607c42f565fcae5068436e3f9fa619b398c17da63881e3",
+      "sha256": "a38aef1637257054577138e2b2246e481847035825b184114793ce0ccafa4dfb"
+    },
+    {
+      "old": "PS/Test/src/v106_epoch.c",
+      "new": "processor/src/boot_epoch.c",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "25d097e8ee09ae88d161decd9b9b02094df8d287e94320e473c878bbdfb3fdcf",
+      "sha256": "e9e0f64dc1b9e157f858887073ccdfa04b30d8c7d9217b1497682224175b4411"
+    },
+    {
+      "old": "PS/Test/src/v106_epoch.h",
+      "new": "processor/src/boot_epoch.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "032bcb0fad35d098548770eb1362eab825547bf1c62fda3778753ff0527e0ab6",
+      "sha256": "d4f0e58327c807916849d3ac83240bf1601ed6631ddf95a9d0f23c23e4e54702"
+    },
+    {
+      "old": "PS/Test/src/v106_hal.c",
+      "new": "processor/src/waveform_hw_access.c",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "df09e07395942d7657b84bffe585969cc77585d1fe6f2031e5c399972dcfe1cd",
+      "sha256": "f34edf41f663f891f60a9675c78d8a46beb215cc0aaff787482fbbb27fa7b1d0"
+    },
+    {
+      "old": "PS/Test/src/v106_hal.h",
+      "new": "processor/src/waveform_hw_access.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "2dfe495c84fcb6fe6c899e520c7b116a88c52966de45e0617b66025cb9a67ee9",
+      "sha256": "a899e7c00fe733f239da8e061933fa23075c41049b649b3c5147223c6000afc8"
+    },
+    {
+      "old": "PS/Test/src/v106_platform.c",
+      "new": "processor/src/waveform_device.c",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "f9cc7c6cce5d4e850c084b6187704a83bb64077f3100a59a2bcffbadc7454f4d",
+      "sha256": "09c2b686e1b5b648d9f71f8d60f9f065df7d50f164bf6ca253ef714f27891717"
+    },
+    {
+      "old": "PS/Test/src/v106_platform.h",
+      "new": "processor/src/waveform_device.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "4a315a3c9e497093da83066b562fcdc8a97ad4811ccb287d2dbd3f71f00087ca",
+      "sha256": "a498d47c6aa9f6c731be2d87d4c37fc51cb8fb43ef3cc109d5906703f7dc9d94"
+    },
+    {
+      "old": "PS/Test/src/v106_registers.h",
+      "new": "processor/src/waveform_mailbox_registers.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "d60b49f11d8de7848897f70cad6ff83e66de4654b91eb36bd9b5d89049e89b89",
+      "sha256": "216557526cce611bd1f2a4c9ad9bb3becda6b45d46ae23682d5a79a76519d9a1"
+    },
+    {
+      "old": "PS/Test/src/v1_control.c",
+      "new": "processor/src/waveform_runtime.c",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "13f2fe09cce30294715c8b751ddb9d79cbfcb72e37e3e34aa2a672b1b8ddae43",
+      "sha256": "7d0326541653a4374f681eb82c7d299ae6c72b1c340358667a5496dd711c2a36"
+    },
+    {
+      "old": "PS/Test/src/v1_control.h",
+      "new": "processor/src/waveform_runtime.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "2e52c8f3d662a26a61deb6043f051a662124e91f1837d5cc8cd94200986371df",
+      "sha256": "4a9c4f9c8e66b6df4d595c37f594bfc0b1e26c722e8d475e75609b7c3e8fea37"
+    },
+    {
+      "old": "PS/Test/src/v1_sdt_compat.h",
+      "new": "processor/src/processor_device_tree.h",
+      "reason": "Processor service, device driver, protocol, or memory layout",
+      "original_sha256": "100935b2a7fe5bc8ddce825a52373b0da80666baf43178362444636b460b6831",
+      "sha256": "4c7cbe18a5cb5a95a3788fae6d98a7c9f359cced3ee4ec5cce70ab7fd84ee679"
+    },
+    {
+      "old": "reports/chassis_duallo_20261013/lfm_normal_compensation_after_cw/compensated/shape_correction_candidate.mat",
+      "new": "models/dual_lo_lfm_compensation.mat",
+      "reason": "Existing measured link compensation model",
+      "original_sha256": "009977c483b20323b6d25aeaaddbd593ccf21c624a57d9cf93a84c03e81b9db9",
+      "sha256": "009977c483b20323b6d25aeaaddbd593ccf21c624a57d9cf93a84c03e81b9db9"
+    }
+  ],
+  "identifiers": {
+    "v108_waveform_axi_core": "waveform_axi_registers",
+    "v106_waveform_axi": "waveform_axi_adapter",
+    "v108_wave_engine": "waveform_engine",
+    "v108_quality_lut_banked": "channel_correction_memory",
+    "v108_phase_compact": "parallel_phase_generator",
+    "v108_cw_sequence": "cw_hop_controller",
+    "v108_pair_fanout": "dac_stream_fanout",
+    "v108_control": "waveform_command_decoder",
+    "v106_cdc_session": "clock_domain_session",
+    "v107_marker_gpio_bd": "rf_trigger_gpio_adapter",
+    "v108_marker_gpio": "rf_envelope_gpio",
+    "diff_single_g": "differential_clock_buffer",
+    "MTS_CLK": "rfdc_sysref_bridge",
+    "ila_supervisor_debug_pack": "supervisor_debug_signals",
+    "ila_dac_debug_pack": "dac_debug_signals",
+    "dds_compiler_0": "dds_sine_generator",
+    "myrftest": "waveform_generator_top",
+    "design_1_wrapper_i": "u_waveform_system",
+    "design_1_wrapper": "waveform_system_wrapper",
+    "design_1_i": "waveform_system_i",
+    "design_1": "waveform_system",
+    "wavev1": "waveform",
+    "wp8a": "correction_image",
+    "wp8b": "link_correction",
+    "wp5": "dac_math",
+    "lfmquality": "lfm_correction",
+    "compilePairV108": "compileSampleAlignedPair",
+    "dds_waveform_panel": "waveform_control_panel",
+    "dds_control_panel": "waveform_advanced_panel",
+    "dds_control_config": "waveform_config",
+    "dds_control_tools": "waveform_config_tools",
+    "dds_control_workflow": "waveform_control_state",
+    "dds_lab": "waveform_controller",
+    "dds_rf_config": "rf_waveform_config",
+    "dds_duallo_profile": "dual_lo_rf_profile",
+    "dds_chassis_lfm_profile": "wideband_lfm_profile",
+    "dds_analysis_track": "capture_frequency_track",
+    "dds_cw_sequence_controls": "cw_hop_panel",
+    "dds_cw_sequence_config": "cw_hop_connection",
+    "dds_cw_sequence": "cw_hop_control",
+    "dds_cw_plan": "cw_hop_plan",
+    "dds_cw_editor": "cw_hop_editor",
+    "WaveV1": "Waveform",
+    "debug_supervisor": "system_status_monitor"
+  },
+  "bd_cells": {
+    "v106_waveform_axi_0": "waveform_control",
+    "v107_marker_gpio_0": "rf_trigger_gpio",
+    "ila_v106_wave": "waveform_debug_ila",
+    "lab_wave_heartbeat": "wave_clock_monitor",
+    "MTS_CLK_0": "rf_reference_inputs",
+    "clk_wiz_0": "sample_clock_generator",
+    "debug_supervisor_0": "system_status_monitor",
+    "ila_supervisor_100m": "system_status_ila",
+    "ila_supervisor_debug_pack_0": "system_debug_signals",
+    "ps8_0_axi_periph": "processor_axi_interconnect",
+    "rst_ps8_0_96M": "processor_reset",
+    "usp_rf_data_converter_1": "rf_data_converter",
+    "zynq_ultra_ps_e_0": "processing_system",
+    "AD_RST": "adc_stream_reset",
+    "DA_RST": "dac_stream_reset",
+    "wave_gen32_0": "waveform_stream"
+  },
+  "processor_file_roles": {
+    "v106_hal": "waveform_hw_access",
+    "v106_platform": "waveform_device",
+    "v106_epoch": "boot_epoch",
+    "v106_registers": "waveform_mailbox_registers",
+    "v1_control": "waveform_runtime",
+    "v1_sdt_compat": "processor_device_tree",
+    "dpd_transaction_platform": "correction_device_adapter",
+    "dpd_transaction": "correction_transaction",
+    "dpd_lut_memtest": "correction_ram_selftest",
+    "dpd_wp6_board_test": "correction_hardware_selftest",
+    "lfm_dpd_ctrl": "correction_controller",
+    "lfm_dpd_hw_map": "correction_register_map",
+    "dpd_netif": "ethernet_interface",
+    "dpd_protocol": "waveform_protocol",
+    "dpd_tcp": "waveform_tcp_server",
+    "spi_ctrl": "clock_chip_spi",
+    "lmk_pin_status": "clock_chip_status",
+    "platform_config": "processor_board_config",
+    "platform": "processor_platform",
+    "sig_data0": "dac_channel0_reference",
+    "sig_data1": "dac_channel1_reference",
+    "main": "waveform_server_main",
+    "lscript": "processor_memory"
+  },
+  "excluded_files": [
+    {
+      "old": "PS/Test/src/dpd_wp6_board_test.c",
+      "new": "processor/src/correction_hardware_selftest.c",
+      "reason": "Legacy separate-register board self-test or obsolete pre-SDT linker script; not used by current compact waveform hardware",
+      "original_sha256": "1f6e6b9844e40a90d54db7b0754567a17524dd2affaa1336a9a1a0a003a7f33e",
+      "sha256": "1f6e6b9844e40a90d54db7b0754567a17524dd2affaa1336a9a1a0a003a7f33e",
+      "action": "excluded_from_current_sources"
+    },
+    {
+      "old": "PS/Test/src/dpd_wp6_board_test.h",
+      "new": "processor/src/correction_hardware_selftest.h",
+      "reason": "Legacy separate-register board self-test or obsolete pre-SDT linker script; not used by current compact waveform hardware",
+      "original_sha256": "f13f10fd95ce656d98ecf8ad9abd914a9f8100540d458a675aedc27e9a593a65",
+      "sha256": "f13f10fd95ce656d98ecf8ad9abd914a9f8100540d458a675aedc27e9a593a65",
+      "action": "excluded_from_current_sources"
+    },
+    {
+      "old": "PS/Test/src/lscript.ld",
+      "new": "processor/src/processor_memory.ld",
+      "reason": "Legacy separate-register board self-test or obsolete pre-SDT linker script; not used by current compact waveform hardware",
+      "original_sha256": "fc331e7d640dbfcbd15ed93c7b2da7ed9ea5ba779423ae12d130b84f8c555eeb",
+      "sha256": "fc331e7d640dbfcbd15ed93c7b2da7ed9ea5ba779423ae12d130b84f8c555eeb",
+      "action": "excluded_from_current_sources"
+    }
+  ],
+  "hash_updated_at": "2026-10-16T17:52:46.423611+08:00"
+}
