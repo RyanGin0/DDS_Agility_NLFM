@@ -1,0 +1,12 @@
+# Experiment records and generated validation output
+/app/data/
+/app/logs/
+/app/tests/results/
+# Machine-local MATLAB state
+/app/runtime/matlab_preferences/
+# Generated caches
+__pycache__/
+*.pyc
+*.pyo
+*.asv
+*.slxc
