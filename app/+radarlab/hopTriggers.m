@@ -1,6 +1,9 @@
 function q=hopTriggers(c,q)
 %HOPTRIGGERS Associate monitor falling edges with the scope trigger t=0.
 % A low pulse spanning two chunks is one pulse, never two independent edges.
+for name={'hop_trigger_times_s','hop_all_trigger_times_s','hop_trigger_evidence'}
+ if isfield(q,name{1}),q=rmfield(q,name{1});end
+end
 if ~strcmp(q.mode,'HOP') || ~isfield(c,'metadata') || ~isstruct(c.metadata) || ...
  ~isfield(c.metadata,'channels') || ~isfield(q,'scope_capture_ch2') || ~isequal(q.scope_capture_ch2,true),return,end
 channels=c.metadata.channels;if ~iscell(channels),return,end
@@ -16,16 +19,24 @@ if ~all(isfield(z,{'time_s','voltage_v','axis_interval_s'})),return,end
 y=z.voltage_v;t=z.time_s;
 if ~isnumeric(y) || ~isreal(y) || ~isvector(y) || ~isnumeric(t) || ~isreal(t) || ~isvector(t) || numel(y)~=numel(t) || isempty(y),return,end
 period=field(q,'dwell_s',NaN);dt=z.axis_interval_s;
-if ~finitePositive(period) || ~finitePositive(dt),return,end
+if ~finitePositive(dt),return,end
 policy=radarlab.analysisPolicy(q);N=numel(y);low=Inf;high=-Inf;
-% Preserve the original every-64th-sample threshold, without a long copy.
+% Inspect every sample in bounded chunks so short monitor pulses are retained.
 for first=1:policy.chunk_samples:N
- last=min(N,first+policy.chunk_samples-1);firstSample=1+ceil((first-1)/64)*64;
- sample=double(y(firstSample:64:last));
+ last=min(N,first+policy.chunk_samples-1);
+ sample=double(y(first:last));
  if ~isempty(sample),low=min(low,min(sample));high=max(high,max(sample));end
 end
 if ~isfinite(low) || ~isfinite(high) || high-low<.1,return,end
-level=low+.3*(high-low);runStart=0;previousLow=false;previousEligible=-Inf;
+level=low+.3*(high-low);
+if ~finitePositive(period)
+ period=estimatePeriod(t,y,dt,level,policy);
+ if ~finitePositive(period),return,end
+ q.dwell_s=period;q=radarlab.hopTriggers(c,q);
+ if isfield(q,'hop_trigger_evidence'),q.hop_trigger_evidence.period_source='measured_monitor_edges';end
+ return
+end
+runStart=0;previousLow=false;previousEligible=-Inf;
 detected=0;anchored=false;anchorCount=0;retained=zeros(policy.max_hop_edges,1);retainedCount=0;
 previousTime=-Inf;
 for first=1:policy.chunk_samples:N
@@ -68,3 +79,33 @@ q.hop_trigger_evidence=struct('source',sprintf('CAPTURE_CH%d',monitor), ...
 end
 function yes=finitePositive(x),yes=isnumeric(x) && isreal(x) && isscalar(x) && isfinite(x) && x>0;end
 function value=field(s,name,fallback),if isfield(s,name),value=s.(name);else,value=fallback;end,end
+
+function period=estimatePeriod(t,y,dt,level,policy)
+% Require a contiguous train around t=0; never fill in missing trigger edges.
+period=NaN;edges=zeros(policy.max_hop_edges,1);widths=edges;count=0;
+previousLow=false;runStart=0;previousTime=-Inf;
+for first=1:policy.chunk_samples:numel(y)
+ last=min(numel(y),first+policy.chunk_samples-1);
+ tx=double(t(first:last));block=double(y(first:last));
+ if any(~isfinite(tx)) || any(~isfinite(block)) || tx(1)<=previousTime || (isfinite(previousTime) && abs(tx(1)-previousTime-dt)>dt*.01) || any(abs(diff(tx)-dt)>dt*.01),return,end
+ previousTime=tx(end);mask=block(:)<level;change=diff([previousLow;mask]);
+ for index=reshape(find(change~=0),1,[])
+  at=first+index-1;
+  if change(index)==1
+   runStart=at;
+  elseif runStart>1
+   edge=double(t(runStart));
+   if edge<=0,count=0;end
+   if count<policy.max_hop_edges
+    count=count+1;edges(count)=edge;widths(count)=(at-runStart)*dt;
+   end
+  end
+ end
+ previousLow=mask(end);
+end
+if count<257 || edges(1)>0,return,end
+intervals=diff(edges(1:257));candidate=median(intervals);
+if candidate<=0 || edges(1)<-candidate || any(abs(intervals-candidate)>max(.02*candidate,2*dt)),return,end
+if any(widths(1:257)<.02*candidate | widths(1:257)>.3*candidate),return,end
+period=candidate;
+end

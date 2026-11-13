@@ -151,15 +151,6 @@ catch err
  out.state='UNKNOWN';out.operation_id=op;out.error=err.message;out.T_host_s=toc(started);
 end
 out.receipt=session.receipt;out.received=~isempty(session.receipt) && session.receipt.received;
-% An optional diagnostic read cannot revoke an already validated terminal ACK.
-if ismember(action,["switch_profile","switch_group","measure_switch"]) && strcmp(out.state,'CONFIRMED')
- try
-  out.PL_timing=waveform.timings(cfg,op);
- catch diagnostic
-  out.PL_timing=struct('available',false,'T_switch_digital_s',NaN,'T_gap_s',NaN, ...
-   'T_switch_RF_s',NaN,'error',diagnostic.message);
- end
-end
 out.T_UI_s=toc(uiStarted);
 end
 function value=next(value)

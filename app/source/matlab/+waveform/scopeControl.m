@@ -117,6 +117,8 @@ for c=channels(:).'
         'coupling',enum(io.query([base 'INPut?']))); %#ok<AGROW>
 end
 s.channels=rows;waveform.scopeErrors(io.query(':SYSTem:ERRor?'));
+positive(s.timebase_scale_s);positive(s.sample_rate_hz);
+validateattributes(s.acquire_points,{'numeric'},{'scalar','finite','integer','positive'});
 end
 
 function cmds=validateSettings(s,profile)
@@ -180,7 +182,7 @@ if isfield(s,'raw_acquisition')
             end
         end
         autoPoints=(ischar(s.acquire_points) || isstring(s.acquire_points)) && strcmpi(s.acquire_points,'AUTO');
-        if ~autoPoints,validateattributes(s.acquire_points,{'numeric'},{'scalar','integer','positive','<=',1e8});end
+        if ~autoPoints,validateattributes(s.acquire_points,{'numeric'},{'scalar','integer','>=',128,'<=',profile.manual_points_limit});end
         add(':ACQuire:MODE','RTIMe');add(':ACQuire:INTerpolate',0);
         add(':ACQuire:SRATe',s.sample_rate_hz);
         add(':ACQuire:POINts:AUTO',double(autoPoints));
@@ -210,7 +212,17 @@ if requireBit(reply,what)~=1,error('Waveform:ScopeReply','%s not confirmed.',wha
 end
 function verify(reply,expected,command)
 if isnumeric(expected)
-    actual=number(reply);ok=abs(actual-expected)<=max(1e-15,abs(expected)*1e-6);
+    actual=number(reply);
+    % These acquisition settings are selected from instrument-supported steps.
+    % Return the final readback to the controller; enums and trigger settings
+    % still require an exact acknowledgement.
+    quantized=ismember(upper(command),{':ACQUIRE:SRATE?',':ACQUIRE:POINTS?',':TIMEBASE:SCALE?'});
+    if quantized
+        ok=actual>0;
+        if strcmpi(command,':ACQuire:POINts?'),ok=ok && actual==fix(actual);end
+    else
+        ok=abs(actual-expected)<=max(1e-15,abs(expected)*1e-6);
+    end
 else
     actual=enum(reply);a=canonical(actual);b=canonical(expected);ok=strcmp(a,b);
 end

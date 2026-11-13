@@ -20,6 +20,8 @@ assert(~isempty(model) && ~any(ismember(model,[char(0),char(10),char(13),','])),
 profile=struct('model',model,'driver','keysight_infiniium', ...
     'channel_count',[],'nominal_bandwidth_hz',[],'input_modes',{{}}, ...
     'clip_query',false,'bandwidth_query',false,'signal_channel',1);
+% Host driver bound for manually requested memory depth.
+profile.manual_points_limit=1e8;
 switch upper(model)
     case 'UXR0134A'
         profile.channel_count=4;
@@ -43,7 +45,7 @@ switch upper(model)
         assert(all(isfield(p,required)),'Waveform:ScopeModel', ...
             'New Infiniium models require driver, channel_count, nominal_bandwidth_hz and input_modes.');
 end
-names=setdiff(fieldnames(profile),{'model'});
+names=setdiff(fieldnames(profile),{'model','manual_points_limit'});
 for k=1:numel(names)
     name=names{k};
     if isfield(p,name),profile.(name)=p.(name);end

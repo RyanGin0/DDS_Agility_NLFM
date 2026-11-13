@@ -184,9 +184,7 @@ def _compile(cfg, correction):
             raise ValueError('coherent stitch requires both channels enabled; turn stitch off for single-channel observation')
         target=None;t=None;target_source='shared'
         if stitching:
-            t=group.get('target') if mode=='AGILE' else None
-            if t is None or t==[]:t=stitch.get('target')
-            else:target_source='group'
+            t=stitch.get('target')
             if not isinstance(t,dict):raise ValueError('stitch requires an RF target for each group or a shared fallback')
             target=Curve(t.get('kind','LFM'),t.get('shape','quadratic'),decimal(t['start_hz'],'target start'),decimal(t['stop_hz'],'target stop'),
                          decimal(t['duration_s'],'target duration'),decimal(t.get('phase0_rad',0),'target phase')/(2*PI),decimal(t.get('origin_s',0),'target origin'))
@@ -237,7 +235,6 @@ def _compile(cfg, correction):
         if max_fourth:
             maximum_h=(D('0.8')/360*384/max_fourth).sqrt().sqrt()
             mesh=min(mesh,max(1,int((maximum_h*FC).to_integral_value(rounding=ROUND_FLOOR))))
-        group_rows=[]
         for ci,ch in enumerate(channels):
             kind=ch['kind'];shape=ch.get('shape',cfg.get('nlfm',{}).get('shape','quadratic'))
             if comp and kind not in ('CW','LFM'):raise ValueError('QUALITY raw F/K requires CW/LFM')
@@ -372,7 +369,6 @@ def _compile(cfg, correction):
                 if old[1:4]!=(totalwords,fword,kval&0xffffffff):raise ValueError('correction F/K/sample width mismatch')
                 lut_hold,lut_length,lut_offset=old[4:7]
             profile_kind=kind if comp else output_kind
-            profile_shape=shape if comp else output_shape
             profiles.append(wire.profile(pid,ci,{'CW':1,'LFM':0,'NLFM':2}[profile_kind],totalwords,
                                          seg_offset,len(local_segments),local_segments[0]['phase'],fword,(kval&0xffffffff) if comp else 0,lut_offset,lut_length,lut_hold))
             row=dict(group_id=gid,descriptor_id=pid,channel=ci,enabled=enabled[ci],kind=output_kind,shape=output_shape,sample_count=widths[ci],words=totalwords,
@@ -397,7 +393,7 @@ def _compile(cfg, correction):
                            dac_start_hz=str(dac_f[0]),dac_last_sample_hz=str(dac_f[1]),dac_end_hz=str(dac_f[2]),
                            requested_kind=kind,requested_shape=shape,
                            requested_start_MHz=str(ch['start_MHz']),requested_stop_MHz=str(ch['stop_MHz']))
-            group_rows.append(row);rows.append(row)
+            rows.append(row)
         slots.append(wire.slot(gi,duration,[2*gid,2*gid+1],[s//16 for s in starts],[s%16 for s in starts],[(n-1)%16+1 for n in widths],enabled))
     cfg=dict(cfg,compensation=comp)
     packet=wire.frame(profiles,slots,segments,cfg,lut);wire.unpack(packet)

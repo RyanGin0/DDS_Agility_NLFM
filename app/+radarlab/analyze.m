@@ -74,7 +74,7 @@ r.parameters.window='periodic Hann';r.parameters.window_samples=N;r.parameters.n
 r.parameters.sampling_rate_hz=fs;
 r.parameters.window_resolution_hz=fs/N;r.parameters.hop_samples=diff(starts);r.parameters.minimum_peak_to_median_db=12;
 r.metrics.valid_trajectory_fraction=mean(good);
-if sum(good)<5 || (mean(good)<.5 && ~(currentRecord && mode=="NLFM")),r.status='算法未能可靠提取';r.warnings{end+1}='频谱峰显著性/能量/连续性不足';return,end
+if sum(good)<5 || (mean(good)<.5 && ~(currentRecord && ismember(mode,["LFM","NLFM"]))),r.status='算法未能可靠提取';r.warnings{end+1}='频谱峰显著性/能量/连续性不足';return,end
 if mode=="HOP",r=hops(r,cfg,good);return,end
 explicitOrigin=isfield(cfg,'analysis_origin_explicit') && cfg.analysis_origin_explicit;
 if currentRecord && mode=="NLFM" && ~explicitOrigin
@@ -90,18 +90,30 @@ if currentRecord && mode=="NLFM" && ~explicitOrigin
   if ~r.integrity.valid,return,end
   r.warnings{end+1}=sprintf('NLFM自动对齐：实测脉冲起点 %.6f us（原始时间轴）；仅平移参考时间，未改变频率或脉宽。',start*1e6);
  catch err
-  r.status='算法未能可靠提取';r.warnings{end+1}=err.message;return
+  r.metrics=struct();r.status='算法未能可靠提取';r.warnings{end+1}=err.message;return
  end
 end
-if currentRecord && ~explicitOrigin
+if currentRecord && mode=="LFM" && ~explicitOrigin
  % Existing scope records have no verified trigger/configuration time binding.
  % Show the entire measured record, never an arbitrary t>=0 slice or ideal track.
  r.parameters.reference_binding='Unbound current scope record; full measured time axis; no ideal overlay';
  r.parameters.display_full_record=true;
- if mode=="LFM"
-  try
-   fitCfg=cfg;fitCfg.pulse_start_s=t(1);
-   fitCfg.lfm_analysis_windows_s=[t(1) t(end)+1/fs];fitCfg.analysis_fit_only=true;
+ try
+   % Select one contiguous measured burst. Never join pulses across idle gaps.
+   active=good & energy>=max(energy)*.5;
+   transitions=diff([false;active(:);false]);
+   firstFrame=find(transitions==1);lastFrame=find(transitions==-1)-1;
+   assert(~isempty(firstFrame),'Radar:LFMWindow','没有连续有效LFM时频轨迹');
+   [~,chosen]=max(lastFrame-firstFrame+1);
+   a=firstFrame(chosen);b=lastFrame(chosen);
+   assert(b-a+1>=5,'Radar:LFMWindow','连续有效LFM轨迹不足5帧');
+   window=[times(a)+N/(2*fs) times(b)-N/(2*fs)];
+   assert(diff(window)*fs>=256,'Radar:LFMWindow','连续有效LFM窗口不足256个样本');
+   fitCfg=cfg;fitCfg.pulse_start_s=window(1);
+   fitCfg.lfm_analysis_windows_s=window;fitCfg.analysis_fit_only=true;
+   r.parameters.automatic_window=struct('method','longest contiguous significant STFT run', ...
+    'time_range_s',window,'candidate_runs',numel(firstFrame),'selected_frames',b-a+1, ...
+    'frame_energy_fraction',.5,'complete_pulse_verified',false);
    lsy=radarlab.lfmToolkit(t,y,fs,fitCfg);
    r.stft_time_s=r.time_s;r.parameters.lfm_linearity=lsy.parameters;r.resource_usage.lfm=lsy.resource_usage;
    if lsy.resource_usage.frame_subsampled,r.status='测量条件受限';r.warnings{end+1}='LFM轨迹按资源预算均匀选择STFT帧；指标仅描述所选帧，原始记录保留。';end
@@ -120,15 +132,11 @@ if currentRecord && ~explicitOrigin
     r.warnings{end+1}=sprintf('示波器当前记录与配置不一致：实测扫频斜率 %.6g GHz/ms，配置 %.6g GHz/ms；请在示波器重新采集后下载。STFT显示原始实测频率，不按输入频段改写。',lsy.metrics.fitted_slope_hz_per_s/1e12,expectedSlope/1e12);
     return
    end
-   r.valid=true;r.status='测量条件受限';
-   r.warnings{end+1}='线性度仅针对本次记录的实测轨迹拟合；未证明完整脉冲或与当前配置对应';
+   r.valid=true;r.status='仅局部数据';
+   r.warnings{end+1}='已自动选择单个连续有效LFM区间，线性度为局部实测轨迹拟合；未证明完整脉冲或与当前配置对应';
   catch err
-   r.status='算法未能可靠提取';r.warnings{end+1}=err.message;
+   r.metrics=struct();r.status='算法未能可靠提取';r.warnings{end+1}=err.message;
   end
- else
-  r.valid=true;r.status='测量条件受限';
-  r.warnings{end+1}='当前记录尚无可靠的NLFM参考时间对齐，显示实测轨迹；不以假定t=0计算相似度。可填写“实测脉冲起点”后重新分析，或使用输出并采集一次绑定参考。';
- end
  return
 end
 if currentRecord
@@ -163,9 +171,9 @@ if mode=="LFM"
   r.lfm_segments=lsy.segments;r.metrics=lsy.metrics;
   for name={'time_s','frequency_hz','fit_hz','ideal_hz','fit_residual_hz'},r.(name{1})=lsy.(name{1});end
   r.valid_track=isfinite(r.frequency_hz);r.error_hz=r.frequency_hz-r.ideal_hz;
-  if ~lsy.reliable,r.status='算法未能可靠提取';r.warnings{end+1}='LSY STFT全频峰轨迹偏离预期频带；不作为有效线性度';return,end
+  if ~lsy.reliable,r.metrics=struct();r.status='算法未能可靠提取';r.warnings{end+1}='LSY STFT全频峰轨迹偏离预期频带；不作为有效线性度';return,end
  catch err
-  r.status='算法未能可靠提取';r.warnings{end+1}=['LSY STFT线性度未完成：' err.message];return
+  r.metrics=struct();r.status='算法未能可靠提取';r.warnings{end+1}=['LSY STFT线性度未完成：' err.message];return
  end
 end
 r.valid=true;
@@ -269,6 +277,10 @@ r.metrics.frequency_error_tolerance_hz=r.parameters.window_resolution_hz;
 r.metrics.entries_within_resolution=sum(valid & abs(r.sequence_error_hz)<=r.parameters.window_resolution_hz);
 r.metrics.order_consistent_at_resolution=all(valid) && r.metrics.entries_within_resolution==256;
 if isfield(cfg,'dwell_s')
+ r.parameters.dwell_reference='configured external trigger period';
+ if isfield(cfg,'hop_trigger_evidence') && isfield(cfg.hop_trigger_evidence,'period_source')
+  r.parameters.dwell_reference='median measured monitor interval; errors describe timing variation';
+ end
  r.metrics.dwell_rms_error_s=sqrt(mean((r.dwell_s-cfg.dwell_s).^2));
  r.metrics.dwell_max_error_s=max(abs(r.dwell_s-cfg.dwell_s));
 end

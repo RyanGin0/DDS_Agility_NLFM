@@ -225,33 +225,7 @@ classdef Controller < handle
   function readScopeSettings(o)
    assert(o.can('read_scope'),'Radar:Scope','请先连接示波器并等待当前操作结束');
    finish=o.beginBusy(); %#ok<NASGU>
-   r=o.Driver.readScopeSettings();o.checkCancellation();s=r.settings;q=o.Config;
-   q.scope_range_s=10*s.timebase_scale_s;q.scope_position_s=s.timebase_position_s;
-   q.scope_sample_rate_hz=s.sample_rate_hz;q.scope_points=s.acquire_points;
-   signal=q.scope_signal_channel;
-   row=s.channels([s.channels.channel]==signal);
-   assert(numel(row)==1,'Radar:Scope','未获得 CH%d 设置',signal);
-   q.scope_scale_v=row.scale_v;q.scope_offset_v=row.offset_v;q.scope_impedance=row.coupling;
-   q.scope_channel_settings=s.channels([s.channels.channel]~=signal);
-   q.scope_auto_points=s.acquire_points_auto;
-     if isfield(s.trigger,'hysteresis')
-      if startsWith(upper(s.trigger.hysteresis),'HSEN'),q.scope_trigger_hysteresis='HSENsitivity';
-      else,q.scope_trigger_hysteresis='NORMal';end
-     end
-   if startsWith(upper(s.trigger.sweep),'TRIG'),q.scope_trigger_sweep='TRIGgered';
-   elseif strcmpi(s.trigger.sweep,'AUTO'),q.scope_trigger_sweep='AUTO';
-   else,error('Radar:Scope','未识别的触发扫描模式：%s',s.trigger.sweep);end
-   channel=regexp(upper(s.trigger.source),'^CHAN(?:NEL)?([1-8])$','tokens','once');
-   if strcmpi(s.trigger.source,'AUX')
-    q.scope_trigger_source='AUX';
-   else
-    assert(~isempty(channel),'Radar:Scope','当前触发源 %s 暂不支持同步到页面，未修改页面参数',s.trigger.source);
-    q.scope_trigger_source='CHANNEL';q.scope_trigger_channel=str2double(channel{1});
-   end
-   slope=upper(s.trigger.slope);
-   if startsWith(slope,'POS'),q.scope_trigger_slope='POSitive';elseif startsWith(slope,'NEG'),q.scope_trigger_slope='NEGative';elseif startsWith(slope,'EITH'),q.scope_trigger_slope='EITHer';else,error('Radar:Scope','未识别的触发边沿');end
-   q.scope_level_v=s.trigger.level_v;
-   o.updateScopeDuringTransaction(q);o.ScopeReceipt=r;o.refresh();
+   r=o.Driver.readScopeSettings();o.checkCancellation();o.acceptScopeSettings(r);q=o.Config;
    o.note(sprintf('已读取并同步示波器：时间范围 %.9g us，采样率 %.9g GSa/s，实际 %.0f 点；未应用设置或触发。',q.scope_range_s*1e6,q.scope_sample_rate_hz/1e9,q.scope_points));
   end
   function applyScope(o)
@@ -261,9 +235,9 @@ classdef Controller < handle
   end
   function capture(o,withOutput)
    if ~withOutput,o.captureCurrent();return,end
-   action='capture';if withOutput,action='capture_output';end
+   action='capture_output';
    assert(o.can(action),'Radar:Capture','采集联锁未满足。请连接设备并预加载当前配置。');
-   if withOutput,o.checkModelCurrent();end
+   o.checkModelCurrent();
    finish=o.beginBusy();
    o.Cancel=false;o.AnalysisOrigin=[];o.Capture=[];o.Analysis=[];o.LastError='';o.State.capture='PREPARING';
    o.CaptureId=radarlab.id();id=o.CaptureId;o.Folder='';o.refresh();
@@ -273,9 +247,10 @@ classdef Controller < handle
     o.checkCancellation();o.Folder=o.newFolder();o.checkCancellation();
     if isempty(compiled),compiled=radarlab.compile(q,o.Root);compiled.config=q;end
     o.applyScopeInternal();assert(~o.Cancel,'Radar:Cancelled','用户取消采集');
+    q=o.Config;compiled=o.Compiled;o.TransactionConfig=q;
     o.Driver.armScope(id);o.State.scope='ARMED';o.State.capture='ARMED';o.note('示波器已进入新的单次采集等待状态。');
     if o.Cancel,error('Radar:Cancelled','用户取消采集');end
-    if withOutput,o.requestStart();end
+    o.requestStart();
     o.State.capture='WAITING_TRIGGER';o.refresh();beg=tic;
     timeout=q.scope_timeout_s;
     while ~o.Driver.scopeComplete()
@@ -286,10 +261,8 @@ classdef Controller < handle
     assert(~o.Cancel && strcmp(id,o.CaptureId),'Radar:Cancelled','采集已取消或事务已失效');
     postTriggerStatus=[];
     if strcmp(q.mode,'HOP'),postTriggerStatus=o.Driver.status();o.checkCancellation();end
-    if withOutput
-     stopped=o.Driver.stop();o.acceptStatus(stopped);assert(strcmp(o.State.output,'STOPPED'),'Radar:Stop','采集结束后的停止未确认');
-     o.note('示波器已完成新采集，FPGA 已停止；开始读取冻结记录。');
-    end
+    stopped=o.Driver.stop();o.acceptStatus(stopped);assert(strcmp(o.State.output,'STOPPED'),'Radar:Stop','采集结束后的停止未确认');
+    o.note('示波器已完成新采集，FPGA 已停止；开始读取冻结记录。');
     o.State.capture='RECEIVING';o.refresh();o.checkCancellation();c=o.Driver.readScope(o.Folder);
     assert(~o.Cancel,'Radar:Cancelled','用户取消采集');
     assert(isfield(c,'capture_id') && strcmp(c.capture_id,id) && strcmp(o.CaptureId,id), ...
@@ -313,7 +286,7 @@ classdef Controller < handle
     if ismethod(o.Driver,'cancelScope'),try,o.Driver.cancelScope();catch,end,end
    end
    finalState=o.State.capture;
-   if withOutput,o.stop();end
+   o.stop();
    o.State.capture=finalState;
    try,o.saveEvidenceInternal();catch err,o.LastError=err.message;o.note(['数据保存失败：' err.message]);end
    clear finish;
@@ -548,6 +521,35 @@ classdef Controller < handle
   function checkCancellation(o)
    assert(~o.Cancel,'Radar:Cancelled','操作已被停止请求取消。');
   end
+  function acceptScopeSettings(o,r)
+   s=r.settings;q=o.Config;
+   q.scope_range_s=10*s.timebase_scale_s;q.scope_position_s=s.timebase_position_s;
+   q.scope_sample_rate_hz=s.sample_rate_hz;q.scope_points=s.acquire_points;
+   signal=q.scope_signal_channel;
+   row=s.channels([s.channels.channel]==signal);
+   assert(numel(row)==1,'Radar:Scope','未获得 CH%d 设置',signal);
+   q.scope_scale_v=row.scale_v;q.scope_offset_v=row.offset_v;q.scope_impedance=row.coupling;
+   q.scope_channel_settings=s.channels([s.channels.channel]~=signal);
+   q.scope_auto_points=s.acquire_points_auto;
+     if isfield(s.trigger,'hysteresis')
+      if startsWith(upper(s.trigger.hysteresis),'HSEN'),q.scope_trigger_hysteresis='HSENsitivity';
+      else,q.scope_trigger_hysteresis='NORMal';end
+     end
+   if startsWith(upper(s.trigger.sweep),'TRIG'),q.scope_trigger_sweep='TRIGgered';
+   elseif strcmpi(s.trigger.sweep,'AUTO'),q.scope_trigger_sweep='AUTO';
+   else,error('Radar:Scope','未识别的触发扫描模式：%s',s.trigger.sweep);end
+   channel=regexp(upper(s.trigger.source),'^CHAN(?:NEL)?([1-8])$','tokens','once');
+   if strcmpi(s.trigger.source,'AUX')
+    q.scope_trigger_source='AUX';
+   else
+    assert(~isempty(channel),'Radar:Scope','当前触发源 %s 暂不支持同步到页面，未修改页面参数',s.trigger.source);
+    q.scope_trigger_source='CHANNEL';q.scope_trigger_channel=str2double(channel{1});
+   end
+   slope=upper(s.trigger.slope);
+   if startsWith(slope,'POS'),q.scope_trigger_slope='POSitive';elseif startsWith(slope,'NEG'),q.scope_trigger_slope='NEGative';elseif startsWith(slope,'EITH'),q.scope_trigger_slope='EITHer';else,error('Radar:Scope','未识别的触发边沿');end
+   q.scope_level_v=s.trigger.level_v;
+   o.updateScopeDuringTransaction(q);o.ScopeReceipt=r;o.refresh();
+  end
   function updateScopeDuringTransaction(o,candidate)
    beforeDigest=radarlab.digest(o.Config);
    compiledCurrent=~isempty(o.Compiled) && isfield(o.Compiled,'config') && ...
@@ -600,7 +602,7 @@ classdef Controller < handle
    % capture() owns Busy while invoking this operation internally.
    assert(strcmp(o.State.scope,'CONNECTED'),'Radar:Scope','请先连接示波器。');
    settings=radarlab.settings(o.Config,o.Root);o.State.scope='CONFIGURING';o.refresh();
-   try,o.checkCancellation();receipt=o.Driver.applyScope(settings);o.checkCancellation();o.LastReceipt=receipt;o.ScopeReceipt=receipt;o.State.scope='CONNECTED';o.note('示波器设置已应用并回读；未启动 FPGA。');
+   try,o.checkCancellation();receipt=o.Driver.applyScope(settings);o.checkCancellation();o.LastReceipt=receipt;o.acceptScopeSettings(receipt);o.State.scope='CONNECTED';o.note('示波器设置已应用并回读，页面已同步实际采集参数。');
    catch err,o.State.scope='ERROR';rethrow(err);end
   end
   function requestStart(o)

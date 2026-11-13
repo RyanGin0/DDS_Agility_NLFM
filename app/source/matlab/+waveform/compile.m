@@ -25,13 +25,9 @@ if isfield(cfg,'lab')
         error('Waveform:Lab','lab must be a scalar struct with logical enabled');
     end
     validateattributes(cfg.lab.enabled,{'logical'},{'scalar'});
-    if cfg.lab.enabled && ~schema3,error('Waveform:Schema3','Lab compact requires schema3');end
 end
 groups=struct('ch',cfg.ch);
 for g=1:numel(groups)
-    if ~schema3 && isfield(groups(g),'target') && ~isempty(groups(g).target)
-        error('Waveform:Schema3','Per-group RF targets require schema3.');
-    end
     for c=1:numel(groups(g).ch)
         p=groups(g).ch(c);
         if strcmp(p.kind,'NLFM')
@@ -40,7 +36,6 @@ for g=1:numel(groups)
         end
         if isfield(p,'phase_trim_deg') && ~isempty(p.phase_trim_deg)
             validateattributes(p.phase_trim_deg,{'numeric'},{'scalar','real','finite'});
-            if ~schema3 && p.phase_trim_deg~=0,error('Waveform:Schema3','Nonzero RF phase_trim_deg requires schema3.');end
         end
     end
 end
@@ -65,7 +60,7 @@ end
 % Measured models remain in MATLAB: non-quality modes never read them, and
 % no H data is transmitted to or consumed by the Python base compiler.
 wireCfg=cfg;
-if schema3 && cfg.compensation
+if cfg.compensation
     % Carry declared mapping metadata, never H, so the cold report records
     % the same RF-to-DAC phase sign used by the MATLAB correction compiler.
     wireCfg.mapping=cfg.quality.mapping;
@@ -76,7 +71,6 @@ input=fullfile(folder,'config.json');output=fullfile(folder,'plan.bin');
 % therefore runs before the outer temporary-directory cleanup on errors.
 savebytes(input,unicode2native(jsonencode(wireCfg),'UTF-8'));
 % Keep user parameters in JSON and quote each process argument for its shell.
-assert(schema3,'Waveform:Schema','Current waveform generator requires schema3.');
 offlinePython=paths.python_executable;
 assert(isfile(offlinePython),'Waveform:OfflinePython','Python runtime not found; check paths.json: %s',offlinePython);
 commandArgs={offlinePython,'-I','-B',paths.python_compiler,input,output,'--python-source',paths.python_modules_dir};

@@ -314,7 +314,9 @@ classdef InstrumentConfig
             for name = {'scope_timeout_s','scope_sample_rate_hz','scope_range_s','scope_scale_v'}
                 radarlab.InstrumentConfig.positive(s.(name{1}), name{1});
             end
-            radarlab.InstrumentConfig.number(s.scope_points, 'scope_points', 128, 2^31-1, true);
+            pointsLimit=2^31-1;
+            if ~s.scope_auto_points,pointsLimit=descriptor.manual_points_limit;end
+            radarlab.InstrumentConfig.number(s.scope_points, 'scope_points', 128, pointsLimit, true);
             radarlab.InstrumentConfig.number(s.scope_max_block_bytes, 'scope_max_block_bytes', 1, 2^31-1, true);
             for name = {'scope_monitor_channel','scope_trigger_channel'}
                 radarlab.InstrumentConfig.number(s.(name{1}), name{1}, 1, s.scope_channel_count, true);

@@ -6,7 +6,6 @@ No waveform samples or H model are stored in the demo packet.
 """
 from decimal import Decimal, ROUND_FLOOR, ROUND_CEILING
 import hashlib
-import struct
 from . import protocol as wire
 from . import compiler as c
 

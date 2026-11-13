@@ -232,7 +232,7 @@ f.Visible = 'on';
     end
 
     function saveDraft(path)
-        [candidate, ~] = readDraft();
+        candidate = readDraft();
         radarlab.InstrumentConfig.write(path, candidate);
         document = candidate;
         for index = 1:numel(kinds)

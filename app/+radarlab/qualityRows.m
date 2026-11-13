@@ -1,5 +1,6 @@
 function rows=qualityRows(a)
 mode=upper(string(a.config.mode));m=a.metrics;
+if isfield(a,'status') && strcmp(a.status,'算法未能可靠提取'),m=struct();end
 if mode=="LFM"
  key='linearity_max_over_bandwidth';label='LFM线性度（无量纲）';
  if isfield(m,'worst_linearity_max_over_bandwidth'),key='worst_linearity_max_over_bandwidth';label='LFM线性度（最差分段，无量纲）';end

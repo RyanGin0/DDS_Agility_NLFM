@@ -42,8 +42,8 @@ hpg=hopping.Grid;hopMode=hopping.Mode;hopSource=hopping.Source;hopSourceLabel=ho
 hopAmplitude=hopping.Amplitude;hopPhase=hopping.Phase;hopCodes=hopping.Codes;hopCodesLabel=hopping.CodesLabel;
 hopFrequencies=hopping.Frequencies;hopFrequenciesLabel=hopping.FrequenciesLabel;
 regen=hopping.Regenerate;hopNote=hopping.Note;
-compSwitch=compensation.Enable;stitchSwitch=compensation.Stitch;buttons.map_comp_rf=compensation.Map;
-compPri=compensation.PRI;boundaryPolicy=compensation.BoundaryPolicy;modelButton=compensation.ModelButton;
+buttons.map_comp_rf=compensation.Map;
+compPri=compensation.PRI;modelButton=compensation.ModelButton;
 qualityPath=compensation.ModelPath;detailButton=compensation.DetailsButton;compStatus=compensation.Status;channelTable=compensation.Channels;
 previewGrid=uigridlayout(lg,[2 1]);previewGrid.RowHeight={26,'1x'};previewGrid.Padding=[0 0 0 0];
 viewChoice=uidropdown(previewGrid,'Items',{'时域','频谱','频率轨迹','H 模型详情','256 条目'},'ValueChangedFcn',@(~,~)selectView());
@@ -68,7 +68,7 @@ addText(net,'scope_model','仪器型号');addText(net,'scope_serial','预期序�
 
 uilabel(net,'Text','实际状态');identity=uilabel(net,'Text','未查询','WordWrap','on');identity.Layout.Column=[2 4];
 db=uigridlayout(dg,[2 3]);db.Padding=[0 0 0 0];db.RowHeight={30,30};button(db,'connect_fpga','连接 FPGA');button(db,'connect_scope','连接示波器');button(db,'connect_all','一键连接全部');button(db,'disconnect_fpga','断开 FPGA');button(db,'disconnect_scope','断开示波器');button(db,'status','查询 FPGA 状态');
-devInfo=uitextarea(dg,'Editable','off','Value',{['目标 PS build ' firmware.expected_build_id '；PL/PS 配对由完整性清单检查。'],'运行握手不能独立证明 PL 比特流身份。'});
+devInfo=uitextarea(dg,'Editable','off','Value',{['目标 PS build ' firmware.expected_build_id '；通过网口握手核对 PS 身份和协议。'],'运行握手不能独立证明 PL 比特流身份。'});
 cg=uigridlayout(captureTab,[4 1]);cg.RowHeight={286,110,'1x',50};
 scopeForm=uigridlayout(cg,[8 4]);scopeForm.ColumnWidth={100,'1x',100,'1x'};scopeForm.RowHeight=repmat({26},1,8);scopeForm.RowSpacing=4;scopeForm.Scrollable='on';
 scopeForm.RowHeight{8}=42;
@@ -85,12 +85,8 @@ captureCh2=uicheckbox(scopeForm,'Text','保存 CH2 输入触发监视','Value',c
 tip=uilabel(scopeForm,'Text','主信号、监视与触发源按仪器预设接线；AUX 仅用于触发。','WordWrap','on');tip.Layout.Column=[3 4];
 cb=uigridlayout(cg,[3 3]);cb.Padding=[0 0 0 0];cb.RowHeight={30,30,30};button(cb,'read_scope','读取示波器实际设置');buttons.read_scope.Layout.Column=[1 3];button(cb,'apply_scope','应用采集设置');button(cb,'capture','采集一次');buttons.capture.Tooltip='读取示波器当前已有波形，不重新设置、不发起单次触发；不等同于当前FPGA配置的新采集';button(cb,'capture_output','输出并采集一次');button(cb,'save','保存原始数据');button(cb,'directory','打开数据目录');button(cb,'data_root','选择数据目录');
 captureAxes=uiaxes(cg);captureStatus=uilabel(cg,'Text','本次数据：无','WordWrap','on');
-ag=uigridlayout(analysisTab,[6 1]);ag.RowHeight={40,48,0,45,'1x',150};ab=uigridlayout(ag,[1 3]);ab.Padding=[0 0 0 0];button(ab,'analyze','分析本次数据');button(ab,'save_analysis','保存分析结果');button(ab,'analyze_save','一键分析并保存');
+ag=uigridlayout(analysisTab,[5 1]);ag.RowHeight={40,48,45,'1x',150};ab=uigridlayout(ag,[1 3]);ab.Padding=[0 0 0 0];button(ab,'analyze','分析本次数据');button(ab,'save_analysis','保存分析结果');button(ab,'analyze_save','一键分析并保存');
 analysisTarget=uilabel(ag,'Text','','WordWrap','on');
-originRow=uigridlayout(ag,[1 2]);originRow.ColumnWidth={210,'1x'};originRow.Visible='off';
-originCheck=uicheckbox(originRow,'Text','指定实测脉冲起点 (μs)','Value',false,'ValueChangedFcn',@originChanged);
-originField=uieditfield(originRow,'numeric','Value',0,'Enable','off','ValueChangedFcn',@originChanged);
-originField.Tooltip='填写采集时间轴上的脉冲起点；只对本次分析生效，不移动原始时间轴。重新采集后清除。';
 analysisStatus=uilabel(ag,'Text','没有本次数据；历史结果不会自动载入。','WordWrap','on');analysisViews=uitabgroup(ag);
 at1=uitab(analysisViews,'Title','轨迹');at2=uitab(analysisViews,'Title','STFT');axA=axesIn(at1);axS=axesIn(at2);metrics=uitable(ag,'ColumnName',{'指标','值'});
 hg=uigridlayout(helpTab,[1 1]);help=uitextarea(hg,'Editable','off','Value',{
@@ -102,8 +98,8 @@ hg=uigridlayout(helpTab,[1 1]);help=uitextarea(hg,'Editable','off','Value',{
  '默认 app/data/sessions；可用“选择数据目录”更改。';'每次目录包含 experiment.mat、config.json、transaction.json、operations.log，分析后追加 analysis.json 和 PNG。';
  '原始工程保留；本应用运行不依赖旧版 GUI。';'网口版无需AMD工具；迁移说明见 app/docs/NETWORK_RELEASE.md。'});
 bottom=uigridlayout(outer,[2 1]);bottom.Padding=[0 0 0 0];bottom.RowHeight={28,'1x'};validationStatus=uilabel(bottom,'Text','参数检查：待检查','WordWrap','on');log=uitextarea(bottom,'Editable','off');
-app=struct('Figure',f,'Controller',c,'Buttons',buttons,'Fields',fields,'Mode',mode,'Status',badges,'Tabs',right,'Axes',[axT axF axQ captureAxes axA axS],'Refresh',@refresh,'AnalysisOriginCheck',originCheck,'AnalysisOriginField',originField,'Runtime',runtime);
-app.Compensation=struct('Tab',compTab,'Tabs',paramTabs,'Enable',compSwitch,'Stitch',stitchSwitch,'ModelPath',qualityPath,'Channels',channelTable,'Details',modelTable,'ShowModel',@showModel,'PRI',compPri,'BoundaryPolicy',boundaryPolicy);
+app=struct('Figure',f,'Controller',c,'Buttons',buttons,'Fields',fields,'Mode',mode,'Status',badges,'Tabs',right,'Axes',[axT axF axQ captureAxes axA axS],'Refresh',@refresh,'Runtime',runtime);
+app.Compensation=struct('Tab',compTab,'Tabs',paramTabs,'ModelPath',qualityPath,'Channels',channelTable,'Details',modelTable,'ShowModel',@showModel,'PRI',compPri);
 app.LeftTabs=paramTabs;app.Hopping=struct('Tab',hopTab,'Table',hopTable,'Regenerate',regen,'Mode',hopMode,'Codes',hopCodes,'Source',hopSource,'Frequencies',hopFrequencies);app.PreviewChoice=viewChoice;
 app.ScopeControls=struct('Plane',plane,'TriggerChannel',triggerChannel,'TriggerSlope',triggerSlope,'CaptureCh2',captureCh2, ...
  'Points',pointsDisplay,'SignalScaleLabel',fieldLabels.scope_scale_v,'MonitorLabel',captureCh2,'Tip',tip);
@@ -162,7 +158,7 @@ end
    if scopeEdit,c.editScope(q);reportInput();return,end
    if any(arrayfun(@(h)isequal(src,h),[fields.stitch_start_mhz fields.stitch_stop_mhz fields.comp_rf_duration_s])) && min([q.stitch_start_mhz q.stitch_stop_mhz])*1e6>=firmware.rf_band_hz(1)
     q.comp_rf_auto=true;
-   elseif isequal(src,channelTable) || (isequal(src,stitchSwitch) && q.stitch_enabled)
+   elseif isequal(src,channelTable)
     q.comp_rf_auto=false;
    end
    if strcmp(q.mode,'LFM')
@@ -268,7 +264,7 @@ end
   q=read();pair=sort([q.f0_hz q.f1_hz]);if strcmp(direction.Value,'下扫'),pair=fliplr(pair);end;q.f0_hz=pair(1);q.f1_hz=pair(2);try,q=radarlab.syncLFM(q,'basic');c.edit(q);shareLFM(q);sync();catch e,c.note(e.message);end
  end
  function sync()
-  compPri.Value=c.Config.pri_s*1e6;boundaryPolicy.Value='hold';
+  compPri.Value=c.Config.pri_s*1e6;
   frequencyInput.Value=c.Config.frequency_input;
   if strcmp(pageKind,'basic') && ~strcmp(c.Config.mode,'HOP'),mode.Value=c.Config.mode;end;names=fieldnames(fields);for j=1:numel(names),key=names{j};v=c.Config.(key);if units.(key)~=0,v=v/units.(key);end;fields.(key).Value=v;end
   imp.Items=strsplit(c.Config.scope_input_modes,',');imp.Value=c.Config.scope_impedance;
@@ -281,18 +277,10 @@ end
   tip.Text=sprintf('信号 CH%d；触发 %s；监视 CH%d。AUX 仅触发，不保存波形。',c.Config.scope_signal_channel,radarlab.scopeTrigger(c.Config),c.Config.scope_monitor_channel);
   hopAmplitude.Value=c.Config.amplitude;hopPhase.Value=c.Config.phase_deg;
   hopSource.Value=c.Config.hop_custom_table;hopFrequencies.Value=char(strjoin(string(c.Config.hop_custom_hz/1e9),','));hopMode.Value=c.Config.hop_mode;hopCodes.Value=char(strjoin(string(c.Config.codes),','));
-  compSwitch.Value=true;stitchSwitch.Value=false;qualityPath.Value=c.Config.quality_file;channelTable.Data=channelDisplay(c.Config.compensation_channels);
- end
- function originChanged(~,~)
-  try
-   if originCheck.Value,c.setAnalysisOrigin(originField.Value*1e-6);else,c.setAnalysisOrigin([]);end
-  catch err,c.reportError(err);end
-  refresh();
+  qualityPath.Value=c.Config.quality_file;channelTable.Data=channelDisplay(c.Config.compensation_channels);
  end
  function refresh()
   if ~isvalid(f),return,end
-  originCheck.Enable=onoff(~c.Busy && ~isempty(c.Capture));originCheck.Value=~isempty(c.AnalysisOrigin);
-  originField.Enable=onoff(~c.Busy && originCheck.Value);if originCheck.Value,originField.Value=c.AnalysisOrigin*1e6;end
   captureName.Enable=onoff(~c.Busy && ~uiBusy);
   analysisTarget.Text=sprintf('当前配置：%s，%.9g → %.9g GHz，脉宽 %.9g us，周期 %.9g us。已有数据分析仍使用采集时参数。',c.Config.mode,c.Config.f0_hz/1e9,c.Config.f1_hz/1e9,c.Config.pulse_s*1e6,c.Config.pri_s*1e6);
   if strcmp(c.Config.mode,'HOP'),analysisTarget.Text=sprintf('当前捷变频：%.9g → %.9g GHz；已有数据分析仍使用采集时频点表。',c.Config.hop_min_hz/1e9,c.Config.hop_max_hz/1e9);end
@@ -315,13 +303,13 @@ end
   fields.scope_model.Enable='off';fields.scope_model.Tooltip='在“仪器配置”中选择型号预设，或编辑同驱动型号的完整能力参数。';
   if uiBusy,keys=fieldnames(fields);for j=1:numel(keys),fields.(keys{j}).Enable='off';end;mode.Enable='off';direction.Enable='off';imp.Enable='off';regen.Enable='off';end
   compEditable=strcmp(c.Config.mode,'LFM') && c.can('edit') && ~uiBusy;
-  for h=[compSwitch stitchSwitch qualityPath modelButton detailButton compPri boundaryPolicy],h.Enable=onoff(compEditable);end
+  for h=[qualityPath modelButton detailButton compPri],h.Enable=onoff(compEditable);end
   channelTable.Enable=onoff(compEditable);fields.stitch_start_mhz.Enable=onoff(compEditable);fields.stitch_stop_mhz.Enable=onoff(compEditable);
   if strcmp(c.Config.mode,'LFM') && (c.Config.compensation_enabled || c.Config.stitch_enabled)
    for key={'f0_hz','f1_hz','pulse_s','amplitude','phase_deg'},fields.(key{1}).Enable='off';end;direction.Enable='off';
    limit.Text='当前 LFM 由“LFM 拼接与补偿”页的共同目标与两路参数生成；基本页仅周期生效。';
    if c.Config.comp_rf_auto && ~c.Config.stitch_enabled,compStatus.Text='RF自动分配：预览更新两路时序；H边界自动采用端点保持。';else,compStatus.Text='手动通道时序；修改RF目标后可点按目标RF分配两路。';end
-  else,compStatus.Text='仅 LFM 模式生效；默认关闭，模型不自动选用。';end
+  else,compStatus.Text='进入 LFM 拼接与补偿页后启用 H 预失真，并恢复上次选择的模型。';end
   if c.Mock,badges(8).Text=['测试模拟数据 / ' c.CaptureId];badges(3).Text='版本：模拟设备 / 非真实 HELLO';end
   log.Value=c.Log(max(1,end-20):end);identity.Text=c.State.version;captureStatus.Text=['本次采集：' c.State.capture ' / ' c.CaptureId];
   if ~isempty(c.Capture)
