@@ -1,0 +1,119 @@
+name: Offline CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-offline:
+    name: Python offline regressions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: CI runner regressions (19 minimum; no skips)
+        run: python tools/ci/run_unittests.py --start-directory tests --pattern 'test_ci*.py' --minimum-tests 19
+      - name: Host protocol (8 minimum; no skips)
+        run: python tools/ci/run_unittests.py --start-directory tests --pattern test_host_protocol.py --minimum-tests 8
+      - name: Integration layout (3 minimum; no skips)
+        run: python tools/ci/run_unittests.py --start-directory tests --pattern test_integration_layout.py --minimum-tests 3
+      - name: Build entrypoints (18 minimum; exactly 8 Windows-only skips)
+        run: >-
+          python tools/ci/run_unittests.py --start-directory tests
+          --pattern test_processor_build_entrypoints.py --minimum-tests 18
+          --expected-skips 8 --allow-skip-prefix test_processor_build_entrypoints.WindowsWrapperTests.
+      - name: Discover all root tests, including newly added suites (48 minimum)
+        run: >-
+          python tools/ci/run_unittests.py --start-directory tests --minimum-tests 48
+          --expected-skips 8 --allow-skip-prefix test_processor_build_entrypoints.WindowsWrapperTests.
+      - name: Waveform compiler (21 minimum; no skips)
+        run: >-
+          python tools/ci/run_unittests.py --start-directory waveform_generator/tests/python
+          --import-path waveform_generator/python --minimum-tests 21
+
+  native-offline:
+    name: Native processor regressions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Compile and run native checks with committed protocol vectors
+        # A run-specific directory must be new. Never accept a historical PASS report.
+        run: >-
+          python waveform_generator/tools/verify_processor.py
+          "$RUNNER_TEMP/dds-native-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          --cc gcc --vectors audit/vectors
+      - name: Require all 45 native cases and no hardware claim
+        run: >-
+          python tools/ci/check_native_report.py
+          "$RUNNER_TEMP/dds-native-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/verification.json"
+          --vectors audit/vectors
+
+  windows-entrypoints:
+    name: Windows build entrypoints
+    runs-on: windows-2022
+    timeout-minutes: 15
+    env:
+      # Keep checked-out Bash scripts executable by Git Bash regardless of image defaults.
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Require PowerShell 7
+        shell: pwsh
+        run: |
+          if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'PowerShell 7 is required' }
+          git --version
+      - name: Build entrypoints (18 minimum; no skips)
+        run: >-
+          python tools/ci/run_unittests.py --start-directory tests
+          --pattern test_processor_build_entrypoints.py --minimum-tests 18
+
+  offline-checks:
+    # Keep this name stable: this is the proposed required status check on main.
+    name: Offline checks
+    if: ${{ always() }}
+    needs: [python-offline, native-offline, windows-entrypoints]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Fail unless every offline job succeeded
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          jobs = json.loads(os.environ['NEEDS_JSON'])
+          expected = {'python-offline', 'native-offline', 'windows-entrypoints'}
+          if set(jobs) != expected:
+              sys.exit('Missing or unexpected required job result')
+          failed = {name: job['result'] for name, job in jobs.items() if job['result'] != 'success'}
+          if failed:
+              sys.exit('Offline jobs did not all succeed: ' + repr(failed))
+          print('Offline checks passed. Owner merge confirmation and applicable manual evidence are still required.')
+          PY
