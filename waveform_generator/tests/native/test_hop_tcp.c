@@ -7,6 +7,7 @@
 #include "mock_tcp_stream.c"
 #undef main
 #include "mock_compact_waveform_model.h"
+#include "compact_plan_frames.h"
 static void lab_wire(uint8_t type,uint32_t status,uint32_t bytes)
 {if(dpd_get_le32(transmitted+28)!=status)fprintf(stderr,"CW TCP mismatch expected=%u got=%u calls=%u type=%u\n",status,dpd_get_le32(transmitted+28),0U,transmitted[6]);CHECK(dpd_get_le32(transmitted+16)==bytes&&transmitted_bytes==32+bytes&&transmitted[5]==0);CHECK(dpd_get_le32(transmitted+20)==dpd_crc32_iso_hdlc(transmitted+32,bytes));expect_response(type,status);}
 static unsigned cw_calls;
@@ -26,6 +27,14 @@ int main(void)
 {
  uint8_t frame[168];lab_reset();vcontrol.hal.cw_command=cw_stub;
  waveform_tcp_server_attach_transaction_manager(NULL);waveform_tcp_server_attach_waveform_manager(&vcontrol);CHECK(!waveform_tcp_server_server_init());connect_client();for(unsigned i=0;i<32;i++){v_tick();waveform_tcp_server_server_poll();}
+ /* Establish a successful historical STOP before CW takes ownership. */
+ {
+  size_t n;unsigned guard=1000;uint8_t *plan=lab_frame(1,1,1,100,&n);
+  uint8_t *stop=lab_selector(plan,DPD_MSG_PLAN_STOP,1,0);
+  fresh_output();send_frame(stop,256,1);
+  while(!transmitted_bytes&&guard--){v_tick();waveform_tcp_server_server_poll();}
+  expect_response(DPD_MSG_PLAN_STOPPED,DPD_STATUS_OK);free(plan);free(stop);
+ }
  make_cw(frame,0x43573531U,vcontrol.boot_epoch,32);fresh_output();send_frame(frame,sizeof(frame),1);
  lab_wire(DPD_MSG_NACK,DPD_STATUS_BAD_LUT_LAYOUT,16);CHECK(cw_calls==0);
  make_cw(frame,DPD_CWQ2_CAPABILITY,vcontrol.boot_epoch+1,32);fresh_output();send_frame(frame,sizeof(frame),1);
@@ -34,12 +43,39 @@ int main(void)
  make_cw(frame,DPD_CWQ2_CAPABILITY,vcontrol.boot_epoch,32);fresh_output();send_frame(frame,sizeof(frame),1);
  lab_wire(DPD_MSG_CW_SEQUENCE_ACK,0,256);CHECK(cw_calls==1 && dpd_get_le32(transmitted+32+45*4)==vcontrol.boot_epoch);
  CHECK(!vcontrol.armed_operation && !vcontrol.armed_target && !vcontrol.armed_generation);
+ /* A rejected STOP must not release CW ownership or resume LAB polling. */
+ {
+  size_t n;uint8_t *plan=lab_frame(1,1,1,100,&n);
+  uint8_t *stop=lab_selector(plan,DPD_MSG_PLAN_STOP,2,0);
+  uint8_t *query=lab_selector(plan,DPD_MSG_PLAN_STATUS,3,0);
+  dpd_put_le32(stop+52,vcontrol.boot_epoch+1);
+  dpd_put_le32(stop+24,waveform_protocol_header_crc(stop,256));
+  fresh_output();send_frame(stop,256,1);expect_response(DPD_MSG_NACK,DPD_STATUS_EPOCH_MISMATCH);
+  fresh_output();send_frame(query,256,1);expect_response(DPD_MSG_NACK,DPD_STATUS_MODE_SWITCH_REQUIRES_RELOAD);
+  free(stop);stop=lab_selector(plan,DPD_MSG_PLAN_STOP,1,0);
+  fresh_output();send_frame(stop,256,1);expect_response(DPD_MSG_PLAN_STOPPED,DPD_STATUS_OK);
+  fresh_output();send_frame(query,256,1);expect_response(DPD_MSG_NACK,DPD_STATUS_MODE_SWITCH_REQUIRES_RELOAD);
+  free(plan);free(stop);free(query);
+ }
  make_cw(frame,DPD_CWQ2_CAPABILITY,0,9);fresh_output();send_frame(frame,sizeof(frame),0);
  lab_wire(DPD_MSG_CW_SEQUENCE_ACK,0,256);CHECK(cw_calls==2);
  frame[167]^=1;fresh_output();send_frame(frame,sizeof(frame),1);lab_wire(DPD_MSG_NACK,DPD_STATUS_PAYLOAD_CRC,16);CHECK(cw_calls==2);
  vcontrol.armed_operation=100;vcontrol.armed_target=4;vcontrol.armed_generation=3;
  make_cw(frame,DPD_CWQ2_CAPABILITY,vcontrol.boot_epoch,1);fresh_output();send_frame(frame,sizeof(frame),1);
  lab_wire(DPD_MSG_CW_SEQUENCE_ACK,0,256);CHECK(!vcontrol.armed_operation && !vcontrol.armed_target && !vcontrol.armed_generation);
+ /* A genuinely new PLAN_STOP transfers ownership and drains successfully. */
+ make_cw(frame,DPD_CWQ2_CAPABILITY,vcontrol.boot_epoch,32);fresh_output();send_frame(frame,sizeof(frame),1);lab_wire(DPD_MSG_CW_SEQUENCE_ACK,0,256);
+ {
+  size_t n;unsigned guard=1000;uint8_t *plan=lab_frame(1,1,1,100,&n);
+  uint8_t *stop=lab_selector(plan,DPD_MSG_PLAN_STOP,2,0);
+  uint8_t *query=lab_selector(plan,DPD_MSG_PLAN_STATUS,3,0);
+  fresh_output();send_frame(stop,256,1);
+  while(!transmitted_bytes&&guard--){v_tick();waveform_tcp_server_server_poll();}
+  expect_response(DPD_MSG_PLAN_STOPPED,DPD_STATUS_OK);
+  fresh_output();send_frame(query,256,1);expect_response(DPD_MSG_PLAN_STATUS_ACK,DPD_STATUS_OK);
+  free(plan);free(stop);free(query);
+ }
  waveform_tcp_server_server_shutdown();waveform_tcp_server_attach_waveform_manager(NULL);CHECK(!pcbs&&!pbufs);
- puts("CW256_TCP_PASS old_magic=1 epoch=1 fragmented_begin=1 random_parameters=1 query=1 crc=1 old_lab_arm_cleared=1");return 0;
+ puts("CW256_TCP_PASS old_magic=1 epoch=1 fragmented_begin=1 random_parameters=1 query=1 crc=1 old_lab_arm_cleared=1 rejected_stop_retains_owner=1 replay_stop_retains_owner=1 new_stop_transfers_owner=1");return 0;
 }
+

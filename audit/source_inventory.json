@@ -1,0 +1,519 @@
+{
+  "summary": {
+    "source_files": 102,
+    "exact_duplicates": [],
+    "python_ast_parse": "PASS"
+  },
+  "files": [
+    {
+      "path": "app\\+radarlab\\+ui\\buildBasicPage.m",
+      "bytes": 1767,
+      "sha256": "f080f4f2aa9b44eb643634d07afa2e0447c9265a3ff67233cdfa9b4e393985c1"
+    },
+    {
+      "path": "app\\+radarlab\\+ui\\buildCompensationPage.m",
+      "bytes": 3031,
+      "sha256": "808b8c09881dde9c54510236dc8388de94e73c4deccf29b1c07a27dcb67fdd44"
+    },
+    {
+      "path": "app\\+radarlab\\+ui\\buildHoppingPage.m",
+      "bytes": 2875,
+      "sha256": "4fba984d910afc3eed1669653f6c3404c54600467ed514be2b261ba584698f97"
+    },
+    {
+      "path": "app\\+radarlab\\+ui\\channelUnits.m",
+      "bytes": 518,
+      "sha256": "21b97d9b976282e51649d970c9d63ab0f9151be0596c8fbf0bc327dbb775a38b"
+    },
+    {
+      "path": "app\\+radarlab\\+ui\\fixedCanvas.m",
+      "bytes": 1597,
+      "sha256": "a885aa8b39ac27e6b70a1a306f757a2705514e94cccad9a3328c916cf9fadd82"
+    },
+    {
+      "path": "app\\+radarlab\\+ui\\instrumentDialog.m",
+      "bytes": 20737,
+      "sha256": "9eea53cf2571c10b0180db602ce75a81e598d25b7995d7d3653dbc7d34bb8a5f"
+    },
+    {
+      "path": "app\\+radarlab\\+ui\\numericField.m",
+      "bytes": 316,
+      "sha256": "1752af065191c9e1ce7727c060a08c919d8ac8e29151d3d63c5d031a6cbfde30"
+    },
+    {
+      "path": "app\\+radarlab\\alignNLFM.m",
+      "bytes": 2314,
+      "sha256": "a396d624b30856ce7413f38f80d250acbe6bdddf516f13ae16e2dbb792553516"
+    },
+    {
+      "path": "app\\+radarlab\\analysisPolicy.m",
+      "bytes": 1633,
+      "sha256": "07eb7c30fa997518dee530bbad5995a05ca5d6e8076bc962cc134588598c4e11"
+    },
+    {
+      "path": "app\\+radarlab\\analyze.m",
+      "bytes": 21050,
+      "sha256": "b937c1f6a97ee042163c066a39f6f25a8f1e5a7b5e21a06316f7f653d8a3c151"
+    },
+    {
+      "path": "app\\+radarlab\\AtomicFile.m",
+      "bytes": 3713,
+      "sha256": "9f1dd1420083edfebbf7bc450eb4f99c09395d8c7d112e45ab390609fc6a75b6"
+    },
+    {
+      "path": "app\\+radarlab\\capabilities.m",
+      "bytes": 2276,
+      "sha256": "74cba632c15a593bd29ccd11a8780295c5302e0cb2a4ea2048b0356d7a4e9057"
+    },
+    {
+      "path": "app\\+radarlab\\CaptureStore.m",
+      "bytes": 5903,
+      "sha256": "efadfb9c960067ab21ba13f718af9cafad4eb0327fcd01a4aec024dc701ecd1f"
+    },
+    {
+      "path": "app\\+radarlab\\compile.m",
+      "bytes": 14504,
+      "sha256": "b7b1e598e0f613f7cf2c968c094513c611a9877ebb351cec00736c9f8fb2e65c"
+    },
+    {
+      "path": "app\\+radarlab\\compileRF.m",
+      "bytes": 5442,
+      "sha256": "331d142039030076ed6373f57ede947ecc986629b8a52f07ef634c2218ea3c0e"
+    },
+    {
+      "path": "app\\+radarlab\\ConfigStore.m",
+      "bytes": 7791,
+      "sha256": "a2c7587eda6a248ce20fcb9142068b297d10af69b032f6421f3375eaa7ad7cf6"
+    },
+    {
+      "path": "app\\+radarlab\\configureRuntime.m",
+      "bytes": 1258,
+      "sha256": "07878e23672b9d5100bd1d9048b74510641ca42c51754ca40d4deddd3bf4951b"
+    },
+    {
+      "path": "app\\+radarlab\\Controller.m",
+      "bytes": 36396,
+      "sha256": "5e1bf0260dc9d77d389f1cb50641682db15ef6c3fa459bd29967bd43b5c55344"
+    },
+    {
+      "path": "app\\+radarlab\\defaults.m",
+      "bytes": 964,
+      "sha256": "74779b8251175933674c253569caac870424c5c419ab26e90f1c0dfd310c715f"
+    },
+    {
+      "path": "app\\+radarlab\\deviceConfig.m",
+      "bytes": 883,
+      "sha256": "1809e4fe2a1a9e6c8f5886543afe1c6a7d2c0c7f77f2d3622fdec2fca7722d2b"
+    },
+    {
+      "path": "app\\+radarlab\\digest.m",
+      "bytes": 130,
+      "sha256": "ee40c7b4e74abbb8d71ba9f64cb2a2a113caca5210b5f15d9a879069b9e2fec1"
+    },
+    {
+      "path": "app\\+radarlab\\formatMetric.m",
+      "bytes": 620,
+      "sha256": "19a89bce6686aa069e0495fd16dd9870d1fb90da61a1b7cb6605fb769ad89a8b"
+    },
+    {
+      "path": "app\\+radarlab\\FpgaAdapter.m",
+      "bytes": 11392,
+      "sha256": "dd06239ac5a5134c233808da20647d1a89a50e1a17392999d7504bff0f5f4866"
+    },
+    {
+      "path": "app\\+radarlab\\Hardware.m",
+      "bytes": 3329,
+      "sha256": "6a667792316bac863e71bd5b7327174eb7c820c47689e5b61d27935411024c90"
+    },
+    {
+      "path": "app\\+radarlab\\hopForecast.m",
+      "bytes": 1241,
+      "sha256": "bd63e4df7dd263180070a1b3dd6437c279949468e86e4cb39103e43e3aa1bbd1"
+    },
+    {
+      "path": "app\\+radarlab\\hopTriggers.m",
+      "bytes": 5617,
+      "sha256": "d8d362802433e57284540f496b69c8eec2574bf46f9e4457ba1e5efa091efe50"
+    },
+    {
+      "path": "app\\+radarlab\\id.m",
+      "bytes": 195,
+      "sha256": "0edb3a9cda7c796fdce6d95a09dc0e0b8167c34e5003edf4acddef08ba907645"
+    },
+    {
+      "path": "app\\+radarlab\\InstrumentConfig.m",
+      "bytes": 26888,
+      "sha256": "20831deb346ca48f43705eb3cbfae5902353116ac5199bebc3b92d054c91ae66"
+    },
+    {
+      "path": "app\\+radarlab\\integrity.m",
+      "bytes": 9708,
+      "sha256": "72090f2be4fc0961b2cf7b6d282428a7ca2e5dbb97d1b047fcaa8712ecdcfef6"
+    },
+    {
+      "path": "app\\+radarlab\\isTransientConnectionError.m",
+      "bytes": 553,
+      "sha256": "ffdcb0014a9b1037216d647d341137d2a660e0affa4025a3da6bbdcf927a76ca"
+    },
+    {
+      "path": "app\\+radarlab\\lfmToolkit.m",
+      "bytes": 5108,
+      "sha256": "839bd9fd1e8203ecd51758af00c98ccdddd6d89dd3964cc3d60c9e48e879c3af"
+    },
+    {
+      "path": "app\\+radarlab\\lfmTrack.m",
+      "bytes": 1995,
+      "sha256": "bdb5218ccd7f91dd3e2420e7bc55b7aa6e979ed7778fe73c3bf8997113741020"
+    },
+    {
+      "path": "app\\+radarlab\\mapCompRF.m",
+      "bytes": 1866,
+      "sha256": "f28f4667652870a112e4a14e6cde30f743565ef92a1a23643971a2d670b89e4e"
+    },
+    {
+      "path": "app\\+radarlab\\measurementConfig.m",
+      "bytes": 3784,
+      "sha256": "664f5fe5bf8ab318c96fd0829f4607ee1ca47f3d2da5f8f6c1dca68c363d2127"
+    },
+    {
+      "path": "app\\+radarlab\\open.m",
+      "bytes": 47632,
+      "sha256": "98213e6e7786e2d05de3c89c9a9eaf80459611dd190944879cc2f79e2dd0443d"
+    },
+    {
+      "path": "app\\+radarlab\\Paths.m",
+      "bytes": 3107,
+      "sha256": "e043ef410d27bf5b6f88a916bfc69917b319192aa7adcf56c31046ab08809113"
+    },
+    {
+      "path": "app\\+radarlab\\plotCapture.m",
+      "bytes": 580,
+      "sha256": "55f7fe6d09020cf830e32908fc827a151e337ff229bedb3c7eb616f5546fbe06"
+    },
+    {
+      "path": "app\\+radarlab\\plotSTFT.m",
+      "bytes": 988,
+      "sha256": "87d5a3dbad61dab331e71b9f906b9e5dca9a7bea662826962e0ec2d4ec176de8"
+    },
+    {
+      "path": "app\\+radarlab\\qualityRows.m",
+      "bytes": 1375,
+      "sha256": "d79200b2f89d084f20fff3ffa91130ceecf68f6048eccee539558311ed462ed5"
+    },
+    {
+      "path": "app\\+radarlab\\regenerate.m",
+      "bytes": 1493,
+      "sha256": "35eee83cbb571a4a36548c3c9a853d78d0d2f7277a5f0a5028b97b7470675868"
+    },
+    {
+      "path": "app\\+radarlab\\sampleRange.m",
+      "bytes": 870,
+      "sha256": "88ac41c32a36a89ad13d8d7bbaebdbdca5496cecf1dee8f5166edf3aa4ed6686"
+    },
+    {
+      "path": "app\\+radarlab\\ScopeAdapter.m",
+      "bytes": 23895,
+      "sha256": "593e3bce21f67bd1c6736cf6207a6afb6dbcd493ba8411ce7ec9d94bf0cd848c"
+    },
+    {
+      "path": "app\\+radarlab\\scopeTrigger.m",
+      "bytes": 643,
+      "sha256": "cef4726ffda2eb45642096cd4ad2d722bf1a5c8ecb8f1aec6ff764de9466bcae"
+    },
+    {
+      "path": "app\\+radarlab\\selfcheck.m",
+      "bytes": 3565,
+      "sha256": "97f002cb237e0711125abf26a49a62b85e8afd638e849beed441fb9498b42370"
+    },
+    {
+      "path": "app\\+radarlab\\settings.m",
+      "bytes": 4258,
+      "sha256": "218871dc5c669184c76732f13f0170e502811df25f71eb402b4ed3c2b9ea2998"
+    },
+    {
+      "path": "app\\+radarlab\\syncLFM.m",
+      "bytes": 651,
+      "sha256": "634a73a0a4df18cb35c51ec8bc955fb24629b9f15803e46f340beb43f4d7fdf1"
+    },
+    {
+      "path": "app\\+radarlab\\upgradeConfig.m",
+      "bytes": 2466,
+      "sha256": "228f11aefae728d911483959e9fa226207ed5db16b490216c49e7765ae4e5891"
+    },
+    {
+      "path": "app\\+radarlab\\validateHopIndices.m",
+      "bytes": 462,
+      "sha256": "0d64433eec27d1f22993338ba1d583d379ff015dcb8034716981e19e8d0f6955"
+    },
+    {
+      "path": "app\\+radarlab\\validateInputs.m",
+      "bytes": 8158,
+      "sha256": "2a024ebe00ad1c740b02184c28d52c7560607ba56b915b57f13008b5847cbd3b"
+    },
+    {
+      "path": "app\\+radarlab\\waitFpgaService.m",
+      "bytes": 765,
+      "sha256": "102f56a6ad3a254562444eed37b84c5a8a77cda2ee081cac5f929e1bd30d9e3c"
+    },
+    {
+      "path": "app\\source\\matlab\\+correction_image\\crc32.m",
+      "bytes": 488,
+      "sha256": "62f8412e925a4945603980d40500e9f061b1ed37b5934783b940ae8594fe02ea"
+    },
+    {
+      "path": "app\\source\\matlab\\+correction_image\\pack_dpd_image.m",
+      "bytes": 1554,
+      "sha256": "f98a948d5c28267dccd73036cc3a556bd8c22ac0af965aaef120edfc1d071197"
+    },
+    {
+      "path": "app\\source\\matlab\\+correction_image\\private\\header_crc.m",
+      "bytes": 188,
+      "sha256": "2ce0b823ae844a9593337f16aebc3a07d18b61f8c926f07b97acd57179b5c1f6"
+    },
+    {
+      "path": "app\\source\\matlab\\+correction_image\\private\\put_u16le.m",
+      "bytes": 272,
+      "sha256": "fdc4acde1c56f8d6c6b93ab148288d20eb25381d79c7f141e6bc22339ed9f0e2"
+    },
+    {
+      "path": "app\\source\\matlab\\+correction_image\\private\\put_u32le.m",
+      "bytes": 349,
+      "sha256": "1a3b52fd09b17a52507bd61d2101acbf810034b3d50ec0c39e013bca3b7fb391"
+    },
+    {
+      "path": "app\\source\\matlab\\+correction_image\\private\\require_integer.m",
+      "bytes": 478,
+      "sha256": "3a98186eaa5fbcd59fa5a1bbfcc67e3c0ddfab6715c4d64f140a87eb5aab2e34"
+    },
+    {
+      "path": "app\\source\\matlab\\+correction_image\\private\\words_to_bytes.m",
+      "bytes": 272,
+      "sha256": "2a160c9ba14a6c75e93a846c8647c68a0007e65c42114448a6f1cb585356789a"
+    },
+    {
+      "path": "app\\source\\matlab\\+correction_image\\validate_config.m",
+      "bytes": 3620,
+      "sha256": "43269cd79bbe16789d8dc685c36ca9ea77d9a27afbb83ea83d0e352163e18824"
+    },
+    {
+      "path": "app\\source\\matlab\\+dac_math\\gain.m",
+      "bytes": 1553,
+      "sha256": "7c59ac9b3b8e1a319ca2d2c3b1f0067388f63be474c525155ab6d062e861f401"
+    },
+    {
+      "path": "app\\source\\matlab\\+dac_math\\quantizeAmplitude.m",
+      "bytes": 976,
+      "sha256": "1baa95a848905a636699a14dc733b3121574d6ff154429fc5cd62a9608c03056"
+    },
+    {
+      "path": "app\\source\\matlab\\+dac_math\\quantizePhase.m",
+      "bytes": 911,
+      "sha256": "5528d19b483e06a42cd1913e73891d7caa1c0035566677e5b6d8b9ecd83361d5"
+    },
+    {
+      "path": "app\\source\\matlab\\+lfm_correction\\compileSampleAlignedPair.m",
+      "bytes": 8880,
+      "sha256": "7a584a4f641f42b95d0b79ef9f9029f4a029c9502a3d9d9100d6469301e3c994"
+    },
+    {
+      "path": "app\\source\\matlab\\+lfm_correction\\reference.m",
+      "bytes": 1118,
+      "sha256": "244f13482a50aae592bdf10777508af555131f38640991ecd9ec1cf48623e66b"
+    },
+    {
+      "path": "app\\source\\matlab\\+lfm_correction\\validateMapping.m",
+      "bytes": 1825,
+      "sha256": "76946b1ee1eafd79598796d1d8eb16563d83d83c8957dfadab7e8c4561077838"
+    },
+    {
+      "path": "app\\source\\matlab\\+lfm_correction\\validatePhaseReference.m",
+      "bytes": 736,
+      "sha256": "47f08718ee57cf768aec6ceec381114b0c780757fb212eea25edd82bc25d9a61"
+    },
+    {
+      "path": "app\\source\\matlab\\+link_correction\\compileChannel.m",
+      "bytes": 5425,
+      "sha256": "a34d14b7c866bebac11d776fa83ef1bdcd279a76b7672a3164a9c6ef859d3c52"
+    },
+    {
+      "path": "app\\source\\matlab\\+link_correction\\evaluateLink.m",
+      "bytes": 1050,
+      "sha256": "ae8c59505f575a872ca8a2881f8d4e3ba9595e2fbbc4f72edc3dd50fd7795d5d"
+    },
+    {
+      "path": "app\\source\\matlab\\+link_correction\\inputDigest.m",
+      "bytes": 1989,
+      "sha256": "ffd1eedae5052e914f3801a0a5a94dcd1a9cb12be1003a91f3b45dae8d09d0bd"
+    },
+    {
+      "path": "app\\source\\matlab\\+link_correction\\linkModel.m",
+      "bytes": 1904,
+      "sha256": "93a1dd1f7df74e6e5d5dfa9e4e0082aec661ee3f90fb349685d88c016c4134a1"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\bootHello.m",
+      "bytes": 5642,
+      "sha256": "6745a9d34c6afb5c4065d26e0b1d1280e41df89b6800ca9a139c748d3af42edf"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\commandReceipt.m",
+      "bytes": 2129,
+      "sha256": "3bc0871ad1b560dd64850b2c4b96d44652f3672835c1db27b90647fdd4cbe5b1"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\compile.m",
+      "bytes": 7512,
+      "sha256": "a78ee0bc4ea63b7d52da6a950763088ba35c7573fb14279608c7da060027f36a"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\control.m",
+      "bytes": 1416,
+      "sha256": "b13549b8443a93f3d0f346c317df119205efa0cc3bd8095dd56bf23f47e66bc2"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\example.m",
+      "bytes": 990,
+      "sha256": "e65be16dd019ac337ab98920b7391283b576911942919a1042e4f074ddaac9de"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\exchange.m",
+      "bytes": 1090,
+      "sha256": "bb335475896bf6cd894f4a5a15db56945f772fa9996cd6e3247afd1033cb61b8"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\frame.m",
+      "bytes": 691,
+      "sha256": "936220c389f80308086b10a68ed93c65277b205b2aeeab887642b524c08a5c01"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\nyquist.m",
+      "bytes": 1753,
+      "sha256": "d75ee07de02d28a0f397babe523d63f844c4600332b146d63b4a9a7bc0f28b7e"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\quoteCommandArgument.m",
+      "bytes": 1077,
+      "sha256": "37ecf096dcebb2898b5a210caef286ff5d6de5e66f573fb26408335bf105c416"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\readIeeeBlock.m",
+      "bytes": 1647,
+      "sha256": "fe99a49747e184adda75dc21007a38d96fbe431888d1f73da5bf13b8f4cf01af"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\requireBuildIdentity.m",
+      "bytes": 1046,
+      "sha256": "0a1bbff86271791f599dded0f38966553286cf64d0c900976ef5fe4f55c969ff"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\response.m",
+      "bytes": 947,
+      "sha256": "ed4f8630042db668512204ce2803cc327f333241b81dd4b5ed843ccd224fe9cf"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\run.m",
+      "bytes": 8961,
+      "sha256": "0af6fd0c8e418b9dd329ee8b2d76b7630aa92170d1318145112297b6631edb82"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\scope.m",
+      "bytes": 11072,
+      "sha256": "0b142c7447ccc8966d6fbae0069fc6d7a50467283c46fd19c4f4be39233712a0"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\scopeControl.m",
+      "bytes": 16149,
+      "sha256": "06f32cdd5cda04f7aabb2c2a79a6575e60356c4516d0acfc758339ee2092313b"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\scopeErrors.m",
+      "bytes": 415,
+      "sha256": "d691ef638220f29046b8ae0962ee9c044a1fee24382de80a0fa60508bb29e7f0"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\scopeProfile.m",
+      "bytes": 4212,
+      "sha256": "08ee30cf7a27391fa0a58c5705cc2c326c40f556365478820116d8458cbe45c5"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\scopeRecordEvidence.m",
+      "bytes": 1492,
+      "sha256": "f8b25dadbfb351bd1810b708c82fe75a5dc6c98d2abfcbe960b468e86e7980af"
+    },
+    {
+      "path": "app\\source\\matlab\\+waveform\\status.m",
+      "bytes": 3418,
+      "sha256": "0404e62ed87675d039527cd3667d9403687d526f99adca1afc8ed45c070d9257"
+    },
+    {
+      "path": "app\\source\\matlab\\cw_hop_connection.m",
+      "bytes": 325,
+      "sha256": "1f232ece7d4b9f4e05b6aa6439c725ca1b3cb8970d5e6b564e6fef2c90d37f2a"
+    },
+    {
+      "path": "app\\source\\matlab\\cw_hop_control.m",
+      "bytes": 6504,
+      "sha256": "c8e32a17a50fc395b5619922a90afe6ab3e45e27dfe3d9c84b00ce3448b8bba4"
+    },
+    {
+      "path": "app\\source\\matlab\\cw_hop_neutral.m",
+      "bytes": 794,
+      "sha256": "8d51f43a9bb0aacdc58f682eebbc7ab1232de4a93df9ab088f8c171642cdec92"
+    },
+    {
+      "path": "app\\source\\matlab\\cw_hop_plan.m",
+      "bytes": 1663,
+      "sha256": "276537eb6747bba7be89e1e54f91267fadb7d7a8a9eef01fdebd02ff80ca6590"
+    },
+    {
+      "path": "app\\source\\matlab\\rf_waveform_config.m",
+      "bytes": 3993,
+      "sha256": "a3dcdcc56b886371e13cbe2b8182666206763e8fe85d9964754f3894cf06c695"
+    },
+    {
+      "path": "app\\source\\matlab\\sha256_hex_compat.m",
+      "bytes": 802,
+      "sha256": "94cd9b7b5ea1c952c7c4ab3406d70a36ccb20f7056d2f5bd062a5ae034fd6b8c"
+    },
+    {
+      "path": "app\\source\\matlab\\waveform_config.m",
+      "bytes": 10042,
+      "sha256": "3b44ca6f83dc6328bdfb04753e1d7bd01fcd6f040c15d9b3505c0e1ffed8a786"
+    },
+    {
+      "path": "app\\source\\matlab\\waveform_config_tools.m",
+      "bytes": 2515,
+      "sha256": "282a24f156b3ad94025f39fc53db0c7b16deb6bf1bbeb2bb5b4e6c3feeb28052"
+    },
+    {
+      "path": "app\\source\\matlab\\waveform_controller.m",
+      "bytes": 23434,
+      "sha256": "6d4017f28db62a05d93069b791d1bbc2c8e892352a80ef5f4a0712d175b88555"
+    },
+    {
+      "path": "app\\source\\python\\waveform_compiler\\__init__.py",
+      "bytes": 78,
+      "sha256": "4ebffca4430f254f18bfbe4a625ca314bd97e2c074eb838c1de77ac49edd6119"
+    },
+    {
+      "path": "app\\source\\python\\waveform_compiler\\compact_plan.py",
+      "bytes": 12389,
+      "sha256": "38dd567f4666d58a486529a27e20720625bf557fd18d9e948451cf98b7314f34"
+    },
+    {
+      "path": "app\\source\\python\\waveform_compiler\\compiler.py",
+      "bytes": 25419,
+      "sha256": "30a486daadcff5417d278e0c618ea7907c801f6cfbf429d993a86fe3ac7119c5"
+    },
+    {
+      "path": "app\\source\\python\\waveform_compiler\\protocol.py",
+      "bytes": 9104,
+      "sha256": "61100bd56fa2404da1fb0daffed6154ae81ea7357e47177c0848a4f660b78e4b"
+    },
+    {
+      "path": "app\\source\\python\\waveform_compiler\\quadratic_sweep.py",
+      "bytes": 5581,
+      "sha256": "db3e9837f6449543e1681a044ee51d9c5aa5b66854c6ae6825fef99c138f4fcf"
+    }
+  ]
+}

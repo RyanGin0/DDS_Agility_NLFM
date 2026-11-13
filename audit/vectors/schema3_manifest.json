@@ -1,0 +1,323 @@
+[
+  {
+    "file": "host_cw_schema3.bin",
+    "bytes": 880,
+    "sha256": "b60eb3edbd70e911793b7a322176411bdf486f38166a70d1950f4196f821d754",
+    "parameters": {
+      "schema": 3,
+      "mode": "LFM_QUALITY",
+      "compensation": false,
+      "lab": {
+        "enabled": true
+      },
+      "pri_us": 100,
+      "dac": {
+        "nyquist": [
+          1,
+          1
+        ]
+      },
+      "ch": [
+        {
+          "kind": "CW",
+          "shape": "quadratic",
+          "start_MHz": 100,
+          "stop_MHz": 100,
+          "width_us": 10,
+          "delay_us": 0,
+          "amplitude": 0.5,
+          "phase_deg": 0
+        },
+        {
+          "kind": "CW",
+          "shape": "quadratic",
+          "start_MHz": 100,
+          "stop_MHz": 100,
+          "width_us": 10,
+          "delay_us": 0,
+          "amplitude": 0.5,
+          "phase_deg": 0
+        }
+      ]
+    },
+    "required_abi": "0x00030003",
+    "expected": "ACCEPT"
+  },
+  {
+    "file": "host_cw_invalid_offset_8.bin",
+    "bytes": 880,
+    "sha256": "f8ae9b0e80f501ccd60de3fdac9ff33a6a76a8021ae0c828666d5151a6747bb0",
+    "mutated_offset": 8,
+    "value": 32,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_cw_invalid_offset_28.bin",
+    "bytes": 880,
+    "sha256": "179b5696af233d5a5936fae77757be3cd18eb5d8921c918796e64d5597661d3f",
+    "mutated_offset": 28,
+    "value": 1,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_cw_invalid_offset_32.bin",
+    "bytes": 880,
+    "sha256": "ee61ccf92a0542227e02a3598a90ac50af7ceaaffdaebb24fdb88b0c3bd2a83a",
+    "mutated_offset": 32,
+    "value": 0,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_cw_invalid_offset_36.bin",
+    "bytes": 880,
+    "sha256": "a64e025da75c31fabe54a15e8c7f8b691dbc8a51011310e231efe69bc8fc64c7",
+    "mutated_offset": 36,
+    "value": 2,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_cw_invalid_offset_44.bin",
+    "bytes": 880,
+    "sha256": "3ccb62e0bb7ba1f42153db1ec7ef433fddeaa8f5f04f2c257611a1dc182b1313",
+    "mutated_offset": 44,
+    "value": 0,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_cw_invalid_offset_100.bin",
+    "bytes": 880,
+    "sha256": "97ad306c8732e14e5d6c141290efa1626cd44284b25557d7f85e3e9dfc574f83",
+    "mutated_offset": 100,
+    "value": 4,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_cw_invalid_offset_104.bin",
+    "bytes": 880,
+    "sha256": "866945055c1222e50e903372dd5e22ef6cc9d4546e73b88e65173e86702200f6",
+    "mutated_offset": 104,
+    "value": 1,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_lfm_schema3.bin",
+    "bytes": 880,
+    "sha256": "fd4f1f093737b0369e0a74ce118a762c6f498463d9bb4ffa2d005fb7ca8b211a",
+    "parameters": {
+      "schema": 3,
+      "mode": "LFM_QUALITY",
+      "compensation": false,
+      "lab": {
+        "enabled": true
+      },
+      "pri_us": 100,
+      "dac": {
+        "nyquist": [
+          1,
+          1
+        ]
+      },
+      "ch": [
+        {
+          "kind": "LFM",
+          "shape": "quadratic",
+          "start_MHz": 100,
+          "stop_MHz": 200,
+          "width_us": 10,
+          "delay_us": 0,
+          "amplitude": 0.5,
+          "phase_deg": 0
+        },
+        {
+          "kind": "LFM",
+          "shape": "quadratic",
+          "start_MHz": 100,
+          "stop_MHz": 200,
+          "width_us": 10,
+          "delay_us": 0,
+          "amplitude": 0.5,
+          "phase_deg": 0
+        }
+      ]
+    },
+    "required_abi": "0x00030003",
+    "expected": "ACCEPT"
+  },
+  {
+    "file": "host_lfm_invalid_offset_8.bin",
+    "bytes": 880,
+    "sha256": "41823fe7d977522e1fd5aee56fb9a3a6c2581cfe33be15f5ec14712c1494f578",
+    "mutated_offset": 8,
+    "value": 32,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_lfm_invalid_offset_28.bin",
+    "bytes": 880,
+    "sha256": "f5cb45d041f6fa1b77003445fb6eee4ebcbb67f5af19eafb652ed92a11c7a9c4",
+    "mutated_offset": 28,
+    "value": 1,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_lfm_invalid_offset_32.bin",
+    "bytes": 880,
+    "sha256": "e5942a9f9653850c8a71a04bf6625c4d1f3f42c713411b166c8c159f8213d5ea",
+    "mutated_offset": 32,
+    "value": 0,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_lfm_invalid_offset_36.bin",
+    "bytes": 880,
+    "sha256": "110dcea5ff3dc9579b9e7467a0ed633c04accdf4d656892ef64c2346c584a63f",
+    "mutated_offset": 36,
+    "value": 2,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_lfm_invalid_offset_44.bin",
+    "bytes": 880,
+    "sha256": "2260b17ece4c527515c9854365e8af2341908d2d37f05f8bbe8a41a7be711e41",
+    "mutated_offset": 44,
+    "value": 0,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_lfm_invalid_offset_100.bin",
+    "bytes": 880,
+    "sha256": "8ef93a1b3a1104736832ccfe36af268e9d715a752d09922f2ae8dbec37ed8527",
+    "mutated_offset": 100,
+    "value": 4,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_lfm_invalid_offset_104.bin",
+    "bytes": 880,
+    "sha256": "97b573326b4bd254869698b1ac7a44155a5a84aabdd1a4ba825bccb0cf67757d",
+    "mutated_offset": 104,
+    "value": 1,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_nlfm_schema3.bin",
+    "bytes": 704,
+    "sha256": "7f4d3a13ec710eb17396ea8a355346de5960c2665264041da7f4f485301f0ed7",
+    "parameters": {
+      "schema": 3,
+      "mode": "NLFM_DEMO",
+      "compensation": false,
+      "lab": {
+        "enabled": true
+      },
+      "pri_us": 100,
+      "dac": {
+        "nyquist": [
+          1,
+          1
+        ]
+      },
+      "ch": [
+        {
+          "kind": "NLFM",
+          "shape": "quadratic",
+          "start_MHz": 100,
+          "stop_MHz": 200,
+          "width_us": 10,
+          "delay_us": 0,
+          "amplitude": 0.5,
+          "phase_deg": 0
+        },
+        {
+          "kind": "NLFM",
+          "shape": "quadratic",
+          "start_MHz": 100,
+          "stop_MHz": 200,
+          "width_us": 10,
+          "delay_us": 0,
+          "amplitude": 0.5,
+          "phase_deg": 0
+        }
+      ]
+    },
+    "required_abi": "0x00030003",
+    "expected": "ACCEPT"
+  },
+  {
+    "file": "host_nlfm_invalid_offset_8.bin",
+    "bytes": 704,
+    "sha256": "c046edae07039640220e4f71071054130083d9ceeb73d360440e721dd70a2b92",
+    "mutated_offset": 8,
+    "value": 32,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_nlfm_invalid_offset_28.bin",
+    "bytes": 704,
+    "sha256": "8d3e7d3dcbed1c16dcdc266c6270e9728791bb20f60f16e06c710ffee691cc48",
+    "mutated_offset": 28,
+    "value": 1,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_nlfm_invalid_offset_32.bin",
+    "bytes": 704,
+    "sha256": "e48c33282ffb2faf59e143b37587bc583f101d71d2d6074f409d6a53efc570c9",
+    "mutated_offset": 32,
+    "value": 0,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_nlfm_invalid_offset_36.bin",
+    "bytes": 704,
+    "sha256": "d1c74e5b01af0eb03ba2479e6c807b6665f8cd852e7fe265e2d8367a6bc3eac1",
+    "mutated_offset": 36,
+    "value": 2,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_nlfm_invalid_offset_44.bin",
+    "bytes": 704,
+    "sha256": "1e18705bdae36630e216e34a0aeba67803c111e53b4c8d55a4824f80a160a522",
+    "mutated_offset": 44,
+    "value": 0,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_nlfm_invalid_offset_100.bin",
+    "bytes": 704,
+    "sha256": "836f100ced5dd68e15387273a90e42a381a228e4862387785e41e9cbb66bc2a1",
+    "mutated_offset": 100,
+    "value": 4,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  },
+  {
+    "file": "host_nlfm_invalid_offset_104.bin",
+    "bytes": 704,
+    "sha256": "bc0dd92b6d94331fcd0f93fec1ea824377eec66f8b1a7a048855013940a4354f",
+    "mutated_offset": 104,
+    "value": 1,
+    "outer_crc_recomputed": true,
+    "expected": "REJECT"
+  }
+]

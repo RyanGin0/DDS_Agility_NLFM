@@ -1,0 +1,122 @@
+正在运行 test_host_transport
+
+================================================================================
+test_host_transport/testInvalidCwReplyRemainsUnknown 中验证失败。
+    --------
+    框架诊断:
+    --------
+    verifyError 失败。
+    --> 该函数引发错误的异常。
+
+        实际异常:
+            <无消息标识符>
+        预期的异常:
+            'CWSequence:Response'
+    --> 实际错误报告:
+            错误使用 assert
+            Invalid CW response
+
+            出错 cw_hop_control/send (第 82 行)
+              assert(r.message_type==hex2dec('9B') && numel(r.payload)==256,'Invalid CW response');
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            出错 cw_hop_control (第 47 行)
+             case "stop",out.status=decode(send(1,epoch));unknown=false;
+                                           ^^^^^^^^^^^^^
+            出错 test_host_transport>@()cw_hop_control('stop',cfg) (第 18 行)
+            verifyError(testCase,@()cw_hop_control('stop',cfg),'CWSequence:Response');
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+    计算的函数:
+      包含以下值的 function_handle:
+
+        @()cw_hop_control('stop',cfg)
+    ------
+    栈信息:
+    ------
+    位置: C:\Users\RyanGin\Documents\DDS_Audit_Matlab_20261113\tests\test_host_transport.m (testInvalidCwReplyRemainsUnknown)，位置: 18
+================================================================================
+
+================================================================================
+test_host_transport/testInvalidCwReplyRemainsUnknown 中验证失败。
+    --------
+    框架诊断:
+    --------
+    verifyError 失败。
+    --> 该函数引发错误的异常。
+
+        实际异常:
+            <无消息标识符>
+        预期的异常:
+            'CWSequence:UnknownOutcome'
+    --> 实际错误报告:
+            错误使用 assert
+            CW did not enter armed/ready state
+
+            出错 cw_hop_control (第 51 行)
+              assert(out.status.running && out.status.ready,'CW did not enter armed/ready state');
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            出错 test_host_transport>@()cw_hop_control('start',cfg) (第 19 行)
+            verifyError(testCase,@()cw_hop_control('start',cfg),'CWSequence:UnknownOutcome');
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+    计算的函数:
+      包含以下值的 function_handle:
+
+        @()cw_hop_control('start',cfg)
+    ------
+    栈信息:
+    ------
+    位置: C:\Users\RyanGin\Documents\DDS_Audit_Matlab_20261113\tests\test_host_transport.m (testInvalidCwReplyRemainsUnknown)，位置: 19
+================================================================================
+
+================================================================================
+test_host_transport/testInvalidCwReplyRemainsUnknown 中验证失败。
+    --------
+    框架诊断:
+    --------
+    verifyEqual 失败。
+    --> 使用 "isequaln" 确定数值不相等。
+    --> 失败表:
+            Actual    Expected    Error    RelativeError
+            ______    ________    _____    _____________
+
+              1          0          1           Inf
+
+    实际值:
+         1
+    预期值:
+         0
+    ------
+    栈信息:
+    ------
+    位置: C:\Users\RyanGin\Documents\DDS_Audit_Matlab_20261113\tests\test_host_transport.m (testInvalidCwReplyRemainsUnknown)，位置: 20
+================================================================================
+...
+已完成 test_host_transport
+__________
+
+失败摘要:
+
+     Name                                                  Failed  Incomplete  原因
+    =====================================================================================
+     test_host_transport/testInvalidCwReplyRemainsUnknown    X                 验证失败。
+  1×3TestResult 数组 - 属性:
+
+    Name
+    Passed
+    Failed
+    Incomplete
+    Duration
+    Details
+
+总计:
+   2 Passed, 1 Failed, 0 Incomplete.
+   2.3501 秒测试时间。
+
+{错误使用 assert
+测试会话中至少有一个测试失败。
+
+出错 matlab.unittest.internal.BaseTestResult/assertSuccess (第 126 行)
+             assert(~any([resultArray.Failed]),message('MATLAB:unittest:TestResult:UnsuccessfulRun'));
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+}

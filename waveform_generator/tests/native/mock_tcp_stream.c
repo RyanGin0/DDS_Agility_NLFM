@@ -58,7 +58,8 @@ void tcp_abort(struct tcp_pcb *p) {
 err_t tcp_close(struct tcp_pcb *p) {
   if (close_failures) {
     --close_failures;
-    /* Actual BSP lwIP 2.1.1 tcp.c:449 sets TF_CLOSEPEND and returns ERR_OK.
+    /* AMD 2025.2 lwIP 2.2.0 tcp_close_shutdown_fin() sets TF_CLOSEPEND
+     * and returns ERR_OK (also true of the earlier lwIP 2.1.1 BSP).
      * The caller must drop its handle; the TCP timer owns eventual disposal. */
     CHECK(deferred_close == NULL);
     deferred_close = p;

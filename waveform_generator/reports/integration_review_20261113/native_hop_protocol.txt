@@ -1,0 +1,1 @@
+CW_PROTOCOL_PASS valid=1 payload_crc=1 header_crc=1

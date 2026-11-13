@@ -1,0 +1,82 @@
+test_all_current_kinds_roundtrip (__main__.ProtocolTests.test_all_current_kinds_roundtrip) ... ok
+test_all_disabled_rejected (__main__.ProtocolTests.test_all_disabled_rejected) ... ok
+test_changed_plan_identity_rejected (__main__.ProtocolTests.test_changed_plan_identity_rejected) ...
+  test_changed_plan_identity_rejected (__main__.ProtocolTests.test_changed_plan_identity_rejected) (offset=8) ... FAIL
+  test_changed_plan_identity_rejected (__main__.ProtocolTests.test_changed_plan_identity_rejected) (offset=28) ... FAIL
+  test_changed_plan_identity_rejected (__main__.ProtocolTests.test_changed_plan_identity_rejected) (offset=32) ... FAIL
+  test_changed_plan_identity_rejected (__main__.ProtocolTests.test_changed_plan_identity_rejected) (offset=36) ... FAIL
+  test_changed_plan_identity_rejected (__main__.ProtocolTests.test_changed_plan_identity_rejected) (offset=44) ... FAIL
+  test_changed_plan_identity_rejected (__main__.ProtocolTests.test_changed_plan_identity_rejected) (offset=100) ... FAIL
+  test_changed_plan_identity_rejected (__main__.ProtocolTests.test_changed_plan_identity_rejected) (offset=104) ... FAIL
+test_fine_tail_and_fractional_advance (__main__.ProtocolTests.test_fine_tail_and_fractional_advance) ... ok
+test_global_quadratic_seam (__main__.ProtocolTests.test_global_quadratic_seam) ... ok
+test_payload_corruption_rejected (__main__.ProtocolTests.test_payload_corruption_rejected) ... ok
+test_single_disabled_channel_retained (__main__.ProtocolTests.test_single_disabled_channel_retained) ... ok
+
+======================================================================
+FAIL: test_changed_plan_identity_rejected (__main__.ProtocolTests.test_changed_plan_identity_rejected) (offset=8)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\RyanGin\Documents\DDS_Audit_Matlab_20261113\tests\test_host_protocol.py", line 47, in test_changed_plan_identity_rejected
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_changed_plan_identity_rejected (__main__.ProtocolTests.test_changed_plan_identity_rejected) (offset=28)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\RyanGin\Documents\DDS_Audit_Matlab_20261113\tests\test_host_protocol.py", line 47, in test_changed_plan_identity_rejected
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_changed_plan_identity_rejected (__main__.ProtocolTests.test_changed_plan_identity_rejected) (offset=32)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\RyanGin\Documents\DDS_Audit_Matlab_20261113\tests\test_host_protocol.py", line 47, in test_changed_plan_identity_rejected
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_changed_plan_identity_rejected (__main__.ProtocolTests.test_changed_plan_identity_rejected) (offset=36)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\RyanGin\Documents\DDS_Audit_Matlab_20261113\tests\test_host_protocol.py", line 47, in test_changed_plan_identity_rejected
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_changed_plan_identity_rejected (__main__.ProtocolTests.test_changed_plan_identity_rejected) (offset=44)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\RyanGin\Documents\DDS_Audit_Matlab_20261113\tests\test_host_protocol.py", line 47, in test_changed_plan_identity_rejected
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_changed_plan_identity_rejected (__main__.ProtocolTests.test_changed_plan_identity_rejected) (offset=100)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\RyanGin\Documents\DDS_Audit_Matlab_20261113\tests\test_host_protocol.py", line 47, in test_changed_plan_identity_rejected
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_changed_plan_identity_rejected (__main__.ProtocolTests.test_changed_plan_identity_rejected) (offset=104)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\RyanGin\Documents\DDS_Audit_Matlab_20261113\tests\test_host_protocol.py", line 47, in test_changed_plan_identity_rejected
+    with self.assertRaises(ValueError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.011s
+
+FAILED (failures=7)

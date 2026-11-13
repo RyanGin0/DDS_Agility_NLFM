@@ -1,0 +1,18 @@
+# Experiment records and generated validation output
+/app/data/
+/app/logs/
+/app/tests/results/
+# Machine-local MATLAB state
+/app/runtime/matlab_preferences/
+# Generated caches
+__pycache__/
+*.pyc
+*.pyo
+*.asv
+*.slxc
+
+# Reproducible audit build products, not source or acceptance evidence.
+/waveform_generator/tests/rtl/audit_work/
+/waveform_generator/tests/rtl/runner_smoke/
+/waveform_generator/audit/processor_*/
+/waveform_generator/*.pb

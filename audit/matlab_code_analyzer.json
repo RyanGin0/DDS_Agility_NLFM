@@ -1,0 +1,1543 @@
+[
+  {
+    "file": "app/+radarlab/AtomicFile.m",
+    "diagnostics": [
+      {
+        "id": "MSNU",
+        "message": "此处之前隐藏了一条代码分析器消息，但该消息不再产生。",
+        "fix": 1,
+        "line": 19,
+        "column": [
+          74,
+          84
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "此处之前隐藏了一条代码分析器消息，但该消息不再产生。",
+        "fix": 1,
+        "line": 28,
+        "column": [
+          74,
+          84
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "此处之前隐藏了一条代码分析器消息，但该消息不再产生。",
+        "fix": 1,
+        "line": 63,
+        "column": [
+          65,
+          75
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 77,
+        "column": [
+          7,
+          7
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 81,
+        "column": [
+          23,
+          23
+        ]
+      }
+    ]
+  },
+  {
+    "file": "app/+radarlab/CaptureStore.m",
+    "diagnostics": [
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 66,
+        "column": [
+          8,
+          8
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 91,
+        "column": [
+          9,
+          9
+        ]
+      }
+    ]
+  },
+  {
+    "file": "app/+radarlab/ConfigStore.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/Controller.m",
+    "diagnostics": [
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 24,
+        "column": [
+          29,
+          29
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 39 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 32,
+        "column": [
+          5,
+          7
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "此处之前隐藏了一条代码分析器消息，但该消息不再产生。",
+        "fix": 1,
+        "line": 60,
+        "column": [
+          59,
+          69
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 61,
+        "column": [
+          7,
+          7
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 64,
+        "column": [
+          8,
+          8
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "变量的大小似乎在每个循环迭代都会更改。请考虑进行预分配以提升速度。",
+        "fix": 0,
+        "line": 174,
+        "column": [
+          12,
+          17
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 196,
+        "column": [
+          7,
+          7
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "此处之前隐藏了一条代码分析器消息，但该消息不再产生。",
+        "fix": 1,
+        "line": 214,
+        "column": [
+          54,
+          64
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 218,
+        "column": [
+          7,
+          7
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 222,
+        "column": [
+          44,
+          44
+        ]
+      },
+      {
+        "id": "NASGU",
+        "message": "赋给变量的值可能未使用。",
+        "fix": 0,
+        "line": 241,
+        "column": [
+          4,
+          9
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 286,
+        "column": [
+          44,
+          44
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 291,
+        "column": [
+          7,
+          7
+        ]
+      },
+      {
+        "id": "NASGU",
+        "message": "赋给变量的值可能未使用。",
+        "fix": 0,
+        "line": 296,
+        "column": [
+          4,
+          9
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 326,
+        "column": [
+          7,
+          7
+        ]
+      },
+      {
+        "id": "NASGU",
+        "message": "赋给变量的值可能未使用。",
+        "fix": 0,
+        "line": 330,
+        "column": [
+          4,
+          9
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 481,
+        "column": [
+          7,
+          7
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 493 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 490,
+        "column": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "ISCL",
+        "message": "要提高性能，请使用 'isscalar' 而不是长度比较。",
+        "fix": 1,
+        "line": 530,
+        "column": [
+          11,
+          23
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 540 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 538,
+        "column": [
+          4,
+          5
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 605,
+        "column": [
+          7,
+          7
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 610,
+        "column": [
+          7,
+          7
+        ]
+      }
+    ]
+  },
+  {
+    "file": "app/+radarlab/FpgaAdapter.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/Hardware.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/InstrumentConfig.m",
+    "diagnostics": [
+      {
+        "id": "MSNU",
+        "message": "此处之前隐藏了一条代码分析器消息，但该消息不再产生。",
+        "fix": 1,
+        "line": 391,
+        "column": [
+          61,
+          71
+        ]
+      },
+      {
+        "id": "CHARTEN",
+        "message": "为了获得更好的可读性，请考虑使用 'newline' 替代 'char(10)'。",
+        "fix": 1,
+        "line": 403,
+        "column": [
+          51,
+          58
+        ]
+      }
+    ]
+  },
+  {
+    "file": "app/+radarlab/Paths.m",
+    "diagnostics": [
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 24 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 22,
+        "column": [
+          6,
+          7
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 60 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 58,
+        "column": [
+          4,
+          5
+        ]
+      }
+    ]
+  },
+  {
+    "file": "app/+radarlab/ScopeAdapter.m",
+    "diagnostics": [
+      {
+        "id": "MSNU",
+        "message": "此处之前隐藏了一条代码分析器消息，但该消息不再产生。",
+        "fix": 1,
+        "line": 174,
+        "column": [
+          55,
+          65
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "此处之前隐藏了一条代码分析器消息，但该消息不再产生。",
+        "fix": 1,
+        "line": 318,
+        "column": [
+          54,
+          64
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "此处之前隐藏了一条代码分析器消息，但该消息不再产生。",
+        "fix": 1,
+        "line": 341,
+        "column": [
+          54,
+          64
+        ]
+      },
+      {
+        "id": "CHARTEN",
+        "message": "为了获得更好的可读性，请考虑使用 'newline' 替代 'char(10)'。",
+        "fix": 1,
+        "line": 516,
+        "column": [
+          42,
+          49
+        ]
+      }
+    ]
+  },
+  {
+    "file": "app/+radarlab/alignNLFM.m",
+    "diagnostics": {
+      "id": "ALIGN",
+      "message": "此关键字可能未与其在第 8 行上的匹配 END 对齐。",
+      "fix": 0,
+      "line": 4,
+      "column": [
+        1,
+        2
+      ]
+    }
+  },
+  {
+    "file": "app/+radarlab/analysisPolicy.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/analyze.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/capabilities.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/compile.m",
+    "diagnostics": {
+      "id": "ALIGN",
+      "message": "此关键字可能未与其在第 141 行上的匹配 END 对齐。",
+      "fix": 0,
+      "line": 136,
+      "column": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "file": "app/+radarlab/compileRF.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/configureRuntime.m",
+    "diagnostics": {
+      "id": "FEATGPID",
+      "message": "'feature('getpid')' 不受支持，不推荐使用。请对代码进行相应更改后改用函数 'matlabProcessID'。",
+      "fix": 0,
+      "line": 18,
+      "column": [
+        23,
+        30
+      ]
+    }
+  },
+  {
+    "file": "app/+radarlab/defaults.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/deviceConfig.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/digest.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/formatMetric.m",
+    "diagnostics": {
+      "id": "ALIGN",
+      "message": "此关键字可能未与其在第 10 行上的匹配 END 对齐。",
+      "fix": 0,
+      "line": 6,
+      "column": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "file": "app/+radarlab/hopForecast.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/hopTriggers.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/id.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/integrity.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/isTransientConnectionError.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/lfmToolkit.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/lfmTrack.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/mapCompRF.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/measurementConfig.m",
+    "diagnostics": {
+      "id": "ALIGN",
+      "message": "此关键字可能未与其在第 41 行上的匹配 END 对齐。",
+      "fix": 0,
+      "line": 39,
+      "column": [
+        2,
+        3
+      ]
+    }
+  },
+  {
+    "file": "app/+radarlab/open.m",
+    "diagnostics": [
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'j' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 36,
+        "column": [
+          6,
+          6
+        ]
+      },
+      {
+        "id": "NASGU",
+        "message": "赋给变量的值可能未使用。",
+        "fix": 0,
+        "line": 92,
+        "column": [
+          32,
+          35
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'j' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 131,
+        "column": [
+          7,
+          7
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 186 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 150,
+        "column": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'j' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 157,
+        "column": [
+          32,
+          32
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 178 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 172,
+        "column": [
+          5,
+          6
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 182,
+        "column": [
+          8,
+          8
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'key' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 191,
+        "column": [
+          7,
+          9
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 200 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 198,
+        "column": [
+          3,
+          4
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 204,
+        "column": [
+          6,
+          6
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 238 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 222,
+        "column": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'j' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 235,
+        "column": [
+          35,
+          35
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'j' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 242,
+        "column": [
+          7,
+          7
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'key' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 246,
+        "column": [
+          7,
+          9
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 264,
+        "column": [
+          130,
+          130
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'j' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 269,
+        "column": [
+          121,
+          121
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'j' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 289,
+        "column": [
+          7,
+          7
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'j' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 290,
+        "column": [
+          33,
+          33
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'j' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 291,
+        "column": [
+          32,
+          32
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'key' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 295,
+        "column": [
+          43,
+          45
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'key' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 297,
+        "column": [
+          18,
+          20
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'j' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 300,
+        "column": [
+          31,
+          31
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'j' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 304,
+        "column": [
+          41,
+          41
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 312 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 308,
+        "column": [
+          3,
+          4
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'key' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 309,
+        "column": [
+          8,
+          10
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'j' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 340,
+        "column": [
+          7,
+          7
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 413 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 409,
+        "column": [
+          3,
+          4
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'j' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 410,
+        "column": [
+          33,
+          33
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 463 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 457,
+        "column": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 471 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 467,
+        "column": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 477 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 474,
+        "column": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'j' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 480,
+        "column": [
+          7,
+          7
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'j' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 497,
+        "column": [
+          8,
+          8
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 500 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 498,
+        "column": [
+          5,
+          7
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 498,
+        "column": [
+          8,
+          8
+        ]
+      },
+      {
+        "id": "FXUP",
+        "message": "外层循环变量 'j' 在嵌套函数内设置。",
+        "fix": 0,
+        "line": 512,
+        "column": [
+          7,
+          7
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 524,
+        "column": [
+          6,
+          6
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 536,
+        "column": [
+          7,
+          7
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 537,
+        "column": [
+          7,
+          7
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 539,
+        "column": [
+          6,
+          6
+        ]
+      },
+      {
+        "id": "FILEATTRIB",
+        "message": "不推荐使用 'fileattrib'。请对代码进行相应更改后改用 'filePermissions'。",
+        "fix": 0,
+        "line": 548,
+        "column": [
+          19,
+          28
+        ]
+      },
+      {
+        "id": "FILEATTRIB",
+        "message": "不推荐使用 'fileattrib'。请对代码进行相应更改后改用 'filePermissions'。",
+        "fix": 0,
+        "line": 548,
+        "column": [
+          56,
+          65
+        ]
+      }
+    ]
+  },
+  {
+    "file": "app/+radarlab/plotCapture.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/plotSTFT.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/qualityRows.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/regenerate.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/sampleRange.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/scopeTrigger.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/selfcheck.m",
+    "diagnostics": [
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 37 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 33,
+        "column": [
+          1,
+          3
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 56 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 53,
+        "column": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "file": "app/+radarlab/settings.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/syncLFM.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/upgradeConfig.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/validateHopIndices.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/validateInputs.m",
+    "diagnostics": [
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 11,
+        "column": [
+          5,
+          5
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 43,
+        "column": [
+          39,
+          39
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 73 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 65,
+        "column": [
+          3,
+          5
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 95,
+        "column": [
+          5,
+          5
+        ]
+      }
+    ]
+  },
+  {
+    "file": "app/+radarlab/waitFpgaService.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/+ui/buildBasicPage.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/+ui/buildCompensationPage.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/+ui/buildHoppingPage.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/+ui/channelUnits.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/+ui/fixedCanvas.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/+radarlab/+ui/instrumentDialog.m",
+    "diagnostics": {
+      "id": "FXUP",
+      "message": "外层循环变量 'item' 在嵌套函数内设置。",
+      "fix": 0,
+      "line": 10,
+      "column": [
+        5,
+        8
+      ]
+    }
+  },
+  {
+    "file": "app/+radarlab/+ui/numericField.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/cw_hop_connection.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/cw_hop_control.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/cw_hop_neutral.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/cw_hop_plan.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/rf_waveform_config.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/sha256_hex_compat.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/waveform_config.m",
+    "diagnostics": {
+      "id": "ALIGN",
+      "message": "此关键字可能未与其在第 58 行上的匹配 END 对齐。",
+      "fix": 0,
+      "line": 56,
+      "column": [
+        9,
+        10
+      ]
+    }
+  },
+  {
+    "file": "app/source/matlab/waveform_config_tools.m",
+    "diagnostics": [
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 13 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 11,
+        "column": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "变量的大小似乎在每个循环迭代都会更改。请考虑进行预分配以提升速度。",
+        "fix": 0,
+        "line": 20,
+        "column": [
+          5,
+          8
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "变量的大小似乎在每个循环迭代都会更改。请考虑进行预分配以提升速度。",
+        "fix": 0,
+        "line": 21,
+        "column": [
+          5,
+          8
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "变量的大小似乎在每个循环迭代都会更改。请考虑进行预分配以提升速度。",
+        "fix": 0,
+        "line": 22,
+        "column": [
+          5,
+          8
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "变量的大小似乎在每个循环迭代都会更改。请考虑进行预分配以提升速度。",
+        "fix": 0,
+        "line": 23,
+        "column": [
+          5,
+          8
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "变量的大小似乎在每个循环迭代都会更改。请考虑进行预分配以提升速度。",
+        "fix": 0,
+        "line": 24,
+        "column": [
+          5,
+          8
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "变量的大小似乎在每个循环迭代都会更改。请考虑进行预分配以提升速度。",
+        "fix": 0,
+        "line": 26,
+        "column": [
+          45,
+          48
+        ]
+      },
+      {
+        "id": "AGROW",
+        "message": "变量的大小似乎在每个循环迭代都会更改。请考虑进行预分配以提升速度。",
+        "fix": 0,
+        "line": 30,
+        "column": [
+          36,
+          39
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "此处之前隐藏了一条代码分析器消息，但该消息不再产生。",
+        "fix": 1,
+        "line": 40,
+        "column": [
+          66,
+          76
+        ]
+      }
+    ]
+  },
+  {
+    "file": "app/source/matlab/waveform_controller.m",
+    "diagnostics": {
+      "id": "AGROW",
+      "message": "变量的大小似乎在每个循环迭代都会更改。请考虑进行预分配以提升速度。",
+      "fix": 0,
+      "line": 420,
+      "column": [
+        54,
+        58
+      ]
+    }
+  },
+  {
+    "file": "app/source/matlab/+correction_image/crc32.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+correction_image/pack_dpd_image.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+correction_image/validate_config.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+correction_image/private/header_crc.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+correction_image/private/put_u16le.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+correction_image/private/put_u32le.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+correction_image/private/require_integer.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+correction_image/private/words_to_bytes.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+dac_math/gain.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+dac_math/quantizeAmplitude.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+dac_math/quantizePhase.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+lfm_correction/compileSampleAlignedPair.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+lfm_correction/reference.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+lfm_correction/validateMapping.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+lfm_correction/validatePhaseReference.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+link_correction/compileChannel.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+link_correction/evaluateLink.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+link_correction/inputDigest.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+link_correction/linkModel.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+waveform/bootHello.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+waveform/commandReceipt.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+waveform/compile.m",
+    "diagnostics": [
+      {
+        "id": "MSNU",
+        "message": "此处之前隐藏了一条代码分析器消息，但该消息不再产生。",
+        "fix": 1,
+        "line": 47,
+        "column": [
+          48,
+          58
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "此处之前隐藏了一条代码分析器消息，但该消息不再产生。",
+        "fix": 1,
+        "line": 115,
+        "column": [
+          36,
+          46
+        ]
+      },
+      {
+        "id": "MSNU",
+        "message": "此处之前隐藏了一条代码分析器消息，但该消息不再产生。",
+        "fix": 1,
+        "line": 130,
+        "column": [
+          36,
+          46
+        ]
+      }
+    ]
+  },
+  {
+    "file": "app/source/matlab/+waveform/control.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+waveform/example.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+waveform/exchange.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+waveform/frame.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+waveform/nyquist.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+waveform/quoteCommandArgument.m",
+    "diagnostics": {
+      "id": "CHARTEN",
+      "message": "为了获得更好的可读性，请考虑使用 'newline' 替代 'char(10)'。",
+      "fix": 1,
+      "line": 8,
+      "column": [
+        32,
+        39
+      ]
+    }
+  },
+  {
+    "file": "app/source/matlab/+waveform/readIeeeBlock.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+waveform/requireBuildIdentity.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+waveform/response.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+waveform/run.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+waveform/scope.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+waveform/scopeControl.m",
+    "diagnostics": [
+      {
+        "id": "INUSD",
+        "message": "可能未使用输入参量。请考虑改用 ~ 替换该参量。",
+        "fix": 1,
+        "line": 1,
+        "column": [
+          48,
+          52
+        ]
+      },
+      {
+        "id": "NASGU",
+        "message": "赋给变量的值可能未使用。",
+        "fix": 0,
+        "line": 12,
+        "column": [
+          1,
+          5
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 51,
+        "column": [
+          16,
+          16
+        ]
+      },
+      {
+        "id": "NOCOMMA",
+        "message": "不必要的额外逗号。",
+        "fix": 1,
+        "line": 81,
+        "column": [
+          12,
+          12
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 111 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 109,
+        "column": [
+          1,
+          2
+        ]
+      },
+      {
+        "id": "ALIGN",
+        "message": "此关键字可能未与其在第 154 行上的匹配 END 对齐。",
+        "fix": 0,
+        "line": 152,
+        "column": [
+          5,
+          6
+        ]
+      }
+    ]
+  },
+  {
+    "file": "app/source/matlab/+waveform/scopeErrors.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+waveform/scopeProfile.m",
+    "diagnostics": [
+      {
+        "id": "CHARTEN",
+        "message": "为了获得更好的可读性，请考虑使用 'newline' 替代 'char(10)'。",
+        "fix": 1,
+        "line": 18,
+        "column": [
+          56,
+          63
+        ]
+      },
+      {
+        "id": "ISCLSTR",
+        "message": "要在支持 cellstr 的同时支持字符串，请包含对 'isstring' 的调用。",
+        "fix": 0,
+        "line": 68,
+        "column": [
+          8,
+          16
+        ]
+      }
+    ]
+  },
+  {
+    "file": "app/source/matlab/+waveform/scopeRecordEvidence.m",
+    "diagnostics": []
+  },
+  {
+    "file": "app/source/matlab/+waveform/status.m",
+    "diagnostics": {
+      "id": "ALIGN",
+      "message": "此关键字可能未与其在第 49 行上的匹配 END 对齐。",
+      "fix": 0,
+      "line": 46,
+      "column": [
+        5,
+        6
+      ]
+    }
+  }
+]

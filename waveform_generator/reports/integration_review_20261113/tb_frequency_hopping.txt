@@ -1,0 +1,19 @@
+
+****** xsim v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Fri Nov 13 12:29:24 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/tb_frequency_hopping/xsim_script.tcl
+# xsim {tb_frequency_hopping} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+CW_INTEGRATED_PASS points=256 codes=6 switches=13 loops=2 fault_reload=1 invalid_mode=1 final_markers=35 checks=491272
+$finish called at time : 600990 ns : File "C:/Users/RyanGin/Documents/DDS_Integration_20261113/waveform_generator/tests/rtl/tb_frequency_hopping.sv" Line 154
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:01:51 . Memory (MB): peak = 227.199 ; gain = 0.000
+exit
+INFO: xsimkernel Simulation Memory Usage: 38404 KB (Peak: 38404 KB), Simulation CPU Usage: 110390 ms
+INFO: [Common 17-206] Exiting xsim at Fri Nov 13 12:31:17 2026...

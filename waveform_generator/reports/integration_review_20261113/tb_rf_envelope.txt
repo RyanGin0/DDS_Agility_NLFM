@@ -1,0 +1,24 @@
+
+****** xsim v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Fri Nov 13 12:32:05 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/tb_rf_envelope/xsim_script.tcl
+# xsim {tb_rf_envelope} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+RF_ENVELOPE_CASE_PASS case=0 period_words=512 frames=8
+RF_ENVELOPE_CASE_PASS case=1 period_words=512 frames=8
+RF_ENVELOPE_CASE_PASS case=2 period_words=800 frames=7
+RF_ENVELOPE_CASE_PASS case=3 period_words=800 frames=7
+RF_ENVELOPE_CASE_PASS case=4 period_words=512 frames=8
+RF_ENVELOPE_PASS cases=5 samples=774656 checks=1364514
+$finish called at time : 311360 ns : File "C:/Users/RyanGin/Documents/DDS_Integration_20261113/waveform_generator/tests/rtl/tb_rf_envelope.sv" Line 142
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:01:28 . Memory (MB): peak = 227.789 ; gain = 0.000
+exit
+INFO: xsimkernel Simulation Memory Usage: 38692 KB (Peak: 38692 KB), Simulation CPU Usage: 87155 ms
+INFO: [Common 17-206] Exiting xsim at Fri Nov 13 12:33:34 2026...

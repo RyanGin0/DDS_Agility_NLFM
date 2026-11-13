@@ -66,7 +66,15 @@ module waveform_engine #(parameter integer TILE0_TRIGGER=0) (
  reg [1:0] lookup_slot;
  reg lookup0_valid,lookup1_valid,lookup_slot_valid,lookup_pair_valid;
  reg entry_safe_idle,entry_sealed,entry_generation;
- reg entry_static_valid;
+ reg entry_static_valid,lookup_geometry_valid;
+ // Validate packed geometry before truncating it into the execution record.
+ // Widen both word counts before adding; malformed MMIO must not wrap a PRI.
+ function automatic channel_fits(input [31:0] start_word,word_count,period,
+  input [3:0] fine,input [4:0] tail);
+  begin channel_fits=word_count!=0 &&
+   ({1'b0,start_word,4'b0}+{1'b0,word_count,4'b0}-37'd16+fine+tail)<=
+   {1'b0,period,4'b0};end
+ endfunction
  reg [31:0] cold_code;
  reg [543:0] verify_actual,verify_expected;
  reg [16:0] verify_mismatch;
@@ -622,7 +630,11 @@ module waveform_engine #(parameter integer TILE0_TRIGGER=0) (
       entry_safe_idle<=safe_idle;entry_sealed<=sealed;
       entry_generation<=command[31:0]==7 ? command[3*32+:32]==generation : command[5*32+:32]==generation;
       entry_static_valid<=command[31:0]==12 ?
-       (command[1*32+:32]<=2 && command[2*32+:32]!=0) :
+       (command[1*32+:32]==0 && command[2*32+:32]!=0 &&
+        command[7*32+:32]>=1 && command[7*32+:32]<=3 &&
+        (command[8*32+:32]&32'he0e0f0f0)==0 &&
+        command[8*32+16+:5]>=1 && command[8*32+16+:5]<=16 &&
+        command[8*32+24+:5]>=1 && command[8*32+24+:5]<=16) :
        (command[3*32+:32]==1 && command[4*32+:32]!=0);
       state<=CMD_LOOKUP;
      end else begin
@@ -687,11 +699,14 @@ module waveform_engine #(parameter integer TILE0_TRIGGER=0) (
      // Widen before adding so profile7 cannot wrap to profile0.
      lookup_pair_valid<=lookup0_valid && lookup1_valid && !lookup0[0] &&
        {1'b0,lookup1}==({1'b0,lookup0}+4'd1);
+     lookup_geometry_valid<=
+       (!cmd[7*32] || channel_fits(cmd[5*32+:32],lengths[lookup0],cmd[2*32+:32],cmd[8*32+:4],cmd[8*32+16+:5])) &&
+       (!cmd[7*32+1] || channel_fits(cmd[6*32+:32],lengths[lookup1],cmd[2*32+:32],cmd[8*32+8+:4],cmd[8*32+24+:5]));
      state<=CMD_CHECK;
     end
     CMD_CHECK:begin
      case(cmd[31:0])
-      12:cold_code<=entry_safe_idle && entry_static_valid && lookup_pair_valid && cmd[1*32+:32]==0 ? 0 : 35;
+      12:cold_code<=entry_safe_idle && entry_static_valid && lookup_pair_valid && lookup_geometry_valid ? 0 : 35;
       7:cold_code<=entry_sealed && entry_safe_idle && entry_generation && lookup_slot_valid ? 0 : 43;
       default:cold_code<=3;
      endcase
@@ -930,3 +945,4 @@ module channel_correction_memory #(parameter integer LOCAL_COLD_COPIES=0) (
  assign rd_valid=valid_pipe[4];
 endmodule
 `default_nettype wire
+

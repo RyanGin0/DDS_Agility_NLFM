@@ -1,0 +1,1 @@
+WP7A_STREAM_PASS checks=926089 max_frames=100 reconnects=100 malformed_fuzz=1000 outstanding_pcb=0 outstanding_pbuf=0 uart_calls=5432 seed=71a5cafe VALIDATED_ONLY=1

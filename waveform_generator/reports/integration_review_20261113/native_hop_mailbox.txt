@@ -1,0 +1,1 @@
+CW_HAL_PASS args=1 snapshot=1 compensation_disable=1 invalid_prelude=1 old_capability=1 timeout=1 no_resend=1

@@ -1,4 +1,5 @@
-% Open the RF waveform and frequency-hopping controls without device access.
-projectRoot=fileparts(mfilename('fullpath'));
-addpath(fullfile(projectRoot,'matlab'));
-waveformPanel=waveform_control_panel(projectRoot);
+% Open the integrated current GUI. Opening it never connects to hardware.
+% The old matlab/ tree is retained only for historical analysis/regression.
+projectRoot=fileparts(fileparts(mfilename('fullpath')));
+run(fullfile(projectRoot,'open_lab.m'));
+

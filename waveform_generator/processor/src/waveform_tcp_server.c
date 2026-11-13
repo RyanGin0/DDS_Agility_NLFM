@@ -314,12 +314,11 @@ static int complete_frame(void)
         for(i=0;i<64;i++)dpd_put_le32(response+4*i,reply[i]);
         return start_response(DPD_MSG_CW_SEQUENCE_ACK,frame.transaction_id,DPD_STATUS_OK,response,256,0);
     }
-    if(cw_api_active && frame.message_type==DPD_MSG_PLAN_STOP)cw_api_active=0;
     if(cw_api_active && frame.message_type!=DPD_MSG_PLAN_STOP && frame.message_type>=DPD_MSG_PLAN_VALIDATE && frame.message_type<=DPD_MSG_PLAN_DISARM){
         detail.code=DPD_STATUS_MODE_SWITCH_REQUIRES_RELOAD;return start_nack(frame.transaction_id,&detail);
     }
     if (frame.message_type >= DPD_MSG_PLAN_VALIDATE && frame.message_type <= DPD_MSG_PLAN_DISARM) {
-        uint8_t response_type; uint32_t response_length;
+        uint8_t response_type; uint32_t response_length, previous_operation;
         if (!waveform_manager) { detail.code=DPD_STATUS_UNSUPPORTED_MESSAGE; detail.offset=6U; detail.expected=0; detail.observed=frame.message_type; return start_nack(frame.transaction_id,&detail); }
         if (transaction_manager && (transaction_manager->stage != DPD_TX_IDLE || transaction_manager->submitted) && frame.message_type != DPD_MSG_PLAN_STATUS && frame.message_type != DPD_MSG_PLAN_VALIDATE) {
             detail.code=DPD_STATUS_SERVER_BUSY;detail.offset=6U;detail.expected=0;detail.observed=frame.message_type;return start_nack(frame.transaction_id,&detail);
@@ -328,7 +327,13 @@ static int complete_frame(void)
             detail.code=DPD_STATUS_HW_REJECTED;detail.offset=6U;detail.expected=0;detail.observed=frame.message_type;return start_nack(frame.transaction_id,&detail);
         }
         if(frame.message_type==DPD_MSG_PLAN_LOAD || frame.message_type==DPD_MSG_PLAN_LOAD_APPLY)cw_api_loaded=0;
+        previous_operation=waveform_manager->high_operation;
         status=waveform_runtime_dispatch(waveform_manager,server.rx_header,server.rx_expected_header_bytes,server.rx_payload,server.rx_expected_payload_bytes,&response_type,response,&response_length);
+        /* Invalid or replayed STOP frames did not stop the current CW run.
+         * Transfer ownership only when a new STOP was actually accepted. */
+        if(frame.message_type==DPD_MSG_PLAN_STOP && frame.operation_id>previous_operation &&
+           (status==DPD_STATUS_OK || (waveform_manager->resolving &&
+            (status==DPD_STATUS_HW_TIMEOUT || status==DPD_STATUS_APPLY_TIMEOUT))))cw_api_active=0;
         if(waveform_manager->hal.poll&&waveform_manager->hal.completion&&waveform_manager->resolving&&(status==DPD_STATUS_HW_TIMEOUT||status==DPD_STATUS_APPLY_TIMEOUT)){
             server.awaiting_apply=2;server.waveform_wait_operation=frame.operation_id;
             server.waveform_wait_transaction=frame.transaction_id;server.waveform_wait_started=ethernet_interface_now_ms();return XST_SUCCESS;
@@ -581,6 +586,11 @@ static void process_pending_stream(void)
         uint32_t consumed = consume_bytes(server.pending_rx,
                                           server.pending_rx_bytes);
         uint32_t remaining;
+        /* A fatal tcp_write can abort the client inside consume_bytes and
+         * clear pending_rx_bytes. Do not subtract from that reset count. */
+        if (server.client == NULL) {
+            return;
+        }
         if (consumed == 0U) {
             break;
         }
@@ -630,13 +640,13 @@ static err_t receive_callback(void *argument, struct tcp_pcb *pcb,
     tcp_recved(pcb, total);
     pbuf_free(pbuf);
     process_pending_stream();
-    return ERR_OK;
+    /* lwIP must not touch a PCB that this callback has aborted. */
+    return server.client == pcb ? ERR_OK : ERR_ABRT;
 }
 
 static err_t sent_callback(void *argument, struct tcp_pcb *pcb, uint16_t length)
 {
     (void)argument;
-    (void)pcb;
     server.tx.acknowledged_bytes += length;
     if (server.tx.acknowledged_bytes >= server.tx.total_bytes) {
         memset(&server.tx, 0, sizeof(server.tx));
@@ -645,7 +655,7 @@ static err_t sent_callback(void *argument, struct tcp_pcb *pcb, uint16_t length)
     } else {
         flush_transmit();
     }
-    return ERR_OK;
+    return server.client == pcb ? ERR_OK : ERR_ABRT;
 }
 
 static void error_callback(void *argument, err_t error)
@@ -658,9 +668,8 @@ static void error_callback(void *argument, err_t error)
 static err_t poll_callback(void *argument, struct tcp_pcb *pcb)
 {
     (void)argument;
-    (void)pcb;
     waveform_tcp_server_server_poll();
-    return ERR_OK;
+    return server.client == pcb ? ERR_OK : ERR_ABRT;
 }
 
 static err_t accept_callback(void *argument, struct tcp_pcb *pcb, err_t error)
@@ -835,3 +844,4 @@ uint32_t waveform_tcp_server_error_frame_count(void)
 {
     return server.error_frame_count;
 }
+

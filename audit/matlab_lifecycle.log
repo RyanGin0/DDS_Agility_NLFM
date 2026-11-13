@@ -1,0 +1,22 @@
+正在运行 test_host_transport
+.........
+已完成 test_host_transport
+__________
+
+正在运行 test_host_lifecycle
+.....
+已完成 test_host_lifecycle
+__________
+
+  1×14TestResult 数组 - 属性:
+
+    Name
+    Passed
+    Failed
+    Incomplete
+    Duration
+    Details
+
+总计:
+   14 Passed, 0 Failed, 0 Incomplete.
+   31.2951 秒测试时间。

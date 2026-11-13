@@ -1,1 +1,13 @@
-"""Schema 3 offline waveform compiler; this package never opens a device."""
+"""Compatibility import path for the single compiler in app/source/python.
+
+FPGA regression tools historically add waveform_generator/python to sys.path.
+Keep those callers working while sharing exactly the GUI compiler and parser.
+This package never opens a device.
+"""
+from pathlib import Path
+
+_implementation = Path(__file__).resolve().parents[3] / "app/source/python/waveform_compiler"
+if not (_implementation / "compiler.py").is_file():
+    raise ImportError("Use the integrated repository checkout: app/source/python is required")
+__path__[:] = [str(_implementation)]
+

@@ -1,0 +1,117 @@
+{
+  "parameters": {
+    "rf_GHz": [
+      7,
+      8,
+      9,
+      11
+    ],
+    "codes": [
+      1,
+      3,
+      2,
+      4
+    ],
+    "amplitude": 0.5,
+    "phase_deg": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "hop_mode": "sequence",
+    "random_seed": 7
+  },
+  "frames": [
+    {
+      "file": "host_cwq2_query.bin",
+      "bytes": 168,
+      "sha256": "F98C5956B7380927B98B805E47D07C8A00925C8C0B909101BBF492CCC162382A",
+      "command": 9,
+      "epoch": 0,
+      "transaction_id": 1001
+    },
+    {
+      "file": "host_cwq2_begin.bin",
+      "bytes": 168,
+      "sha256": "AD299B01593881CCC7F8DB67BD9AC81D388FFE852619CF704FA82942FDBA45C3",
+      "command": 32,
+      "epoch": 1,
+      "transaction_id": 1002
+    },
+    {
+      "file": "host_cwq2_point_0.bin",
+      "bytes": 168,
+      "sha256": "453E76EF471BCE0E44620470BEE16FC389925EBB84E9C6612A6B283BC6FF3C0D",
+      "command": 33,
+      "epoch": 1,
+      "transaction_id": 1003
+    },
+    {
+      "file": "host_cwq2_point_1.bin",
+      "bytes": 168,
+      "sha256": "D8656D8415767F794A1D2AF72DF23C63C1848061107D3BE8B3EC7CB9A2F2FEC5",
+      "command": 33,
+      "epoch": 1,
+      "transaction_id": 1004
+    },
+    {
+      "file": "host_cwq2_point_2.bin",
+      "bytes": 168,
+      "sha256": "6A89A5E0E3887236894FDAA508FC152C3932768568A35B363D03458EAA453B76",
+      "command": 33,
+      "epoch": 1,
+      "transaction_id": 1005
+    },
+    {
+      "file": "host_cwq2_point_3.bin",
+      "bytes": 168,
+      "sha256": "25CFF97512EEB43C3115B5473FCA50BF1E5A8D7E5173D30DA4BE2E54973BFB81",
+      "command": 33,
+      "epoch": 1,
+      "transaction_id": 1006
+    },
+    {
+      "file": "host_cwq2_code_0.bin",
+      "bytes": 168,
+      "sha256": "2FBC6F4E7E3D120A9865182D5F4CADBCAC2570B9D0D83172CE5F7282F9B08353",
+      "command": 34,
+      "epoch": 1,
+      "transaction_id": 1007
+    },
+    {
+      "file": "host_cwq2_code_1.bin",
+      "bytes": 168,
+      "sha256": "D4FB33607962F09BCD471C07C7A58A771F48A3ED0264C7EDB846B0E4D7E89A87",
+      "command": 34,
+      "epoch": 1,
+      "transaction_id": 1008
+    },
+    {
+      "file": "host_cwq2_code_2.bin",
+      "bytes": 168,
+      "sha256": "4CD778C2F64682DB97D7BBBFF2D2B5422667B17AE58D6EB5ECF4D71E0EB03CD4",
+      "command": 34,
+      "epoch": 1,
+      "transaction_id": 1009
+    },
+    {
+      "file": "host_cwq2_code_3.bin",
+      "bytes": 168,
+      "sha256": "FB2F4A1DBE848D71206A33A0ED34F46E1C3F63C083E2D963A53162FC7A3F0C83",
+      "command": 34,
+      "epoch": 1,
+      "transaction_id": 1010
+    },
+    {
+      "file": "host_cwq2_seal.bin",
+      "bytes": 168,
+      "sha256": "9FA63D8533D1E0D34F40168F63CA47BFE2FC23E422935DFB0AD8D5D6AD60FB30",
+      "command": 35,
+      "epoch": 1,
+      "transaction_id": 1011
+    }
+  ],
+  "hardware_accessed": false,
+  "note": "Command frames only. Hardware LOAD also requires STOP, idle verification and neutral schema3 LOAD before BEGIN."
+}

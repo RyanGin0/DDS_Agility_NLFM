@@ -1,4 +1,8 @@
-# 当前工程：Linux 功能命名版本（2026-10-16）
+# 2026-11-13 集成交接入口
+
+当前统一源码与界面入口见根目录 README 和 docs/INTEGRATION_REVIEW.md；MATLAB 运行根目录 open_lab.m。以下全部为历史阶段记录，不代表本次修改后的固件、时序或硬件验收。本次未部署或启动硬件。
+
+# 历史工程：Linux 功能命名版本（2026-10-16）
 
 当前源目录为 [waveform_generator/](waveform_generator/)，从 [README](waveform_generator/README.md) 开始。MATLAB 入口为 `waveform_generator/start_waveform_control.m`；Vivado 重建入口为 `waveform_generator/tools/build_vivado.tcl`。当前已移除波形组捷变，保留最多 256 点 CW 码流/随机捷变频及普通脉冲波形。
 

@@ -1,0 +1,1 @@
+HOST_CWQ2_ENVELOPE_PASS command=33 hardware=NOT_RUN

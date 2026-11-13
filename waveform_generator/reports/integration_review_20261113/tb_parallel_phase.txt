@@ -1,0 +1,24 @@
+
+****** xsim v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Fri Nov 13 12:28:13 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/tb_parallel_phase/xsim_script.tcl
+# xsim {tb_parallel_phase} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+V108_COMPACT_HOT_BUFFER_PASS cases=7 words=800 values=25600 starts=4 lasts=4 max_prepare_cycles=50
+V108_COMPACT_QUALITY_PASS words=800 values=25600 envelope_instances=1 extra_word_latency=3
+V108_COMPACT_ILLEGAL_START_PASS good_words=9 rejected_word=9 control_restart=0 extra_word_latency=3
+V108_COMPACT_FAULT_PIPELINE_PASS cases=5 good_words_before_amplitude_fault=8 extra_word_latency=3
+V108_COMPACT_PHASE_PASS words=204241 values=6535712 reads=798 starts=5 lasts=5 negatives=3 max_prefetch_cycles=22 long_words=200000 pool_rows=128 agile_profiles=3
+V108_COMPACT_LOCAL_START_PASS copies=32 parameter=1 rejected_starts=3 raw_scalar_tie=1
+$finish called at time : 523730 ns : File "C:/Users/RyanGin/Documents/DDS_Integration_20261113/waveform_generator/tests/rtl/tb_parallel_phase.sv" Line 366
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:19 . Memory (MB): peak = 221.070 ; gain = 0.000
+exit
+INFO: xsimkernel Simulation Memory Usage: 13872 KB (Peak: 13872 KB), Simulation CPU Usage: 19327 ms
+INFO: [Common 17-206] Exiting xsim at Fri Nov 13 12:28:34 2026...

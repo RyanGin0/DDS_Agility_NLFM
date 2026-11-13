@@ -1,0 +1,1 @@
+HOST_SCHEMA3_TCP_HAL_PASS expected=REJECT status=40 hardware=NOT_RUN

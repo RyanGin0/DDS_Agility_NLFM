@@ -1,0 +1,28 @@
+
+****** xsim v2025.2 (64-bit)
+  **** SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025
+  **** IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+  **** SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+  **** Start of session at: Fri Nov 13 12:34:36 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/tb_hop_random/xsim_script.tcl
+# xsim {tb_hop_random} -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+CW256_RANDOM_CASE_PASS points=2 hops=10000
+CW256_RANDOM_CASE_PASS points=3 hops=150000
+CW256_RANDOM_CASE_PASS points=5 hops=150000
+CW256_RANDOM_CASE_PASS points=127 hops=150000
+CW256_RANDOM_CASE_PASS points=129 hops=150000
+CW256_RANDOM_CASE_PASS points=255 hops=150000
+CW256_RANDOM_CASE_PASS points=256 hops=240000
+CW256_RANDOM_CASE_PASS points=3 hops=1000
+CW256_RANDOM_CASE_PASS points=129 hops=1000
+CW256_PASS points=256 sequence_wrap=1 random_hops=1002000 busy_nonconsume=1 seed_restart=1 fault_reload=1
+$finish called at time : 125816855 ns : File "C:/Users/RyanGin/Documents/DDS_Integration_20261113/waveform_generator/tests/rtl/tb_hop_random.sv" Line 79
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:00:40 . Memory (MB): peak = 220.445 ; gain = 0.000
+exit
+INFO: xsimkernel Simulation Memory Usage: 67820 KB (Peak: 67820 KB), Simulation CPU Usage: 40234 ms
+INFO: [Common 17-206] Exiting xsim at Fri Nov 13 12:35:18 2026...
