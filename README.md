@@ -1,5 +1,13 @@
 # DDS_Agility_NLFM
 
+## 2026-11-14 本地重建记录
+
+已从当前源码重建 Vivado/Vitis 工程并生成配套 BIT、XSA 和 ELF 候选；
+setup 时序未闭合，CDC 等检查仍待审阅，未连接或验证板卡。结果、哈希
+和局限见 [桌面构建记录](audit/DESKTOP_BUILD_20261114.md)，上位机
+对照见 [发布版对照](audit/DESKTOP_HOST_COMPARISON_20261114.md)。
+以下 2026-11-13 段落保留其当时的阶段和验收范围。
+
 ## 2026-11-13 阶段性集成
 
 Verilog/SystemVerilog、Vitis C 和 MATLAB 控制界面已集中审阅。当前交付是**离线审阅与回归后的源码阶段，不是新固件或板级验收版**。
