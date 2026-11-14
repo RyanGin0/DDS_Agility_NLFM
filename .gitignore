@@ -1,9 +1,9 @@
 # Experiment records and generated validation output
-/app/data/
-/app/logs/
-/app/tests/results/
+/MATLAB/app/data/
+/MATLAB/app/logs/
+/MATLAB/app/tests/results/
 # Machine-local MATLAB state
-/app/runtime/matlab_preferences/
+/MATLAB/app/runtime/matlab_preferences/
 # Generated caches
 __pycache__/
 *.pyc
@@ -12,7 +12,12 @@ __pycache__/
 *.slxc
 
 # Reproducible audit build products, not source or acceptance evidence.
-/waveform_generator/tests/rtl/audit_work/
-/waveform_generator/tests/rtl/runner_smoke/
-/waveform_generator/audit/processor_*/
-/waveform_generator/*.pb
+/FPGA/tests/rtl/audit_work/
+/FPGA/tests/rtl/runner_smoke/
+/FPGA/audit/processor_*/
+/FPGA/*.pb
+
+# Local Vivado, Vitis and artifact outputs
+/FPGA/v/
+/FPGA/vitis/
+/FPGA/artifacts/

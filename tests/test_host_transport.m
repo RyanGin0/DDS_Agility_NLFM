@@ -5,7 +5,7 @@ end
 
 function setupOnce(testCase)
 root=fileparts(fileparts(mfilename('fullpath')));
-addpath(fullfile(root,'app'),fullfile(root,'app','source','matlab'));
+addpath(fullfile(root,'MATLAB','app'),fullfile(root,'MATLAB','app','source','matlab'));
 testCase.TestData.root=root;
 end
 
@@ -76,7 +76,7 @@ end
 function testAdapterTransitionsAndEndpoint(testCase)
 cfg=waveform.example('NLFM_DEMO');
 gate=struct('waveform',@command,'hop',@command,'wait',@(~,~,~)[]);
-adapter=radarlab.FpgaAdapter(fullfile(testCase.TestData.root,'app'),gate);
+adapter=radarlab.FpgaAdapter(fullfile(testCase.TestData.root,'MATLAB','app'),gate);
 adapter.connect(cfg);verifyTrue(testCase,adapter.Connected);
 adapter.preload(struct('cfg',cfg));verifyFalse(testCase,adapter.LastStatus.hardware_running);
 adapter.start();verifyTrue(testCase,adapter.LastStatus.hardware_running);
@@ -94,7 +94,7 @@ end
 function testAdapterUnknownRetiresEvidence(testCase)
 cfg=waveform.example('NLFM_DEMO');
 gate=struct('waveform',@command,'hop',@command,'wait',@(~,~,~)[]);
-adapter=radarlab.FpgaAdapter(fullfile(testCase.TestData.root,'app'),gate);
+adapter=radarlab.FpgaAdapter(fullfile(testCase.TestData.root,'MATLAB','app'),gate);
 adapter.connect(cfg);
 verifyError(testCase,@()adapter.preload(struct('cfg',cfg)),'RadarLab:Unknown');
 verifyFalse(testCase,adapter.Connected);verifyEmpty(testCase,fieldnames(adapter.LastStatus));
@@ -106,7 +106,7 @@ end
 
 function testControllerOfflineRepeatPreview(testCase)
 driver=struct('disconnectScope',@()[],'disconnectFpga',@()[],'configureEndpoint',@(~)[]);
-controller=radarlab.Controller(fullfile(testCase.TestData.root,'app'),driver);
+controller=radarlab.Controller(fullfile(testCase.TestData.root,'MATLAB','app'),driver);
 cfg=controller.Config;cfg.mode='CW';
 controller.edit(cfg);controller.preview();first=controller.Compiled.packet;
 controller.preview();verifyEqual(testCase,controller.Compiled.packet,first);

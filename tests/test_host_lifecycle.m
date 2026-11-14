@@ -5,21 +5,17 @@ end
 function setup(testCase)
 clear waveform_controller cw_hop_control
 root=fileparts(fileparts(mfilename('fullpath')));
-addpath(fullfile(root,'tests'),fullfile(root,'app'),fullfile(root,'app','source','matlab'));
-cap=radarlab.capabilities(fullfile(root,'app'));
+addpath(fullfile(root,'tests'),fullfile(root,'MATLAB','app'),fullfile(root,'MATLAB','app','source','matlab'));
+cap=radarlab.capabilities(fullfile(root,'MATLAB','app'));
 peer=OfflineFpgaTransport(cap.expected_build_id32);
-driver=OfflineHostDriver(fullfile(root,'app'),peer);
-controller=radarlab.Controller(fullfile(root,'app'),driver);
+driver=OfflineHostDriver(fullfile(root,'MATLAB','app'),peer);
+controller=radarlab.Controller(fullfile(root,'MATLAB','app'),driver);
 cfg=controller.Config;cfg.mode='CW';cfg.frequency_input='DAC';
 cfg.pulse_s=1e-6;cfg.pri_s=10e-6;cfg.f0_hz=100e6;cfg.f1_hz=100e6;
 controller.edit(cfg);
 testCase.TestData.controller=controller;testCase.TestData.peer=peer;testCase.TestData.root=root;
 end
-function teardown(testCase)
-name=['host_lifecycle_' testCase.TestData.scenario];peer=testCase.TestData.peer;
-records=struct('events',{peer.Events},'packet_sha256', ...
-    {cellfun(@sha256_hex_compat,peer.Packets,'UniformOutput',false)},'hardware_accessed',false);
-radarlab.AtomicFile.writeJson(fullfile(testCase.TestData.root,'audit',[name '.json']),records);
+function teardown(~)
 clear waveform_controller cw_hop_control
 end
 function testControllerLoadStartStop(testCase)

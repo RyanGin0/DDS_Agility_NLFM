@@ -42,11 +42,11 @@ python tools/ci/run_unittests.py --start-directory tests --pattern test_host_pro
 python tools/ci/run_unittests.py --start-directory tests --pattern test_integration_layout.py --minimum-tests 3
 python tools/ci/run_unittests.py --start-directory tests --pattern test_processor_build_entrypoints.py --minimum-tests 18 --expected-skips 8 --allow-skip-prefix test_processor_build_entrypoints.WindowsWrapperTests.
 python tools/ci/run_unittests.py --start-directory tests --minimum-tests 48 --expected-skips 8 --allow-skip-prefix test_processor_build_entrypoints.WindowsWrapperTests.
-python tools/ci/run_unittests.py --start-directory waveform_generator/tests/python --import-path waveform_generator/python --minimum-tests 21
+python tools/ci/run_unittests.py --start-directory FPGA/tests/python --import-path FPGA/python --minimum-tests 21
 
 # mktemp reserves a new parent; the native verifier requires its output not to exist.
 native_parent="$(mktemp -d)"
-python waveform_generator/tools/verify_processor.py "$native_parent/results" --cc gcc --vectors audit/vectors
+python FPGA/tools/verify_processor.py "$native_parent/results" --cc gcc --vectors audit/vectors
 python tools/ci/check_native_report.py "$native_parent/results/verification.json" --vectors audit/vectors
 ```
 
