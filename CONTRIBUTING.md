@@ -43,4 +43,4 @@ Vivado/Vitis/MATLAB 不在普通 hosted CI 上冒充运行。完整指令和工�
 
 ## 服务端保护
 
-版本库内的配置文件不会自动配置 GitHub。管理员须按 [main 保护说明](docs/MAIN_PROTECTION.md)核验账户能力并应用、读回确认。不能因遇到权限或检查问题而移除既有保护。
+main 已启用经典分支保护，当前策略和有日期的核验证据见 [main 保护说明](docs/MAIN_PROTECTION.md)。版本库内的 JSON 只是状态快照，不会自动配置 GitHub。当前未强制第二位非作者批准，但 agent 仍须取得用户对本次 PR/head 的明确确认。每次操作前重新核验实际保护，不能因遇到权限或检查问题而移除或降低既有保护。
