@@ -1,40 +1,59 @@
-# main 保护：提案与启用边界
+# main 保护：已启用配置与合并边界
 
-## 本次只读审阅结果
+## 当前状态与证据
 
-2026-11-13，基线 `7f33b1b0a8f58dcfd1698bd339eb246b04d5e3b0`：分支接口报告 `protected=false`，rulesets 列表为空。分支 protection 管理接口返回 HTTP 403 `Resource not accessible by integration`；当前连接器也没有配置保护的写入操作。因此**本 PR 没有启用服务端 main 保护**，不能把 JSON 文件或规则文档当作保护已生效。
+2026-11-14 核验时，`main` 为 `18182aa36ff70c70836772201b2d249ea288d3cc`，**GitHub 服务端分支保护已启用**。这是一次有日期的状态记录，后续操作仍须重新读取实际设置。
 
-本次同时发现没有根 AGENTS、贡献准则、PR 模板或 workflow；子目录规则仍指向旧 Linux 目录、旧主机源码及历史单次任务授权。此 PR 新增协作门禁与离线 CI，并将子目录规则改为当前相对路径和长期工程约束，不触碰产品功能。
+### GitHub API 独立读回
 
-## 待管理员确认的严格配置
+- [main 分支接口](https://api.github.com/repos/RyanGin0/DDS_Agility_NLFM/branches/main)：`protected=true`，必需检查为 `Offline checks`，来源 `app_id=15368`（GitHub Actions），`enforcement_level=everyone`。
+- [仓库接口](https://api.github.com/repos/RyanGin0/DDS_Agility_NLFM)：`allow_auto_merge=false`。
+- [rulesets 接口](https://api.github.com/repos/RyanGin0/DDS_Agility_NLFM/rulesets)：列表为空。当前使用经典分支保护；rulesets 为空不等于没有保护。
 
-[main-protection.proposed.json](../.github/main-protection.proposed.json) 是供审阅的经典分支保护 API 请求体，**未应用**，没有自动执行脚本。
+### 设置页重新打开后的验证
 
-- main 的改动必须经 PR。
-- 至少1个非 PR 作者的有效批准；新提交使旧批准失效，最后推送者不能批准自己的最新推送。
-- 必需检查 **Offline checks**，来源限定 GitHub Actions（GitHub.com app ID `15368`），分支必须与目标保持最新，讨论必须解决。启用前仍需从本仓库实际 check run 读回 app ID 核对，不能仅按检查名称信任任意状态发布者。
-- 管理员同样受保护；禁止 force push 和删除 main。
-- 不设 bypass actor，不允许工作流自动合并。仓库级 Allow auto-merge 也应保持关闭。
+[main 分支保护设置页](https://github.com/RyanGin0/DDS_Agility_NLFM/settings/branch_protection_rules/86335685) 已保存并重新打开核验，确认：
 
-### 必须先解决审核身份问题
+- 改动必须通过 Pull Request。
+- 必需检查为 **Offline checks**，来源 **GitHub Actions**。
+- 合并前分支必须与目标分支保持最新。
+- 合并前必须解决所有讨论。
+- 不允许绕过保护，管理员也受约束。
+- 不允许 force push 或删除 `main`。
+- **未强制要求另一位非作者批准 PR**。
 
-GitHub 不允许 PR 作者批准自己的 PR。当前连接器以仓库所有者 `RyanGin0` 创建 PR，因此同一个账号在聊天里确认，并不能变成 GitHub 的独立批准。启用上述严格配置前，请指定可实际审核的另一位有权限的维护者，或使用已获授权的独立提交身份。不要为解决此问题随意创建 token、扩大权限或降低保护。
+这些设置页结论与上面的 API 字段分开记录。当前连接器不具备保护管理接口的完整读取/写入能力；不能把部分分支响应当成完整管理接口导出，也没有通过绕过权限读取或修改设置。
 
-若希望仅以聊天确认而不设置 GitHub 独立批准，必须另外作明确选择；那只是一条 agent 协作规则，服务端无法验证私聊批准。该 JSON 保持严格提案，不在无人决定时悄悄改成零批准。
+## 状态快照与旧提案
 
-私有仓库能否使用相应保护也取决于 GitHub 账户计划。账户不支持或管理权限不足时应报告阻碍，不声称已经应用。
+[main-protection.snapshot.json](../.github/main-protection.snapshot.json) 是本次核验的**文档快照**，分别记录 API 和设置页证据。它不是 GitHub API 请求体，不是自动执行配置，也不表示提交该文件会改变保护。
 
-## 管理员启用顺序
+旧的 `main-protection.proposed.json` 已由快照替换。旧提案要求至少一位非作者批准及最后推送批准，不代表当前已启用的策略。其历史版本仍可从 Git 历史追溯，不应继续按旧提案宣称“尚未启用”或“必须先找第二位审核人”。
 
-1. 审阅本 PR、完整 head SHA、检查结果和待测项。**本 PR 也必须获得用户本次确认后才能合并；检查通过不会自动合并。**
-2. 解决非作者审核身份和账户能力，等待这次 PR 的实际 workflow 完成。不要选择尚未产生的错误检查名，也不要把“没有 checks”当成功。
-3. 在仓库 Settings 的 Rules/Branches 中配置针对 `main` 的规则，按上述 JSON 含义设置 required PR/review、required checks、更新分支、解决讨论、管理员约束和禁止删除/强推。若改用 ruleset，逐项核对等价行为，保留所有既有更严格保护。
-4. 必需检查选择实际运行产生的 **Offline checks**，来源选 GitHub Actions。若使用 API，先读回当前配置再提交审核后的完整设置，不能覆盖未知的既有规则。
-5. 读回保护配置，核实 protected 状态、检查来源、批准数及所有开关。用测试 PR 观察未批准/检查未完成时不能合并；不要通过尝试强推/删除 main 来测试保护。
-6. 记录设置证据及时间。只有读回确认后，才将状态报告为“main 保护已启用”。不要在未重新审阅时复制本文件中的旧状态当最新结果。
+2026-11-13 的审阅确实曾发现 `protected=false`，保护管理接口返回 HTTP 403 `Resource not accessible by integration`。这是启用前的历史状态，不是当前结论。本次文档同步没有改变任何服务端保护设置。
+
+## 用户确认仍是合并前提
+
+**GitHub 没有要求第二位批准，不等于 agent 可以自行合并。** 根 [AGENTS.md](../AGENTS.md) 和 [CONTRIBUTING.md](../CONTRIBUTING.md) 的要求保持不变：
+
+1. 使用任务分支和 PR，完成适用检查及独立审阅，处理阻塞意见。
+2. 汇报当前 PR、完整 head SHA、检查证据、风险和未运行项，等待用户随后明确确认。
+3. 新提交、目标分支变化导致验证对象改变，或出现新风险时，重新验证并重新确认。
+4. 确认后再次核对 head、目标分支、检查、讨论和实际保护；使用带 expected head SHA 的正常合并路径。
+5. 不直接推送 `main`，不 auto-merge、不进入 merge queue、不伪造批准或绕过保护。合并后读回确认实际结果。
+
+GitHub 服务端不能验证私聊中的用户确认。技术门禁、PR 审阅和 agent 的用户确认要求各有作用，绿色检查不能代替确认。本次文档 PR 同样必须等待本次明确确认，旧 PR 的同意不适用。
+
+## 后续核验与维护
+
+- 每次合并前读取最新分支与 PR 状态；涉及保护调整时，再从设置页或有权限的管理接口逐项核验。保留已启用的保护，不为解决权限、检查或审核问题而降低要求。
+- 核对检查名 **Offline checks** 和 GitHub Actions 来源，不能仅按名称信任任意状态发布者；本次实际 check run 与分支接口均确认 `app_id=15368`。
+- 本文及 JSON 不完整替代 GitHub 管理接口。若设置发生变化或证据不足，报告差异与缺项，更新有日期的文档记录；不要盲目将快照提交给 API。
+- 不通过尝试强推、删除 `main`、绕过保护或提前合并来测试保护。普通测试 PR 的观察不能被写成未经执行的阻断测试结果。
+- 后续若要增加 GitHub 非作者审批要求，需另行确认可用审核身份和具体策略，不能自动恢复旧提案。
 
 ## CI 的作用和限制
 
-`Offline checks` 是技术检查，不是用户的合并许可，也不验证 Vivado/Vitis/MATLAB、板卡或 RF 的人工门禁。PR 规则要求对当前 head 明确确认，保护设置与 CI 的绿色结果都不能取消这一步。
+`Offline checks` 只提供离线软件检查，不验证 Vivado/Vitis/MATLAB、RTL、板卡或 RF 的人工门禁。适用人工证据与未测项仍须分别报告，历史构建和 mock 不能冒充硬件验收。
 
-工作流只读仓库，不具备写 contents/PR/deploy 权限，不读取 secrets，不使用 `pull_request_target`，不把 PR 标题/正文等不可信文本插入 shell 命令。测试本身会运行 PR 提交中的代码，因此只使用隔离的 hosted runner 和只读凭据，不接入自托管硬件或部署网络。CI/规则文件本身的改变仍必须审阅；没有配置 CODEOWNERS 自动批准或把 agent 自己列作独立审批者。
+工作流只读仓库，不具备写 contents/PR/deploy 权限，不读取 secrets，不使用 `pull_request_target`，不把 PR 标题/正文等不可信文本插入 shell 命令。测试会运行 PR 中的代码，因此使用隔离的 hosted runner，不接入自托管硬件或部署网络。CI 和规则文件的改变仍必须审阅。
