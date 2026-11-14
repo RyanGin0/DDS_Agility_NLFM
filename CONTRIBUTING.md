@@ -16,8 +16,8 @@ GitHub Actions 工作流位于 `.github/workflows/offline-checks.yml`。它不�
 
 ```bash
 python3 -B -m unittest discover -s tests -p 'test_*.py' -v
-PYTHONPATH="$PWD/waveform_generator/python" python3 -B -m unittest discover -s waveform_generator/tests/python -v
-python3 waveform_generator/tools/verify_processor.py /absolute/new/native-output --cc gcc --vectors "$PWD/audit/vectors"
+PYTHONPATH="$PWD/FPGA/python" python3 -B -m unittest discover -s FPGA/tests/python -v
+python3 FPGA/tools/verify_processor.py /absolute/new/native-output --cc gcc --vectors "$PWD/audit/vectors"
 ```
 
 输出目录必须是新的。原生 C runner 的期望调用数是45，使用 mock lwIP/MMIO；它不证明真实网络或目标 ARM ELF 已通过。Linux 只允许 `WindowsWrapperTests` 类的8项预期跳过，并核对数量，不能任意跳过；Windows job 要求包装器测试零跳过。工作流最终状态与实际执行记录以 PR 对应 head 的 Checks 页面为准，历史通过记录不替代当前检查。
@@ -44,3 +44,4 @@ Vivado/Vitis/MATLAB 不在普通 hosted CI 上冒充运行。完整指令和工�
 ## 服务端保护
 
 main 已启用经典分支保护，当前策略和有日期的核验证据见 [main 保护说明](docs/MAIN_PROTECTION.md)。版本库内的 JSON 只是状态快照，不会自动配置 GitHub。当前未强制第二位非作者批准，但 agent 仍须取得用户对本次 PR/head 的明确确认。每次操作前重新核验实际保护，不能因遇到权限或检查问题而移除或降低既有保护。
+
