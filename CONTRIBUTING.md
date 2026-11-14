@@ -16,8 +16,8 @@ GitHub Actions 工作流位于 `.github/workflows/offline-checks.yml`。它不�
 
 ```bash
 python3 -B -m unittest discover -s tests -p 'test_*.py' -v
-PYTHONPATH="$PWD/waveform_generator/python" python3 -B -m unittest discover -s waveform_generator/tests/python -v
-python3 waveform_generator/tools/verify_processor.py /absolute/new/native-output --cc gcc --vectors "$PWD/audit/vectors"
+PYTHONPATH="$PWD/FPGA/python" python3 -B -m unittest discover -s FPGA/tests/python -v
+python3 FPGA/tools/verify_processor.py /absolute/new/native-output --cc gcc --vectors "$PWD/audit/vectors"
 ```
 
 输出目录必须是新的。原生 C runner 的期望调用数是45，使用 mock lwIP/MMIO；它不证明真实网络或目标 ARM ELF 已通过。Linux 只允许 `WindowsWrapperTests` 类的8项预期跳过，并核对数量，不能任意跳过；Windows job 要求包装器测试零跳过。工作流最终状态与实际执行记录以 PR 对应 head 的 Checks 页面为准，历史通过记录不替代当前检查。

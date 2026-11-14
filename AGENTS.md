@@ -30,8 +30,8 @@
 
 ## 当前项目基线
 
-- 当前 GUI：根目录 `open_lab.m` / `start_lab.cmd`；主机源码 `app/source/matlab`、`app/source/python`。
-- PL/PS：`waveform_generator/fpga`、`waveform_generator/processor/src`。旧 Python 树仅为兼容桥；旧 MATLAB 树是隔离的历史分析/校正代码。
+- 当前 GUI：`MATLAB/open_lab.m` / `MATLAB/start_lab.cmd`；主机源码 `MATLAB/app/source/matlab`、`MATLAB/app/source/python`。
+- PL/PS：`FPGA/fpga`、`FPGA/processor/src`。旧 Python 树仅为兼容桥；旧 MATLAB 树已从当前工作树移除，历史版本保留在 Git 中。
 - Vivado/Vitis 2025.2，`xczu47dr-ffve1156-2-e`，400 MHz、6.4 GS/s、16 samples/word；不通过降频、放宽例外或改触发延迟掩盖时序问题。
 - 历史 WNS −0.031 ns、旧 BIT/XSA 和 PS build ID 不证明当前提交已通过实现或硬件验收。详情见根 README 和 `docs/INTEGRATION_REVIEW.md`。
 

@@ -12,7 +12,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-TOOLS = ROOT / 'waveform_generator/tools'
+TOOLS = ROOT / 'FPGA/tools'
 
 
 def provenance_function():
@@ -30,7 +30,7 @@ class SourceProvenanceTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory(prefix='dds provenance ')
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name) / 'checkout'
-        self.source = self.root / 'waveform_generator'
+        self.source = self.root / 'FPGA'
         self.source.mkdir(parents=True)
         self.function = provenance_function()
         self.assertTrue(callable(self.function), 'Build provenance needs a testable resolver')
@@ -61,7 +61,7 @@ class SourceProvenanceTests(unittest.TestCase):
         worktree = Path(self.temporary.name) / 'worktree'
         subprocess.run([self.git, '-C', str(self.root), 'worktree', 'add', '--detach',
                         str(worktree)], check=True, capture_output=True)
-        head, info = self.function(worktree / 'waveform_generator', self.git)
+        head, info = self.function(worktree / 'FPGA', self.git)
         self.assertEqual(head, expected)
         self.assertEqual(info['kind'], 'git_checkout')
 
@@ -141,7 +141,7 @@ sys.exit(int(os.environ['WAVEFORM_TEST_EXIT']))
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             probe = json.loads((output / 'probe.json').read_text())
             self.assertEqual(Path(probe['WAVEFORM_XSA']), Path(directory) / 'hardware input.xsa')
-            self.assertEqual(Path(probe['WAVEFORM_PROJECT_ROOT']), ROOT / 'waveform_generator')
+            self.assertEqual(Path(probe['WAVEFORM_PROJECT_ROOT']), ROOT / 'FPGA')
             self.assertEqual(Path(probe['WAVEFORM_BUILD_WRAPPER']), output / 'build_processor.ps1')
             self.assertEqual(probe['WAVEFORM_BUILD_PURPOSE'], 'PlatformProbe')
             self.assertTrue((output / 'build_processor.py').is_file())

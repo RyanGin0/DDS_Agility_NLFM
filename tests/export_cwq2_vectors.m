@@ -1,7 +1,7 @@
 function export_cwq2_vectors
 % Uses the actual host point compiler and transport framer, without exchanges.
 root=fileparts(fileparts(mfilename('fullpath')));
-addpath(fullfile(root,'app'),fullfile(root,'app','source','matlab'));
+addpath(fullfile(root,'MATLAB','app'),fullfile(root,'MATLAB','app','source','matlab'));
 folder=fullfile(root,'audit','vectors');if ~isfolder(folder),mkdir(folder);end
 q=struct('rf_GHz',[7 8 9 11],'codes',[1 3 2 4], ...
  'amplitude',.5,'phase_deg',[0 90 180 270],'hop_mode','sequence','random_seed',uint32(7));

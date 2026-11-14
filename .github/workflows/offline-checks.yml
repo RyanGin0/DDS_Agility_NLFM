@@ -42,8 +42,8 @@ jobs:
           --expected-skips 8 --allow-skip-prefix test_processor_build_entrypoints.WindowsWrapperTests.
       - name: Waveform compiler (21 minimum; no skips)
         run: >-
-          python tools/ci/run_unittests.py --start-directory waveform_generator/tests/python
-          --import-path waveform_generator/python --minimum-tests 21
+          python tools/ci/run_unittests.py --start-directory FPGA/tests/python
+          --import-path FPGA/python --minimum-tests 21
 
   native-offline:
     name: Native processor regressions
@@ -59,7 +59,7 @@ jobs:
       - name: Compile and run native checks with committed protocol vectors
         # A run-specific directory must be new. Never accept a historical PASS report.
         run: >-
-          python waveform_generator/tools/verify_processor.py
+          python FPGA/tools/verify_processor.py
           "$RUNNER_TEMP/dds-native-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           --cc gcc --vectors audit/vectors
       - name: Require all 45 native cases and no hardware claim
