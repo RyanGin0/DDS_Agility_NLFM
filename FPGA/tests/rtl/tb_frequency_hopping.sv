@@ -71,7 +71,7 @@ module tb_frequency_hopping;
 
 
  integer last_random;integer seq[0:5];reg [59:0] step;integer n,idx;
- reg [31:0] cap;integer markers=0;
+ reg [31:0] cap,fault_generation;integer markers=0;
  // CW gates follow the selected active RF path continuously, including across
  // sequence switches; first-new ownership remains a once-per-switch event.
  always @(posedge wclk)if(wresetn && dut.wave_ready && dut.u_engine.word_complete && !dut.u_engine.fanout_fault)begin
@@ -121,6 +121,11 @@ module tb_frequency_hopping;
   ready=0;repeat(100)@(negedge wclk);ready=255;
   clear_args();command(9,0);check(response[5]==1 && response[4]==0 && response[16]==0,"stall faults and invalidates timing");
   clear_args();command(1,0);check(response[4]==0,"stop");
+  fault_generation=response[35];
+  clear_args();command(32,40);command(9,0);
+  check(response[0]==3 && response[35]==fault_generation && response[5]==1 && response[17]==0,
+   "rejected CW BEGIN preserves generation and existing fault");
+  check(data==0,"rejected CW BEGIN retains silent faulted output");
   // Cold dispatch is registered: reload must clear both child/engine faults.
   clear_args();args[0]=6;args[1]=256;args[3]=1;command(32,0);
   for(n=0;n<256;n++)begin

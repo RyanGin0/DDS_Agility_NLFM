@@ -5,7 +5,7 @@ end
 
 function setupOnce(testCase)
 root=fileparts(fileparts(mfilename('fullpath')));
-addpath(fullfile(root,'MATLAB','app'),fullfile(root,'MATLAB','app','source','matlab'));
+addpath(fullfile(root,'tests'),fullfile(root,'MATLAB','app'),fullfile(root,'MATLAB','app','source','matlab'));
 testCase.TestData.root=root;
 end
 
@@ -120,7 +120,35 @@ for value={uint8(['#13abc' char(10)]),uint8(['#13abc' char(13) char(10)])}
  verifyEqual(testCase,waveform.readIeeeBlock(@read,3),data);
  cursor=0;verifyError(testCase,@()waveform.readIeeeBlock(@read,2),'Waveform:ScopeBlock');
 end
+
  function bytes=read(count)
   bytes=data(cursor+(1:count));cursor=cursor+count;
  end
+end
+
+function testFailedScopeReadRetiresControllerConnection(testCase)
+driver=OfflineFailedScopeDriver;
+controller=radarlab.Controller(fullfile(testCase.TestData.root,'MATLAB','app'),driver);
+controller.connectScope();
+verifyEqual(testCase,controller.State.scope,'CONNECTED');
+verifyNotEmpty(testCase,controller.ScopeReceipt);
+verifyError(testCase,@()controller.readScopeSettings(),'Test:ScopeTransport');
+verifyFalse(testCase,driver.ScopeConnected);
+verifyEqual(testCase,controller.State.scope,'ERROR');
+verifyEmpty(testCase,controller.ScopeReceipt);
+verifyFalse(testCase,controller.can('capture'));
+verifyFalse(testCase,controller.can('apply_scope'));
+end
+
+function testQuotedDirectoryKeepsTrailingSeparator(testCase)
+paths=radarlab.Paths.get(fullfile(testCase.TestData.root,'MATLAB','app'));
+parent=[tempdir 'dds quoted parent' filesep];
+child=fullfile(parent,'child');
+args={paths.python_executable,'-I','-B',paths.path_resolver_script,parent,child};
+command=strjoin(cellfun(@waveform.quoteCommandArgument,args,'UniformOutput',false),' ');
+[status,output]=system(command);
+verifyEqual(testCase,status,0,output);
+resolved=jsondecode(output);
+verifyNumElements(testCase,resolved,2);
+verifyEqual(testCase,char(resolved{2}),char(fullfile(resolved{1},'child')));
 end

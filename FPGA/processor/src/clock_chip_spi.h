@@ -35,9 +35,6 @@ int32_t spi_write_and_read(spi_device *dev, uint8_t *data, uint8_t bytes_number)
 int32_t spi_write24(spi_device *spi, uint32_t val);
 int32_t spi_write32(spi_device *spi, uint32_t val);
 int32_t spi_read24(spi_device *spi, uint32_t reg);
-int32_t lmk01010_init(spi_device *spi);
-int32_t lmk01010_2594divinit(spi_device *spi);
-int32_t lmk2594_init(spi_device *spi);
 int32_t lmk04828_init(spi_device *spi);
 int32_t lmk04828_update_sysref_pulse(spi_device *spi);
 int32_t lmk04828_set_sysref_shots(spi_device *spi, uint32_t mode);

@@ -457,7 +457,6 @@ int32_t spi_init(WAVEFORM_DRIVER_KEY device_id, XSpiPs *spi_instance)
 
 XGpioPs_Config	*gpio_config;
 XGpioPs			gpio_instance;
-static XSpiPs_Config 	*spi_config;
 #define IO_OUTPUT           1
 #define IO_INPUT            0
 

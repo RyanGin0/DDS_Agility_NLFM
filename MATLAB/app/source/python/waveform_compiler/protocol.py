@@ -114,10 +114,13 @@ def unpack(data):
     if struct.unpack_from('<3I',h,192)!=(104,64,88) or flags&7!=7 or flags&~31 or any(h[208:]):
         raise ValueError('schema3 reserved/entry sizes')
     pc,sc,gc=struct.unpack_from('<3I',h,72)
-    if pc>8 or sc>4 or gc>4096:raise ValueError('schema3 counts')
+    if not 1<=pc<=8 or not 1<=sc<=4 or gc>4096:
+        raise ValueError('schema3 counts')
+    mode=struct.unpack_from('<I',h,172)[0]
+    if mode not in (0,1):
+        raise ValueError('schema3 unsupported or retired waveform mode')
     if flags & LAB_COMPACT:
-        mode=struct.unpack_from('<I',h,172)[0]
-        if mode>2 or pc!=2*sc or not 1<=sc<=(3 if mode==2 else 1) or gc>256:
+        if pc!=2*sc or sc!=1 or gc>256:
             raise ValueError('lab compact counts/mode')
         if mode and flags&8:raise ValueError('lab demo does not support coherent stitch')
     offsets=struct.unpack_from('<4I',h,84)
@@ -141,15 +144,12 @@ def unpack(data):
         if any(value not in (0, 1) for value in enabled) or not any(enabled):
             raise ValueError('schema3 slot channel enable requires 0/1 and at least one enabled channel; use STOP for both off')
     if flags & LAB_COMPACT:
-        mode=struct.unpack_from('<I',h,172)[0]
-        limit=32 if mode==2 else 128
-        maximum_words=20000 if mode==2 else 200000
-        if struct.unpack_from('<I',h,140)[0]!=128 or (mode==2 and struct.unpack_from('<I',h,180)[0]!=1):
-            raise ValueError('lab compact capacity/FAST policy')
+        if struct.unpack_from('<I',h,140)[0]!=128:
+            raise ValueError('lab compact capacity')
         for i,p in enumerate(groups[0]):
             channel,kind,words=struct.unpack_from('<3I',p,4)
             offset,count=struct.unpack_from('<2I',p,84)
-            if channel!=i%2 or not 1<=words<=maximum_words or not 1<=count<=limit or offset+count>gc:
+            if channel!=i%2 or not 1<=words<=200000 or not 1<=count<=128 or offset+count>gc:
                 raise ValueError('lab compact profile capacity')
             if kind>2:raise ValueError('lab supports only CW/LFM/quadratic NLFM')
             if mode==0 and kind>1:raise ValueError('lab QUALITY requires CW/LFM')

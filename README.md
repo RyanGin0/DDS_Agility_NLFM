@@ -11,6 +11,8 @@
 
 旧版 `waveform_generator/matlab` 与其历史测试已从当前源码树移除；历史版本仍可通过 Git 历史查询。`FPGA/python` 是测试使用的兼容入口，实际编译器只有 `MATLAB/app/source/python` 一份。
 
+本轮源码审阅、离线回归与剩余风险见 [源码审阅记录](audit/SOURCE_REVIEW_20261116.md)。
+
 ## MATLAB 上位机
 
 Windows 下双击 `MATLAB/start_lab.cmd`，或在仓库根目录的 MATLAB 中运行 `run('MATLAB/open_lab.m')`。配置由 `MATLAB/paths.json` 解析，采集数据和运行日志不纳入 Git。`MATLAB/analysis/` 中的独立分析脚本包含原实验数据的绝对路径，使用前需按实际数据位置修改。
@@ -70,4 +72,4 @@ $env:PYTHONPATH = (Resolve-Path 'FPGA/python').Path
 & FPGA/tools/verify_fpga_modules.ps1 -Vivado 'D:\AMDDesignTools\2025.2\Vivado' -Python $Python -OutputDirectory "$Build\rtl"
 ```
 
-MATLAB 运行 `addpath('tests'); r=runtests({'tests/test_host_transport.m','tests/test_host_lifecycle.m'}); assertSuccess(r);`。模拟和 mock 不代表板级或 RF 验收。先前桌面构建 setup WNS 为 −0.254 ns，CDC 有未评估的 critical 项；该记录不代表新的结构已经完成时序或硬件验收。禁止以降低时钟或放宽约束掩盖时序失败。
+MATLAB 运行 `addpath('tests'); r=runtests({'tests/test_host_transport.m','tests/test_host_lifecycle.m','tests/test_manual_lfm.m'}); assertSuccess(r);`。模拟和 mock 不代表板级或 RF 验收。先前桌面构建 setup WNS 为 −0.254 ns，CDC 有未评估的 critical 项；该记录不代表新的结构已经完成时序或硬件验收。禁止以降低时钟或放宽约束掩盖时序失败。

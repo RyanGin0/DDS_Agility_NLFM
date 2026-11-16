@@ -225,7 +225,14 @@ classdef Controller < handle
   function readScopeSettings(o)
    assert(o.can('read_scope'),'Radar:Scope','请先连接示波器并等待当前操作结束');
    finish=o.beginBusy(); %#ok<NASGU>
-   r=o.Driver.readScopeSettings();o.checkCancellation();o.acceptScopeSettings(r);q=o.Config;
+   try
+    r=o.Driver.readScopeSettings();o.checkCancellation();o.acceptScopeSettings(r);q=o.Config;
+   catch err
+    if isprop(o.Driver,'ScopeConnected') && ~o.Driver.ScopeConnected
+     o.State.scope='ERROR';o.ScopeReceipt=[];
+    end
+    rethrow(err);
+   end
    o.note(sprintf('已读取并同步示波器：时间范围 %.9g us，采样率 %.9g GSa/s，实际 %.0f 点；未应用设置或触发。',q.scope_range_s*1e6,q.scope_sample_rate_hz/1e9,q.scope_points));
   end
   function applyScope(o)
