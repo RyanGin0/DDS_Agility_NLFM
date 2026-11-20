@@ -326,9 +326,12 @@ static int complete_frame(void)
         if (transaction_manager && transaction_manager->nyquist_fault && frame.message_type != DPD_MSG_PLAN_STATUS && frame.message_type != DPD_MSG_PLAN_VALIDATE && frame.message_type != DPD_MSG_PLAN_STOP) {
             detail.code=DPD_STATUS_HW_REJECTED;detail.offset=6U;detail.expected=0;detail.observed=frame.message_type;return start_nack(frame.transaction_id,&detail);
         }
-        if(frame.message_type==DPD_MSG_PLAN_LOAD || frame.message_type==DPD_MSG_PLAN_LOAD_APPLY)cw_api_loaded=0;
         previous_operation=waveform_manager->high_operation;
         status=waveform_runtime_dispatch(waveform_manager,server.rx_header,server.rx_expected_header_bytes,server.rx_payload,server.rx_expected_payload_bytes,&response_type,response,&response_length);
+        /* Rejecting or replaying a LAB request does not replace the CW image.
+         * A newly accepted load invalidates it even if hardware later times out. */
+        if((frame.message_type==DPD_MSG_PLAN_LOAD || frame.message_type==DPD_MSG_PLAN_LOAD_APPLY) &&
+           frame.operation_id>previous_operation && waveform_manager->high_operation==frame.operation_id)cw_api_loaded=0;
         /* Invalid or replayed STOP frames did not stop the current CW run.
          * Transfer ownership only when a new STOP was actually accepted. */
         if(frame.message_type==DPD_MSG_PLAN_STOP && frame.operation_id>previous_operation &&

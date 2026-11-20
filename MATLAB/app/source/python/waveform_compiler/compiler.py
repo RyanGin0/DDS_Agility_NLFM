@@ -118,7 +118,7 @@ def global_hermite(curve, left, right):
 
 
 def shared_value(pieces, time):
-    index=min(len(pieces)-1,max(0,bisect_right([p['left'] for p in pieces],time)-1))
+    index=min(len(pieces)-1,max(0,bisect_right(pieces,time,key=lambda p: p['left'])-1))
     piece=pieces[index];x=time-piece['left'];a0,a1,a2,a3=piece['phase']
     return a0+a1*x+a2*x*x+a3*x**3,a1+2*a2*x+3*a3*x*x,index
 

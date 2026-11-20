@@ -204,16 +204,21 @@ module waveform_engine #(parameter integer TILE0_TRIGGER=0) (
  wire [511:0] cw_phases;wire [63:0] cw_trigger_cycle,cw_cycles;
  wire cw_request=state==IDLE && cmd_valid && command[31:0]>=32 && command[31:0]<=37;
  wire cw_command=cw_request && (command[31:0]!=32 || safe_idle);
- // Capture the cold dispatch before it controls every CW lane. The existing
- // cmd register holds the matching payload throughout CW_REPLY. Range checking
- // above permits only32..37, so unused opcode bits are explicitly constant.
- reg cw_command_q,cw_begin_q;
+ // Capture cold dispatch before it controls every CW lane. Keep a BEGIN
+ // pending until its result commits: stale parent mode/fault must not stop
+ // the child while it validates the new request. A rejection changes neither
+ // the parent binding nor its fault state.
+ reg cw_command_q,cw_begin_pending;
  always @(posedge clk)begin
-  if(!resetn)begin cw_command_q<=0;cw_begin_q<=0;end
-  else begin cw_command_q<=cw_command;cw_begin_q<=cw_command && command[31:0]==32;end
+  if(!resetn)begin cw_command_q<=0;cw_begin_pending<=0;end
+  else begin
+   cw_command_q<=cw_command;
+   if(cw_command && command[31:0]==32)cw_begin_pending<=1;
+   else if(state!=CW_REPLY || cw_done)cw_begin_pending<=0;
+  end
  end
  cw_hop_controller u_cw(.clk(clk),.resetn(resetn),
-  .stop((!cw_mode && !cw_begin_q) || core_stop),.fault_in(cw_mode && fault && !cw_begin_q),.trigger_edge(trigger_edge && cw_mode),
+  .stop((!cw_mode && !cw_begin_pending) || core_stop),.fault_in(cw_mode && fault && !cw_begin_pending),.trigger_edge(trigger_edge && cw_mode),
   .output_ack(first_boundary_capture_event),.cmd_valid(cw_command_q),.command({cmd[1023:32],26'b0,cmd[5:0]}),.cmd_done(cw_done),.cmd_status(cw_status),
   .sealed(cw_sealed),.running(cw_running),.ready(cw_ready),.valid(cw_valid),.first(cw_first),.fault(cw_fault),
   .path(cw_path),.gain(cw_gain),.phases(cw_phases),.word_index(cw_index),.accepted(cw_accepted),.rejected(cw_rejected),
@@ -602,20 +607,19 @@ module waveform_engine #(parameter integer TILE0_TRIGGER=0) (
    end
    case(state)
     CW_REPLY:begin
-     // BEGIN now reaches the child one cycle after dispatch. Clear the engine
-     // fault on that same edge so a previous child fault cannot feed back.
-     if(cw_begin_q)begin fault<=0;hardware_status<=0;end
-     if(cw_done)begin ack_code<=cw_status;state<=ACK_REPLY;end
+     if(cw_done)begin
+      if(cmd[31:0]==32 && cw_status==0)begin
+       mode<=3;compensation<=0;quality_mode_local<=0;schema<=3;
+       core_stop<=0;core_reset<=1;fault<=0;hardware_status<=0;generation<=generation+1;
+       first_owner<=0;timing_owner<=0;first_pending<=0;published<=0;
+      end
+      ack_code<=cw_status;state<=ACK_REPLY;
+     end
     end
     IDLE:if(cmd_valid)begin
      cmd<=command;watchdog<=0;
      if(cw_request)begin
       if(!cw_command)snapshot(20);else begin
-      if(command[31:0]==32)begin
-       mode<=3;compensation<=0;quality_mode_local<=0;schema<=3;
-       core_stop<=0;core_reset<=1;fault<=0;hardware_status<=0;generation<=generation+1;
-       first_owner<=0;timing_owner<=0;first_pending<=0;published<=0;
-      end
       state<=CW_REPLY;
       end
      end else if(command[31:0]==8 || command[31:0]==14 || command[31:0]==15)snapshot(3);
