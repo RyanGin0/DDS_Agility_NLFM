@@ -26,6 +26,22 @@ module tb_engine_bounds_audit;
   slot();command[5*32+:32]=10;command[8*32+:32]=32'h10100001;send(35);
   slot();command[5*32+:32]=10;command[8*32+:32]=32'h1001000f;send(0);
   slot();command[7*32+:32]=2;command[5*32+:32]=32'hffffffff;send(0);
+  // A rejected CW BEGIN must retain the established ordinary-mode binding.
+  command=0;command[31:0]=6;command[1*32+:32]=1;send(0);
+  command=0;command[31:0]=32;send(40);
+  if(dut.mode!==1 || dut.generation!==1 || dut.present!==3 || !dut.sealed || dut.fault)
+   $fatal(1,"rejected CW BEGIN changed ordinary-mode configuration");
+  command=0;command[31:0]=32;command[2*32+:32]=2;command[3*32+:32]=1;send(40);
+  if(dut.mode!==1 || dut.generation!==1 || !dut.sealed || dut.fault)
+   $fatal(1,"rejected random BEGIN changed ordinary-mode configuration");
+  command=0;command[31:0]=32;command[1*32+:32]=1;command[2*32+:32]=1;command[4*32+:32]=1;send(0);
+  if(dut.mode!==3 || dut.generation!==2 || dut.fault || dut.u_cw.point_count!==1)
+   $fatal(1,"valid CW BEGIN did not commit its new binding");
+  if(reply[4*32+:32]!==0 || reply[17*32+:32]!==0 || reply[19*32+:32]!==0 || reply[43*32+:32]!==0 || reply[35*32+:32]!==2)
+   $fatal(1,"valid CW BEGIN reply retained stale running/sealed/ready state");
+  command=0;command[31:0]=9;send(0);
+  if(reply[4*32+:32]!==0 || reply[17*32+:32]!==0 || reply[19*32+:32]!==0 || reply[43*32+:32]!==0 || reply[35*32+:32]!==2)
+   $fatal(1,"CW BEGIN reply and following STATUS disagree");
   $display("PASS tb_engine_bounds_audit legal boundary, enable, tail, reserved bits, PRI overflow");$finish;
  end
  initial begin #100000;$fatal(1,"timeout");end

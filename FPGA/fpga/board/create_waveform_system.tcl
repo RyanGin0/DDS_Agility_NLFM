@@ -236,7 +236,7 @@ proc create_root_design { parentCell } {
 
   set dac0_clk [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_clock_rtl:1.0 dac0_clk ]
   set_property -dict [ list \
-   CONFIG.FREQ_HZ {250000000.0} \
+   CONFIG.FREQ_HZ {400000000.0} \
    ] $dac0_clk
 
   set vout00 [ create_bd_intf_port -mode Master -vlnv xilinx.com:interface:diff_analog_io_rtl:1.0 vout00 ]
@@ -249,61 +249,26 @@ proc create_root_design { parentCell } {
 
   set adc1_clk [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_clock_rtl:1.0 adc1_clk ]
   set_property -dict [ list \
-   CONFIG.FREQ_HZ {3932160000.0} \
+   CONFIG.FREQ_HZ {400000000.0} \
    ] $adc1_clk
 
   set vin1_01 [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_analog_io_rtl:1.0 vin1_01 ]
 
   set vin1_23 [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_analog_io_rtl:1.0 vin1_23 ]
 
-  set adc2_clk [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_clock_rtl:1.0 adc2_clk ]
-  set_property -dict [ list \
-   CONFIG.FREQ_HZ {3932160000.0} \
-   ] $adc2_clk
-
   set vin2_01 [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_analog_io_rtl:1.0 vin2_01 ]
 
   set vin2_23 [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_analog_io_rtl:1.0 vin2_23 ]
 
-  set adc3_clk [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_clock_rtl:1.0 adc3_clk ]
-  set_property -dict [ list \
-   CONFIG.FREQ_HZ {3932160000.0} \
-   ] $adc3_clk
-
   set vin3_01 [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_analog_io_rtl:1.0 vin3_01 ]
 
   set vin3_23 [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_analog_io_rtl:1.0 vin3_23 ]
-
-  set dac1_clk [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_clock_rtl:1.0 dac1_clk ]
-  set_property -dict [ list \
-   CONFIG.FREQ_HZ {4915200000.0} \
-   ] $dac1_clk
 
   set vout02 [ create_bd_intf_port -mode Master -vlnv xilinx.com:interface:diff_analog_io_rtl:1.0 vout02 ]
 
   set vout03 [ create_bd_intf_port -mode Master -vlnv xilinx.com:interface:diff_analog_io_rtl:1.0 vout03 ]
 
   set ps_4io [ create_bd_intf_port -mode Master -vlnv xilinx.com:interface:gpio_rtl:1.0 ps_4io ]
-
-  set adc0_clk [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_clock_rtl:1.0 adc0_clk ]
-  set_property -dict [ list \
-   CONFIG.FREQ_HZ {5000000000.0} \
-   ] $adc0_clk
-
-  set adc2_clk_1 [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_clock_rtl:1.0 adc2_clk_1 ]
-  set_property -dict [ list \
-   CONFIG.FREQ_HZ {5000000000.0} \
-   ] $adc2_clk_1
-
-  set adc3_clk_1 [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_clock_rtl:1.0 adc3_clk_1 ]
-  set_property -dict [ list \
-   CONFIG.FREQ_HZ {5000000000.0} \
-   ] $adc3_clk_1
-
-  set dac2_clk [ create_bd_intf_port -mode Slave -vlnv xilinx.com:interface:diff_clock_rtl:1.0 dac2_clk ]
-  set_property -dict [ list \
-   CONFIG.FREQ_HZ {400000000.0} \
-   ] $dac2_clk
 
   set vout10 [ create_bd_intf_port -mode Master -vlnv xilinx.com:interface:diff_analog_io_rtl:1.0 vout10 ]
 

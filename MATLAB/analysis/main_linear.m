@@ -587,7 +587,7 @@ a = hilbert(x);
 aref = exp(1i*2*pi*(f0*t + 0.5*K*t.^2));
 nfft = 2^nextpow2(2*N);
 xc = ifft(fft(a, nfft) .* conj(fft(aref, nfft)));
-[~, pk] = max(abs(xc(1:N)));
+[correlationPeak, pk] = max(abs(xc(1:N)));
 d = pk - 1;                                  % 0-based lag = 前导空闲样点数
 if pk > 1 && pk < N
     ym = abs(xc(pk-1)); y0 = abs(xc(pk)); yp = abs(xc(pk+1));
@@ -641,7 +641,7 @@ est.Phase0 = angle(sum(a(m0) .* exp(-1i*th0)));
 est.Amplitude = mean(abs(z));
 est.Delay = d;
 est.DelayTime = d / fs;
-est.CorrPeak = abs(xc(pk)) / sum(m);
+est.CorrPeak = correlationPeak / sum(m);
 est.CoarseDelay = coarse;
 
 if isplot

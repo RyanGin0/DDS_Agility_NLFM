@@ -14,7 +14,11 @@ if ispc
     if any(ismember(value,'"%!'))
         error('Waveform:Path','Windows command paths cannot contain quotes, %% or !.');
     end
-    quoted=['"' value '"'];
+    % Windows argv parsing treats backslashes immediately before a quote
+    % specially. Double the trailing run so a directory separator cannot
+    % escape the closing quote and merge the following arguments.
+    trailing=regexp(value,'\\+$','match','once');
+    quoted=['"' value trailing '"'];
 else
     apostrophe=char(39);
     quoted=[apostrophe strrep(value,apostrophe,[apostrophe '"' apostrophe '"' apostrophe]) apostrophe];

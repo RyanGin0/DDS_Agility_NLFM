@@ -53,6 +53,33 @@ class ProtocolTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             wire.unpack(packet)
 
+    def test_empty_plan_rejected_even_with_valid_crcs(self):
+        packet = bytearray(self.packet[:wire.HEADER])
+        for offset in (16, 20, 44, 72, 76, 80, 84, 88, 92, 96, 100, 104):
+            struct.pack_into('<I', packet, offset, 0)
+        packet = change_header(packet, 204, 7)
+        with self.assertRaises(ValueError):
+            wire.unpack(packet)
+
+    def test_retired_mode_rejected_with_valid_crc(self):
+        for flags in (7, 23):
+            with self.subTest(flags=flags):
+                packet = change_header(self.packet, 204, flags)
+                packet = change_header(packet, 172, 2)
+                with self.assertRaises(ValueError):
+                    wire.unpack(packet)
+
+    def test_advanced_quality_keeps_zero_segment_fk_profiles(self):
+        cfg = config('CW')
+        cfg['lab']['enabled'] = False
+        profiles = [wire.profile(2+i, i, 1, 400, 0, 0, [0, 0, 0, 0])
+                    for i in range(2)]
+        slots = [wire.slot(0, 4000, [2, 3], [0, 0], [0, 0], [16, 16])]
+        packet = wire.frame(profiles, slots, [], cfg)
+        decoded = wire.unpack(packet)
+        self.assertEqual(decoded['segments'], [])
+        self.assertEqual(len(decoded['profiles']), 2)
+
     def test_single_disabled_channel_retained(self):
         cfg = config()
         cfg['ch'][1]['enabled'] = False
