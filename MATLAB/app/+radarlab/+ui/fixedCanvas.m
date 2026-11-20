@@ -1,7 +1,7 @@
 function canvas = fixedCanvas(window, canvasSize, owner)
 %FIXEDCANVAS Keep readable design pixels; scroll on smaller/DPI-scaled screens.
 % MATLAB reports monitor and pointer coordinates in its logical pixel units.
-% A 1600-by-900 canvas fits a 1080p desktop at 100% display scaling.
+% The viewport can be smaller than the design canvas on a scaled desktop.
 monitors = get(groot, 'MonitorPositions');
 anchor = get(groot, 'PointerLocation');
 if nargin >= 3 && ~isempty(owner) && isvalid(owner)
@@ -19,6 +19,7 @@ windowSize = min(canvasSize, available);
 origin = monitor(1:2) + (monitor(3:4)-windowSize)/2;
 window.WindowState = 'normal';
 window.Position = [round(origin) floor(windowSize)];
+window.Resize = 'off';
 viewport = uigridlayout(window, [1 1]);
 viewport.Tag = 'RadarLabFixedViewport';
 viewport.Padding = [0 0 0 0];

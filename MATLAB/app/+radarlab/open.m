@@ -13,18 +13,18 @@ appPaths=radarlab.Paths.get(root);addpath(root,appPaths.matlab_source_dir,appPat
 runtime=radarlab.configureRuntime(appPaths);
 if nargin<2,c=radarlab.Controller(root);else,c=radarlab.Controller(root,driver);end
 uiBusy=false;inputError='';modelErrorPath='';modelErrorMessage='';poller=[];instrumentEditor=[];stopEpoch=uint64(0);
-firmware=radarlab.capabilities();
+firmware=c.Firmware;
 f=uifigure('Name','波形产生模块控制组件','Tag','RadarLabPlatform','Visible','off','Color',[.96 .97 .98]);
 f.DeleteFcn=@(~,~)disposeApplication();
 try
 f.CloseRequestFcn=@closeWindow;
-canvas=radarlab.ui.fixedCanvas(f,[1600 900]);
-outer=uigridlayout(canvas,[3 1]);outer.RowHeight={65,'1x',85};outer.Padding=[10 8 10 8];
+canvas=radarlab.ui.fixedCanvas(f,[1440 760]);
+outer=uigridlayout(canvas,[3 1]);outer.RowHeight={56,'1x',72};outer.RowSpacing=6;outer.Padding=[10 8 10 8];
 top=uigridlayout(outer,[2 4]);top.RowHeight={25,25};top.Padding=[0 0 0 0];
 badges=gobjects(1,8);
 for badgeIndex=1:numel(badges),badges(badgeIndex)=uilabel(top,'FontWeight','bold','WordWrap','on');end
 body=uigridlayout(outer,[1 2]);body.ColumnWidth={'0.43x','0.57x'};body.Padding=[0 0 0 0];
-left=uipanel(body,'Title','信号产生','FontSize',16);lg=uigridlayout(left,[4 1]);lg.RowHeight={370,'1x',56,74};
+left=uipanel(body,'Title','信号产生','FontSize',16);lg=uigridlayout(left,[4 1]);lg.RowHeight={300,'1x',46,70};lg.RowSpacing=6;lg.Padding=[8 8 8 8];
 paramTabs=uitabgroup(lg);basicTab=uitab(paramTabs,'Title','基本波形');compTab=uitab(paramTabs,'Title','LFM的拼接与补偿');hopTab=uitab(paramTabs,'Title','捷变频');
 callbacks=struct('Changed',@changed,'ModeChanged',@modeChanged,'SwapSweep',@swapSweep, ...
  'Act',@act,'ShowTable',@showHopTable,'ChooseModel',@chooseModel,'ShowModel',@showModel);
@@ -41,7 +41,7 @@ regen=hopPage.Regenerate;hopNote=hopPage.Note;
 buttons.map_comp_rf=compensation.Map;
 compPri=compensation.PRI;modelButton=compensation.ModelButton;
 qualityPath=compensation.ModelPath;detailButton=compensation.DetailsButton;compStatus=compensation.Status;channelTable=compensation.Channels;
-previewGrid=uigridlayout(lg,[2 1]);previewGrid.RowHeight={26,'1x'};previewGrid.Padding=[0 0 0 0];
+previewGrid=uigridlayout(lg,[2 1]);previewGrid.RowHeight={26,'1x'};previewGrid.RowSpacing=4;previewGrid.Padding=[0 0 0 0];
 viewChoice=uidropdown(previewGrid,'Items',{'时域','频谱','频率轨迹','H 模型详情','256 条目'},'ValueChangedFcn',@(~,~)selectView());
 plotHost=uigridlayout(previewGrid,[1 1]);plotHost.Padding=[0 0 0 0];viewPanels=gobjects(1,5);
 for panelIndex=1:numel(viewPanels)
@@ -52,7 +52,7 @@ plotHost.RowHeight={'1x'};plotHost.ColumnWidth={'1x'};
 axT=axesIn(viewPanels(1));axF=axesIn(viewPanels(2));axQ=axesIn(viewPanels(3));mg=uigridlayout(viewPanels(4),[1 1]);modelTable=uitable(mg,'Data',{'状态','未选择模型'},'ColumnName',{'属性','模型详情'},'ColumnWidth',{150,'auto'});
 htg=uigridlayout(viewPanels(5),[1 1]);hopTable=uitable(htg);selectView();
 summary=uitextarea(lg,'Editable','off','Value',{'离线预览尚未生成。'});
-bar=uigridlayout(lg,[2 4]);bar.RowHeight={32,32};bar.Padding=[0 0 0 0];
+bar=uigridlayout(lg,[2 4]);bar.RowHeight={32,32};bar.RowSpacing=4;bar.Padding=[0 0 0 0];
 button(bar,'preview','生成预览');button(bar,'saveconfig','保存配置');button(bar,'loadconfig','加载配置');button(bar,'defaults','恢复波形默认');
 button(bar,'preload','预加载到 FPGA');button(bar,'start','启动输出');button(bar,'stop','停止输出');button(bar,'save_default','设为下次默认');
 buttons.stop.BackgroundColor=[.85 .22 .20];buttons.stop.FontColor=[1 1 1];buttons.start.BackgroundColor=[.92 .69 .25];
@@ -67,7 +67,7 @@ addText(net,'scope_model','仪器型号');addText(net,'scope_serial','预期序�
 
 uilabel(net,'Text','实际状态');identity=uilabel(net,'Text','未查询','WordWrap','on');identity.Layout.Column=[2 4];
 db=uigridlayout(dg,[2 3]);db.Padding=[0 0 0 0];db.RowHeight={30,30};button(db,'connect_fpga','连接 FPGA');button(db,'connect_scope','连接示波器');button(db,'connect_all','一键连接全部');button(db,'disconnect_fpga','断开 FPGA');button(db,'disconnect_scope','断开示波器');button(db,'status','查询 FPGA 状态');
-devInfo=uitextarea(dg,'Editable','off','Value',{['目标 PS build ' firmware.expected_build_id '；通过网口握手核对 PS 身份和协议。'],'运行握手不能独立证明 PL 比特流身份。'});
+devInfo=uitextarea(dg,'Editable','off','Value',{['固件预设 ' firmware.selected_firmware ' / 目标 PS build ' firmware.expected_build_id],'网口核对 PS 与协议；PL 文件记录见 firmware_capabilities.json。'});
 cg=uigridlayout(captureTab,[4 1]);cg.RowHeight={286,110,'1x',50};
 scopeForm=uigridlayout(cg,[8 4]);scopeForm.ColumnWidth={100,'1x',100,'1x'};scopeForm.RowHeight=repmat({26},1,8);scopeForm.RowSpacing=4;scopeForm.Scrollable='on';
 scopeForm.RowHeight{8}=42;
@@ -123,7 +123,7 @@ end
  function addText(parent,key,label)
   fieldLabels.(key)=uilabel(parent,'Text',label);fields.(key)=uieditfield(parent,'text','Value',c.Config.(key),'ValueChangedFcn',@changed);units.(key)=0;
  end
- function h=axesIn(tab),g=uigridlayout(tab,[1 1]);h=uiaxes(g);end
+ function h=axesIn(tab),g=uigridlayout(tab,[1 1]);g.Padding=[0 0 0 0];h=uiaxes(g);end
  function button(parent,key,label),buttons.(key)=uibutton(parent,'Text',label,'Tag',['Radar_' key],'ButtonPushedFcn',@(~,~)act(key));end
  function q=read()
   q=c.Config;names=fieldnames(fields);
@@ -435,7 +435,7 @@ end
   captureStatus.Text='设置已回读；实际设置记录显示在设备连接页。最终采样率以本次波形 preamble 为准。';
  end
  function showDevices()
-  lines={['FPGA ' c.Config.fpga_host ':' num2str(c.Config.fpga_port) ' / ' c.State.version];['目标配套 build: ' firmware.expected_build_id]};
+  lines={['FPGA ' c.Config.fpga_host ':' num2str(c.Config.fpga_port) ' / ' c.State.version];['固件预设 ' firmware.selected_firmware ' / 目标 PS build ' firmware.expected_build_id]};
   if isstruct(c.ScopeReceipt)
    if isfield(c.ScopeReceipt,'identity'),lines{end+1}=['实际示波器身份：' char(string(c.ScopeReceipt.identity))];
    elseif isfield(c.ScopeReceipt,'idn'),lines{end+1}=['实际示波器身份：' c.ScopeReceipt.idn];end

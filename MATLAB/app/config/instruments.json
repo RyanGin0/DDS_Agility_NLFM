@@ -2,7 +2,7 @@
   "schema_version": 1,
   "active": {
     "fpga": "current_fpga",
-    "scope": "dsoz592a"
+    "scope": "DSOZ592A"
   },
   "profiles": {
     "fpga": [
@@ -20,197 +20,21 @@
     ],
     "scope": [
       {
-        "id": "current_scope",
-        "label": "Keysight UXR0134A（当前实验台）",
+        "id": "UXR0134A",
+        "label": "UXR0134A",
         "settings": {
           "scope_model": "UXR0134A",
-          "scope_driver": "keysight_infiniium",
-          "scope_host": "192.168.1.3",
-          "scope_port": 5025,
-          "scope_serial": "MY59180126",
-          "scope_timeout_s": 20,
-          "scope_channel_count": 4,
-          "scope_nominal_bandwidth_hz": 1.3E+10,
-          "scope_input_modes": "DC50",
-          "scope_clip_query": true,
-          "scope_bandwidth_query": true,
-          "scope_signal_channel": 1,
-          "scope_monitor_channel": 2,
-          "scope_capture_ch2": false,
-          "scope_reference_plane": "direct_dac",
-          "scope_sample_rate_hz": 3.2E+10,
-          "scope_auto_points": true,
-          "scope_points": 1.6288E+6,
-          "scope_range_s": 5.0900000000000004E-5,
-          "scope_position_s": 2.43253E-5,
-          "scope_scale_v": 0.01,
-          "scope_offset_v": 0,
-          "scope_impedance": "DC50",
-          "scope_attenuation": 1,
-          "scope_trigger_source": "CHANNEL",
-          "scope_trigger_channel": 4,
-          "scope_trigger_slope": "POSitive",
-          "scope_trigger_sweep": "TRIGgered",
-          "scope_trigger_hysteresis": "",
-          "scope_level_v": -0.065,
-          "scope_max_block_bytes": 2.68435456E+8,
-          "scope_channel_settings": [
-            {
-              "channel": 2,
-              "display": false,
-              "scale_v": 0.2,
-              "offset_v": 0,
-              "coupling": "DC50"
-            },
-            {
-              "channel": 3,
-              "display": false,
-              "scale_v": 1,
-              "offset_v": 0,
-              "coupling": "DC50"
-            },
-            {
-              "channel": 4,
-              "display": true,
-              "scale_v": 0.2,
-              "offset_v": 0,
-              "coupling": "DC50"
-            }
-          ]
+          "scope_host": "192.0.2.10",
+          "scope_serial": ""
         }
       },
       {
-        "id": "dsoz592a",
-        "label": "Keysight DSOZ592A（低频 DAC0 / CH2 触发）",
+        "id": "DSOZ592A",
+        "label": "DSOZ592A",
         "settings": {
           "scope_model": "DSOZ592A",
-          "scope_driver": "keysight_infiniium",
-          "scope_host": "192.168.1.4",
-          "scope_port": 5025,
-          "scope_serial": "MY61380101",
-          "scope_timeout_s": 20,
-          "scope_channel_count": 2,
-          "scope_nominal_bandwidth_hz": 5.9E+10,
-          "scope_input_modes": "DC50",
-          "scope_clip_query": false,
-          "scope_bandwidth_query": false,
-          "scope_signal_channel": 1,
-          "scope_monitor_channel": 2,
-          "scope_capture_ch2": true,
-          "scope_reference_plane": "chassis_rf",
-          "scope_sample_rate_hz": 4.0E+10,
-          "scope_auto_points": true,
-          "scope_points": 4.080003E+6,
-          "scope_range_s": 0.00010200000000000001,
-          "scope_position_s": -5E-5,
-          "scope_scale_v": 0.1,
-          "scope_offset_v": 0.01,
-          "scope_impedance": "DC50",
-          "scope_attenuation": 1,
-          "scope_trigger_source": "AUX",
-          "scope_trigger_channel": 2,
-          "scope_trigger_slope": "POSitive",
-          "scope_trigger_sweep": "AUTO",
-          "scope_trigger_hysteresis": "NORMal",
-          "scope_level_v": 0.059,
-          "scope_max_block_bytes": 2.68435456E+8,
-          "scope_channel_settings": [
-            {
-              "channel": 2,
-              "display": true,
-              "scale_v": 0.2,
-              "offset_v": 0,
-              "coupling": "DC50"
-            }
-          ]
-        }
-      },
-      {
-        "id": "exr258a",
-        "label": "Keysight EXR258A（8 通道）",
-        "settings": {
-          "scope_model": "EXR258A",
-          "scope_driver": "keysight_infiniium",
-          "scope_host": "192.168.1.3",
-          "scope_port": 5025,
-          "scope_serial": "",
-          "scope_timeout_s": 20,
-          "scope_channel_count": 8,
-          "scope_nominal_bandwidth_hz": 2.5E+9,
-          "scope_input_modes": "DC50,DC,AC",
-          "scope_clip_query": false,
-          "scope_bandwidth_query": false,
-          "scope_signal_channel": 1,
-          "scope_monitor_channel": 2,
-          "scope_capture_ch2": false,
-          "scope_reference_plane": "direct_dac",
-          "scope_sample_rate_hz": 1.6E+10,
-          "scope_auto_points": true,
-          "scope_points": 814400,
-          "scope_range_s": 5.0900000000000004E-5,
-          "scope_position_s": 2.43253E-5,
-          "scope_scale_v": 0.01,
-          "scope_offset_v": 0,
-          "scope_impedance": "DC50",
-          "scope_attenuation": 1,
-          "scope_trigger_source": "CHANNEL",
-          "scope_trigger_channel": 4,
-          "scope_trigger_slope": "POSitive",
-          "scope_trigger_sweep": "TRIGgered",
-          "scope_trigger_hysteresis": "",
-          "scope_level_v": -0.065,
-          "scope_max_block_bytes": 2.68435456E+8,
-          "scope_channel_settings": [
-            {
-              "channel": 2,
-              "display": false,
-              "scale_v": 0.2,
-              "offset_v": 0,
-              "coupling": "DC50"
-            },
-            {
-              "channel": 3,
-              "display": false,
-              "scale_v": 1,
-              "offset_v": 0,
-              "coupling": "DC50"
-            },
-            {
-              "channel": 4,
-              "display": true,
-              "scale_v": 0.2,
-              "offset_v": 0,
-              "coupling": "DC50"
-            },
-            {
-              "channel": 5,
-              "display": false,
-              "scale_v": 1,
-              "offset_v": 0,
-              "coupling": "DC50"
-            },
-            {
-              "channel": 6,
-              "display": false,
-              "scale_v": 1,
-              "offset_v": 0,
-              "coupling": "DC50"
-            },
-            {
-              "channel": 7,
-              "display": false,
-              "scale_v": 1,
-              "offset_v": 0,
-              "coupling": "DC50"
-            },
-            {
-              "channel": 8,
-              "display": false,
-              "scale_v": 1,
-              "offset_v": 0,
-              "coupling": "DC50"
-            }
-          ]
+          "scope_host": "192.0.2.11",
+          "scope_serial": ""
         }
       }
     ]

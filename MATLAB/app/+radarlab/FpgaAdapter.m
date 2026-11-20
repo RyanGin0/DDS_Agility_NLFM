@@ -64,7 +64,9 @@ methods
             out=obj.checked(out);
         catch original
             obj.checkGeneration(generation);
-            if radarlab.isTransientConnectionError(original),rethrow(original);end
+            if strcmp(original.identifier,'Waveform:Firmware') || radarlab.isTransientConnectionError(original)
+                rethrow(original);
+            end
             % Read-only discovery of an existing CWQ2 plan. No STOP on connect.
             try
                 out=obj.checked(obj.HopCommand('connect',obj.Cfg));
@@ -99,6 +101,9 @@ methods
         cfg.ui=struct('plot',false,'verbose',false);
         assert(strcmp(cfg.fpga.host,obj.Cfg.fpga.host) && cfg.fpga.port==obj.Cfg.fpga.port, ...
             'RadarLab:Endpoint','设备地址已修改，请重新连接。');
+        waveform.requireBuildIdentity(cfg,'load');
+        assert(cfg.fpga.expected_build_id==obj.Cfg.fpga.expected_build_id, ...
+            'RadarLab:FirmwareProfile','编译版本与已连接的 FPGA 不同，请重新连接并生成预览。');
         try
             if obj.IsHop && ~isfield(cfg,'cw_sequence')
                 stopped=obj.checked(obj.HopCommand('stop',obj.Cfg));

@@ -108,7 +108,7 @@ else
     [cfg.ch,cfg.dac.nyquist]=channels(settings.channels);
 end
 % Supported network firmware identity; no local build artifacts required.
-cap=radarlab.capabilities();
+cap=radarlab.capabilities(workspaceRoot);
 cfg.fpga.expected_build_id=cap.expected_build_id32;
 end
 
