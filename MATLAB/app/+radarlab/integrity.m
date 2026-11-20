@@ -133,6 +133,13 @@ else
  r.resource_usage.boundary_envelope_sampled=any(counts>p.max_boundary_envelope_samples);
  r.resource_usage.boundary_envelope_samples=numel(allIndices);
  r.resource_usage.boundary_envelope_method='same moving RMS; at most budgeted uniformly spaced samples per inside/pre/post region';
+ r.pulse_boundary_method='wideband_rms';
+ if r.coverage_fraction>=1-1e-10 && ~(r.start_boundary_detected && r.end_boundary_detected) && ...
+    ~r.measurement_limited && strcmp(r.evidence.reference_model,'pass') && ...
+    radarlab.pairedPulseBoundaries(c,cfg,start,T,p)
+  r.start_boundary_detected=true;r.end_boundary_detected=true;
+  r.pulse_boundary_method='paired_trigger_and_in_band_power';
+ end
  r.complete=r.coverage_fraction>=1-1e-10 && r.start_boundary_detected && r.end_boundary_detected;
  if ~r.complete,r.reasons{end+1}='未同时确认完整时间窗口及脉冲起止边界，仅允许局部分析';end
 end

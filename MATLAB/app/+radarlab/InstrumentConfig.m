@@ -26,33 +26,18 @@ classdef InstrumentConfig
                 document.active.(key) = id;
                 document.profiles.(key) = struct('id', id, 'label', labels.(key), 'settings', settings);
             end
-            exr = currentConfig;
-            exr.scope_model = 'EXR258A';
-            exr.scope_serial = '';
-            changes = radarlab.InstrumentConfig.scopeDefaults(exr.scope_model);
-            names = fieldnames(changes);
-            for index = 1:numel(names)
-                exr.(names{index}) = changes.(names{index});
+            for model = {'UXR0134A','DSOZ592A'}
+                name = model{1};
+                if strcmpi(currentConfig.scope_model,name)
+                    document.profiles.scope(1).id = name;
+                    document.profiles.scope(1).label = name;
+                    document.active.scope = name;
+                else
+                    settings = radarlab.InstrumentConfig.scopeDefaults(name);
+                    settings.scope_host = currentConfig.scope_host;
+                    document.profiles.scope(end+1) = struct('id',name,'label',name,'settings',settings);
+                end
             end
-            exr.scope_impedance = 'DC50';
-            % EXR258A has a 16 GSa/s maximum (Keysight EXR data sheet).
-            exr.scope_sample_rate_hz = min(exr.scope_sample_rate_hz, 16e9);
-            exr.scope_points = max(128, round(exr.scope_range_s * exr.scope_sample_rate_hz));
-            document.profiles.scope(2) = struct('id', 'exr258a', ...
-                'label', 'Keysight EXR258A（8 通道）', ...
-                'settings', radarlab.InstrumentConfig.extract(exr, 'scope'));
-            dsoz = currentConfig;
-            changes = radarlab.InstrumentConfig.scopeDefaults('DSOZ592A');
-            for name = reshape(fieldnames(changes),1,[])
-                dsoz.(name{1}) = changes.(name{1});
-            end
-            dsoz.scope_model = 'DSOZ592A'; dsoz.scope_serial = '';
-            dsoz.scope_impedance = 'DC50';
-            dsoz.scope_sample_rate_hz = min(dsoz.scope_sample_rate_hz,80e9);
-            dsoz.scope_points = max(128,round(dsoz.scope_range_s*dsoz.scope_sample_rate_hz));
-            document.profiles.scope(3) = struct('id','dsoz592a', ...
-                'label','Keysight DSOZ592A（2 通道 / AUX 触发）', ...
-                'settings',radarlab.InstrumentConfig.extract(dsoz,'scope'));
             document = radarlab.InstrumentConfig.validate(document);
         end
 
@@ -73,7 +58,11 @@ classdef InstrumentConfig
                 rows = document.profiles.(key);
                 if strcmp(key, 'scope')
                     for index = 1:numel(rows)
-                        rows(index).settings.scope_channel_settings = num2cell(rows(index).settings.scope_channel_settings);
+                        settings = radarlab.InstrumentConfig.compactScopeSettings(rows(index).settings);
+                        if isfield(settings,'scope_channel_settings')
+                            settings.scope_channel_settings = num2cell(settings.scope_channel_settings);
+                        end
+                        rows(index).settings = settings;
                     end
                 end
                 document.profiles.(key) = num2cell(rows);
@@ -122,6 +111,9 @@ classdef InstrumentConfig
                     assert(~isempty(regexp(rows(index).id, '^[A-Za-z0-9][A-Za-z0-9_.-]*$', 'once')), ...
                         'Radar:InstrumentConfig', '预设 id 请使用英文字母、数字、下划线或连字符。');
                     rows(index).label = radarlab.InstrumentConfig.text(rows(index).label, 'label', false);
+                    if strcmp(key,'scope')
+                        rows(index).settings = radarlab.InstrumentConfig.expandScopePreset(rows(index).settings);
+                    end
                     rows(index).settings = radarlab.InstrumentConfig.validateSettings(key, rows(index).settings);
                 end
                 ids = {rows.id};
@@ -239,7 +231,7 @@ classdef InstrumentConfig
                 if isfield(config, 'scope_model')
                     model = config.scope_model;
                 end
-                additions = radarlab.InstrumentConfig.scopeDefaults(model);
+                additions = radarlab.InstrumentConfig.scopeDefaults(model,config);
                 for index = 1:numel(scopeFields)
                     name = scopeFields{index};
                     if ~isfield(config, name)
@@ -252,32 +244,91 @@ classdef InstrumentConfig
             end
         end
 
-        function settings = scopeDefaults(model)
+        function settings = scopeDefaults(model,preset)
             % All built-in model capabilities come from the driver descriptor.
             descriptor = radarlab.InstrumentConfig.scopeDescriptor(struct('profile',model));
             rows = radarlab.InstrumentConfig.emptyChannels();
-            for channel = 2:descriptor.channel_count
+            signalChannel = descriptor.signal_channel;
+            if nargin > 1 && isfield(preset,'scope_signal_channel')
+                signalChannel = preset.scope_signal_channel;
+            end
+            for channel = 1:descriptor.channel_count
+                if isequal(channel,signalChannel), continue; end
                 scale = 1;
                 if ismember(channel, [2 4]), scale = 0.2; end
                 rows(end+1) = struct('channel',channel,'display',channel==4, ...
                     'scale_v',scale,'offset_v',0,'coupling',descriptor.input_modes{1}); %#ok<AGROW>
             end
-            settings = struct('scope_driver',descriptor.driver, ...
+            settings = struct('scope_model',descriptor.model,'scope_driver',descriptor.driver, ...
                 'scope_channel_count',descriptor.channel_count, ...
                 'scope_nominal_bandwidth_hz',descriptor.nominal_bandwidth_hz, ...
                 'scope_input_modes',strjoin(descriptor.input_modes,','), ...
                 'scope_clip_query',descriptor.clip_query, ...
                 'scope_bandwidth_query',descriptor.bandwidth_query, ...
-                'scope_signal_channel',1,'scope_monitor_channel',min(2,descriptor.channel_count), ...
+                'scope_signal_channel',signalChannel,'scope_monitor_channel',min(2,descriptor.channel_count), ...
                 'scope_trigger_source','CHANNEL','scope_trigger_channel',min(4,descriptor.channel_count), ...
                 'scope_auto_points',true,'scope_channel_settings',rows, ...
-                'scope_offset_v',0,'scope_trigger_sweep','TRIGgered','scope_trigger_hysteresis','','scope_max_block_bytes',256*1024*1024);
-            if strcmpi(model,'DSOZ592A'),settings.scope_trigger_source='AUX';end
+                'scope_port',5025,'scope_serial','','scope_timeout_s',20, ...
+                'scope_capture_ch2',false,'scope_reference_plane','direct_dac', ...
+                'scope_sample_rate_hz',16e9,'scope_range_s',200e-6,'scope_position_s',80e-6, ...
+                'scope_scale_v',.05,'scope_offset_v',0,'scope_impedance',descriptor.input_modes{1}, ...
+                'scope_attenuation',1,'scope_trigger_slope','NEGative','scope_trigger_sweep','TRIGgered', ...
+                'scope_trigger_hysteresis','','scope_level_v',-.019,'scope_max_block_bytes',256*1024*1024);
+            if strcmpi(model,'DSOZ592A')
+                settings.scope_trigger_source='AUX';
+                settings.scope_sample_rate_hz=40e9;
+            end
+            settings.scope_points=radarlab.InstrumentConfig.estimatedPoints(settings);
+        end
+
+        function names = scopeDerivedFields(model)
+            names = {};
+            if any(strcmpi(model,{'UXR0134A','DSOZ592A'}))
+                names = {'scope_driver','scope_channel_count','scope_nominal_bandwidth_hz', ...
+                    'scope_input_modes','scope_clip_query','scope_bandwidth_query','scope_attenuation'};
+            end
         end
 
     end
 
     methods (Static, Access=private)
+        function result = expandScopePreset(settings)
+            result = settings;
+            if ~isstruct(settings) || ~isscalar(settings) || ~isfield(settings,'scope_model'),return,end
+            model = upper(radarlab.InstrumentConfig.text(settings.scope_model,'scope_model',false));
+            if isempty(radarlab.InstrumentConfig.scopeDerivedFields(model)),return,end
+            result = radarlab.InstrumentConfig.scopeDefaults(model,settings);
+            names = setdiff(fieldnames(settings),{'scope_model'});
+            for k = 1:numel(names)
+                name = names{k};result.(name) = settings.(name);
+            end
+            % Existing full presets without a source used an analog trigger.
+            if ~isfield(settings,'scope_trigger_source') && isfield(settings,'scope_channel_count') && ...
+                    isfield(settings,'scope_trigger_channel')
+                result.scope_trigger_source = 'CHANNEL';
+            end
+            if ~isfield(settings,'scope_points')
+                result.scope_points = radarlab.InstrumentConfig.estimatedPoints(result);
+            end
+        end
+
+        function settings = compactScopeSettings(settings)
+            derived = radarlab.InstrumentConfig.scopeDerivedFields(settings.scope_model);
+            if isempty(derived),return,end
+            defaults = radarlab.InstrumentConfig.scopeDefaults(settings.scope_model);
+            defaults.scope_points = radarlab.InstrumentConfig.estimatedPoints(settings);
+            names = setdiff(fieldnames(defaults),{'scope_model','scope_serial'});
+            omit = cellfun(@(name)isequaln(settings.(name),defaults.(name)),names);
+            settings = rmfield(settings,names(omit));
+        end
+
+        function points = estimatedPoints(settings)
+            rate = settings.scope_sample_rate_hz;span = settings.scope_range_s;
+            radarlab.InstrumentConfig.positive(rate,'scope_sample_rate_hz');
+            radarlab.InstrumentConfig.positive(span,'scope_range_s');
+            points = max(128,round(rate*span));
+        end
+
         function settings = extract(config, kind)
             names = radarlab.InstrumentConfig.fields(kind);
             assert(all(isfield(config, names)), 'Radar:InstrumentConfig', ...

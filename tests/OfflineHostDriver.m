@@ -25,6 +25,7 @@ methods
     function configureEndpoint(obj,settings),obj.Adapter.configureEndpoint(settings);end
     function disconnectFpga(obj),obj.Adapter.disconnect();end
     function disconnectScope(~),end
+    function close(obj),obj.disconnectFpga();end
     function out=preload(obj,compiled),out=obj.Adapter.preload(compiled);end
     function out=start(obj),out=obj.Adapter.start();end
     function out=stop(obj),out=obj.Adapter.stop();end

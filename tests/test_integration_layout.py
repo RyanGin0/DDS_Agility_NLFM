@@ -38,8 +38,13 @@ print(json.dumps(dict(source=str(Path(compiler.__file__).resolve()), hashes=hash
 class IntegratedCompilerTests(unittest.TestCase):
     def test_frontend_does_not_claim_a_new_matching_hardware_build(self):
         cap = json.loads((ROOT / "MATLAB/app/config/firmware_capabilities.json").read_text())
-        self.assertEqual(cap["build_status"], "HISTORICAL_IDENTITY_REBUILD_REQUIRED")
-        self.assertEqual(cap["expected_build_id"], "0x187D9B3C")
+        versions = cap["firmware_versions"]
+        self.assertEqual(versions["legacy_qspi"]["build_status"], "HISTORICAL_IDENTITY_REBUILD_REQUIRED")
+        self.assertEqual(versions["legacy_qspi"]["expected_build_id"], "0x187D9B3C")
+        self.assertIn(cap["selected_firmware"], versions)
+        candidate = versions["jtag_20261120"]
+        self.assertEqual(candidate["build_status"], "RECORDED_JTAG_PAIR")
+        self.assertEqual(candidate["expected_build_id"], "0x88FF40F6")
 
     def test_legacy_and_gui_paths_load_the_same_implementation(self):
         expected = (CANONICAL / "waveform_compiler/compiler.py").resolve()

@@ -3,7 +3,7 @@ classdef Controller < handle
   Changed=[];
  end
  properties (SetAccess=private)
-  Root; Config; Driver; State; Compiled=[]; Capture=[]; Analysis=[]; Instruments;
+  Root; Config; Driver; State; Compiled=[]; Capture=[]; Analysis=[]; Instruments; Firmware;
   AnalysisOrigin=[];
   LoadedDigest=''; CaptureId=''; Folder=''; Log={}; Busy=false; Cancel=false;
   CaptureName=''; TransactionName=''; SavedUI=struct();
@@ -13,13 +13,14 @@ classdef Controller < handle
   FpgaReceipt=[]; ScopeReceipt=[];
  end
  properties (Access=private)
-  ConfigFiles; CaptureFiles; Refreshing=false; Stopping=false;
+  ConfigFiles; CaptureFiles; Refreshing=false; Stopping=false; InstrumentConfigError='';
  end
  methods
   function o=Controller(root,driver)
    root=radarlab.ConfigStore.textScalar(root,'应用目录',false);
    paths=radarlab.Paths.get(root);
-   o.Root=root;o.Config=radarlab.defaults();o.DataRoot=paths.data_dir;
+   o.Root=root;o.Firmware=radarlab.capabilities(root);o.Config=radarlab.defaults();o.DataRoot=paths.data_dir;
+   o.Config.expected_build_id=o.Firmware.expected_build_id;
    o.ConfigFiles=radarlab.ConfigStore(root);
    logRoot=paths.log_dir;try,if ~isfolder(logRoot),mkdir(logRoot);end
     o.LogFile=fullfile(logRoot,['session_' radarlab.id() '.log']);catch,end
@@ -42,7 +43,8 @@ classdef Controller < handle
    try
     [o.Instruments,o.Config]=radarlab.InstrumentConfig.load(root,o.Config);
    catch err
-    o.note(['仪器配置未载入，沿用已有设置：' err.message]);
+    o.InstrumentConfigError=err.message;o.State.scope='CONFIG_ERROR';
+    o.note(['仪器配置未载入，修正 instruments.json 后重开或重新应用配置：' err.message]);
    end
    o.Config.stitch_enabled=false;
    if isfield(o.SavedUI,'last_quality_file') && ~isempty(o.SavedUI.last_quality_file),o.Config.quality_file=char(o.SavedUI.last_quality_file);end
@@ -84,6 +86,7 @@ classdef Controller < handle
    assert(o.can('edit'),'Radar:Locked','请先停止输出并确认状态，再修改配置。');
    finish=o.beginBusy(); %#ok<NASGU>
    c=radarlab.ConfigStore.validateShape(c);c.stitch_enabled=false;
+   c.expected_build_id=o.Firmware.expected_build_id;
    before=o.Config;o.Config=c;o.Compiled=[];o.LoadedDigest='';o.State.config='EDITED';
    o.retireChangedEndpoints(before,c);
    o.refresh();
@@ -130,6 +133,7 @@ classdef Controller < handle
   end
   function preview(o)
    assert(o.can('preview'),'Radar:Locked','当前不允许预览。');
+   o.checkFirmwareSelection();
    finish=o.beginBusy(); %#ok<NASGU>
    o.Compiled=[];o.LoadedDigest='';o.State.config='EDITED';
    candidate=o.Config;
@@ -189,6 +193,7 @@ classdef Controller < handle
   end
   function preload(o)
    assert(o.can('preload'),'Radar:Preload','先连接、确认停止并生成当前配置预览。');
+   o.checkFirmwareSelection();
    finish=o.beginBusy(); %#ok<NASGU>
    o.checkModelCurrent();
    if isprop(o.Driver,'Progress'),o.Driver.Progress=@(message)o.note(message);end
@@ -203,6 +208,7 @@ classdef Controller < handle
   end
   function start(o)
    assert(o.can('start'),'Radar:Start','启动联锁未满足：连接、版本、停止状态和当前配置预加载均需确认。');
+   o.checkFirmwareSelection();
    finish=o.beginBusy(); %#ok<NASGU>
    o.checkModelCurrent();
    o.requestStart();
@@ -244,6 +250,7 @@ classdef Controller < handle
    if ~withOutput,o.captureCurrent();return,end
    action='capture_output';
    assert(o.can(action),'Radar:Capture','采集联锁未满足。请连接设备并预加载当前配置。');
+   o.checkFirmwareSelection();
    o.checkModelCurrent();
    finish=o.beginBusy();
    o.Cancel=false;o.AnalysisOrigin=[];o.Capture=[];o.Analysis=[];o.LastError='';o.State.capture='PREPARING';
@@ -352,9 +359,7 @@ classdef Controller < handle
    paths=radarlab.Paths.get(o.Root);folder=fileparts(paths.user_config_file);
    if ~isfolder(folder),[ok,msg]=mkdir(folder);assert(ok,'Radar:Directory','无法创建设置目录：%s',msg);end
    o.ConfigFiles.save(paths.user_config_file,config,o.DataRoot,ui);
-   document=radarlab.InstrumentConfig.capture(o.Instruments,config);
-   radarlab.InstrumentConfig.save(o.Root,document);
-   o.Instruments=document;
+   o.saveActiveInstrumentSettings(config);
    o.SavedUI=ui;
    o.note('当前设置已自动保存，下次启动恢复；设备状态不会恢复为已连接或输出中。');
   end
@@ -364,8 +369,7 @@ classdef Controller < handle
    o.ConfigFiles.save(path,o.Config,o.DataRoot);
    paths=radarlab.Paths.get(o.Root);
    if strcmp(char(path),paths.user_config_file)
-    document=radarlab.InstrumentConfig.capture(o.Instruments,o.Config);
-    radarlab.InstrumentConfig.save(o.Root,document);o.Instruments=document;
+    o.saveActiveInstrumentSettings(o.Config);
    end
    o.note(['配置已保存：' char(path)]);
   end
@@ -374,6 +378,9 @@ classdef Controller < handle
    finish=o.beginBusy(); %#ok<NASGU>
    record=o.ConfigFiles.load(path);
    candidate=record.config;candidate.stitch_enabled=false;
+   for name=radarlab.InstrumentConfig.fields('scope')
+    candidate.(name{1})=o.Config.(name{1});
+   end
    radarlab.compile(candidate,o.Root);o.checkCancellation();
    before=o.Config;o.Config=candidate;o.Compiled=[];o.LoadedDigest='';o.State.config='EDITED';
    o.retireChangedEndpoints(before,candidate);
@@ -446,7 +453,7 @@ classdef Controller < handle
    for key=radarlab.InstrumentConfig.fields('fpga')
     name=key{1};changedFpga=changedFpga || ~isequaln(before.(name),candidate.(name));
    end
-   o.Config=candidate;o.Instruments=document;
+   o.Config=candidate;o.Instruments=document;o.InstrumentConfigError='';
    if changedFpga
     o.Compiled=[];o.LoadedDigest='';o.State.config='EDITED';
    elseif current
@@ -470,12 +477,13 @@ classdef Controller < handle
  end
  methods (Access=private)
   function connectFpgaInternal(o)
+   o.checkFirmwareSelection();
    o.EverHardwareContact=true;
    o.RiskUnknown=o.RiskUnknown || ismember(o.State.output,{'RUNNING','START_REQUESTED','STOP_REQUESTED'});
    o.State.fpga='CONNECTING';o.State.version='未验证';o.LoadedDigest='';o.State.config='STALE';o.refresh();
    try
     o.checkCancellation();settings=radarlab.settings(o.Config,o.Root);r=o.Driver.connectFpga(settings);o.checkCancellation();o.LastReceipt=r;
-    o.State.fpga='CONNECTED';o.State.version='网口身份与协议版本已匹配';o.acceptStatus(r);
+    o.State.fpga='CONNECTED';o.State.version=['已匹配 PS ' o.Firmware.expected_build_id];o.acceptStatus(r);
     o.State.config='STALE';o.note('FPGA 握手和状态查询完成；必须重新预加载。');
    catch err
     if o.Cancel,o.State.fpga='UNKNOWN';rethrow(err),end
@@ -484,6 +492,8 @@ classdef Controller < handle
    end
   end
   function connectScopeInternal(o)
+   assert(isempty(o.InstrumentConfigError),'Radar:InstrumentConfig', ...
+    '请修正 instruments.json 并重新打开或应用仪器配置：%s',o.InstrumentConfigError);
    o.State.scope='CONNECTING';o.refresh();
    try,o.checkCancellation();settings=radarlab.settings(o.Config,o.Root);receipt=o.Driver.connectScope(settings);o.checkCancellation();o.LastReceipt=receipt;o.ScopeReceipt=receipt;o.State.scope='CONNECTED';o.note('示波器身份查询成功。');
    catch err,o.ScopeReceipt=[];o.State.scope='ERROR';rethrow(err);end
@@ -614,7 +624,9 @@ classdef Controller < handle
   end
   function requestStart(o)
    o.State.output='START_REQUESTED';o.refresh();
-   try,o.checkCancellation();r=o.Driver.start();o.checkCancellation();o.acceptStatus(r);assert(strcmp(o.State.output,'RUNNING'),'Radar:Start','未确认输出有效状态');o.note('启动响应及数字运行状态已确认；RF 质量尚未实测验证。');
+   try,o.checkCancellation();o.checkFirmwareSelection();
+   catch err,if ~o.Cancel,o.State.output='STOPPED';end;rethrow(err);end
+   try,r=o.Driver.start();o.checkCancellation();o.acceptStatus(r);assert(strcmp(o.State.output,'RUNNING'),'Radar:Start','未确认输出有效状态');o.note('启动响应及数字运行状态已确认；RF 质量尚未实测验证。');
    catch err,if ~o.Cancel,o.State.output='UNKNOWN';o.State.fpga='UNKNOWN';o.RiskUnknown=true;end;rethrow(err);end
   end
   function checkModelCurrent(o)
@@ -625,6 +637,24 @@ classdef Controller < handle
     o.LoadedDigest='';o.State.config='STALE';o.refresh();
     error('Radar:ModelChanged','补偿模型已修改或缺失，请重新生成预览和预加载。');
    end
+  end
+  function checkFirmwareSelection(o)
+   active=radarlab.capabilities(o.Root);
+   assert(strcmp(active.selected_firmware,o.Firmware.selected_firmware) && ...
+    active.expected_build_id32==o.Firmware.expected_build_id32, ...
+    'Radar:FirmwareProfileChanged','固件选择已修改。请关闭并重新打开上位机，再连接和生成预览。');
+  end
+  function saveActiveInstrumentSettings(o,config)
+   file=radarlab.Paths.get(o.Root).instruments_config_file;
+   if isfile(file)
+    try,document=radarlab.InstrumentConfig.read(file);
+    catch err,o.note(['保留外部修改的仪器 JSON：' err.message]);return,end
+    if ~isequaln(document,o.Instruments)
+     o.note('仪器 JSON 已由外部修改，保留文件内容。重开上位机可加载新选择。');return
+    end
+   end
+   document=radarlab.InstrumentConfig.capture(o.Instruments,config);
+   radarlab.InstrumentConfig.save(o.Root,document);o.Instruments=document;
   end
  end
 end

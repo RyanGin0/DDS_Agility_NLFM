@@ -28,7 +28,7 @@ f = uifigure('Name', '仪器配置', 'Tag', 'RadarLabInstrumentConfig', ...
 f.CloseRequestFcn = @(~,~)delete(f);
 owner = findall(groot, 'Type', 'figure', 'Tag', 'RadarLabPlatform');
 if ~isempty(owner), owner = owner(1); end
-canvas = radarlab.ui.fixedCanvas(f, [1080 780], owner);
+canvas = radarlab.ui.fixedCanvas(f, [1040 700], owner);
 layout = uigridlayout(canvas, [4 1]);
 layout.RowHeight = {50, '1x', 44, 36};
 layout.Padding = [12 10 12 10];
@@ -327,6 +327,14 @@ end
 function rows = valueRows(values)
 names = fieldnames(values);
 names(ismember(names, {'scope_channel_settings','scope_attenuation'})) = [];
+if isfield(values,'scope_model')
+    derived = radarlab.InstrumentConfig.scopeDerivedFields(values.scope_model);
+    if ~isempty(derived)
+        defaults = radarlab.InstrumentConfig.scopeDefaults(values.scope_model);
+        inherited = cellfun(@(name)isequaln(values.(name),defaults.(name)),derived);
+        names(ismember(names,[derived(inherited) {'scope_model'}])) = [];
+    end
+end
 rows = cell(numel(names), 3);
 for index = 1:numel(names)
     key = names{index};

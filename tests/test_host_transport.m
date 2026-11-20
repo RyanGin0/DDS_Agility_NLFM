@@ -78,6 +78,7 @@ cfg=waveform.example('NLFM_DEMO');
 gate=struct('waveform',@command,'hop',@command,'wait',@(~,~,~)[]);
 adapter=radarlab.FpgaAdapter(fullfile(testCase.TestData.root,'MATLAB','app'),gate);
 adapter.connect(cfg);verifyTrue(testCase,adapter.Connected);
+cfg.fpga.expected_build_id=adapter.Cfg.fpga.expected_build_id;
 adapter.preload(struct('cfg',cfg));verifyFalse(testCase,adapter.LastStatus.hardware_running);
 adapter.start();verifyTrue(testCase,adapter.LastStatus.hardware_running);
 adapter.stop();verifyFalse(testCase,adapter.LastStatus.hardware_running);
@@ -96,6 +97,7 @@ cfg=waveform.example('NLFM_DEMO');
 gate=struct('waveform',@command,'hop',@command,'wait',@(~,~,~)[]);
 adapter=radarlab.FpgaAdapter(fullfile(testCase.TestData.root,'MATLAB','app'),gate);
 adapter.connect(cfg);
+cfg.fpga.expected_build_id=adapter.Cfg.fpga.expected_build_id;
 verifyError(testCase,@()adapter.preload(struct('cfg',cfg)),'RadarLab:Unknown');
 verifyFalse(testCase,adapter.Connected);verifyEmpty(testCase,fieldnames(adapter.LastStatus));
  function out=command(action,~)

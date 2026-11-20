@@ -1,18 +1,17 @@
 function cap=capabilities(root)
-%CAPABILITIES Versioned frontend contract and historical firmware identity.
+%CAPABILITIES Versioned frontend contract and selected PS identity.
 % No argument reads the local immutable capability file without requiring a
 % valid installation, so connection/STOP paths can still obtain defaults.
 % The local contract defines supported network protocol and waveform limits.
 % It does not validate a matching BIT/ELF pair or certify the current source.
-verifyBuild=nargin>0;
-if ~verifyBuild,root=fileparts(fileparts(mfilename('fullpath')));end
+if nargin==0,root=fileparts(fileparts(mfilename('fullpath')));end
 paths=radarlab.Paths.get(root);file=paths.capabilities_file;
 try
  cap=jsondecode(fileread(file));
  assert(isstruct(cap) && isscalar(cap) && cap.schema_version==1 && cap.capability_version==1);
  assert(ischar(cap.profile) && strcmp(cap.profile,'LAB2_schema3_CWQ2'));
- assert(ischar(cap.protocol) && ischar(cap.build_status));
- assert(ischar(cap.expected_build_id) && ~isempty(regexp(cap.expected_build_id,'^0x[0-9A-Fa-f]{8}$','once')));
+ assert(ischar(cap.protocol));
+ cap=selectFirmware(cap);
  positive={'sample_rate_hz','timing_clock_hz','pri_max_s','pulse_min_s','pulse_max_s', ...
   'nlfm_cross_min_s','rf_split_hz','hop_max_points','hop_preview_count','max_seed'};
  for j=1:numel(positive)
@@ -31,7 +30,40 @@ try
  cap.expected_build_id32=uint32(hex2dec(cap.expected_build_id(3:end)));
  cap.timing_tick_s=1/cap.timing_clock_hz;
 catch cause
- err=MException('RadarLab:Capabilities','固件能力描述缺失或格式不兼容：%s',file);
+ err=MException('RadarLab:Capabilities','无法读取固件能力配置 %s。%s',file,cause.message);
  throwAsCaller(addCause(err,cause));
+end
+end
+
+function cap=selectFirmware(cap)
+if isfield(cap,'firmware_versions') || isfield(cap,'selected_firmware')
+ assert(isfield(cap,'selected_firmware') && ischar(cap.selected_firmware) && ...
+  isrow(cap.selected_firmware) && isfield(cap,'firmware_versions') && ...
+  isstruct(cap.firmware_versions) && isscalar(cap.firmware_versions) && ...
+  isfield(cap.firmware_versions,cap.selected_firmware), ...
+  'RadarLab:FirmwareProfile','selected_firmware 必须对应 firmware_versions 中的一个版本。');
+ versions=cap.firmware_versions;
+else
+ % A version 1 configuration with a single identity still loads.
+ cap.selected_firmware='legacy';
+ versions=struct('legacy',cap);
+end
+names=fieldnames(versions);
+builds=cell(size(names));
+for k=1:numel(names)
+ version=versions.(names{k});
+ assert(isstruct(version) && isscalar(version) && isfield(version,'expected_build_id') && ...
+  ischar(version.expected_build_id) && isrow(version.expected_build_id) && ...
+  ~isempty(regexp(version.expected_build_id,'^0x[0-9A-Fa-f]{8}$','once')) && ...
+  ~strcmpi(version.expected_build_id,'0x00000000'), ...
+  'RadarLab:FirmwareProfile','固件版本 %s 的 expected_build_id 须为八位非零十六进制 ID（0x 前缀）。',names{k});
+ builds{k}=['0x' upper(version.expected_build_id(3:end))];
+end
+cap.compatible_build_ids=unique(builds);
+selected=strcmp(names,cap.selected_firmware);
+cap.expected_build_id=builds{selected};
+profile=versions.(cap.selected_firmware);
+for name={'build_status','identity_scope'}
+ if isfield(profile,name{1}),cap.(name{1})=profile.(name{1});end
 end
 end

@@ -2,9 +2,21 @@
   "schema_version": 1,
   "capability_version": 1,
   "profile": "LAB2_schema3_CWQ2",
-  "expected_build_id": "0x187D9B3C",
-  "build_status": "HISTORICAL_IDENTITY_REBUILD_REQUIRED",
-  "identity_scope": "Expected identity of previously configured firmware, not proof of a build from this source revision.",
+  "selected_firmware": "jtag_20261120",
+  "firmware_versions": {
+    "jtag_20261120": {
+      "expected_build_id": "0x88FF40F6",
+      "build_status": "RECORDED_JTAG_PAIR",
+      "identity_scope": "BIT and PS ELF recorded during the 2026-11-20 bench session. Ethernet HELLO reports PS identity only.",
+      "bit_sha256": "ed6e0d70ce6085e7f71037ab9e1c01c1585cddaa5f90280e01eee3ba0239b643",
+      "ps_elf_sha256": "aef1dfb1c820b1612ffcb8a13b03aed80351a154fb23d55b8811aaf08f59b8b6"
+    },
+    "legacy_qspi": {
+      "expected_build_id": "0x187D9B3C",
+      "build_status": "HISTORICAL_IDENTITY_REBUILD_REQUIRED",
+      "identity_scope": "Expected identity of previously configured firmware. It does not identify an artifact built from this source revision."
+    }
+  },
   "protocol": "LAB2 schema3 / CWQ2",
   "sample_rate_hz": 6400000000,
   "timing_clock_hz": 400000000,

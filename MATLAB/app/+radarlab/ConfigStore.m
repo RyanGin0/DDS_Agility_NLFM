@@ -14,20 +14,20 @@ classdef ConfigStore
     isnumeric(record.schema) && isreal(record.schema) && isscalar(record.schema) && record.schema==1, ...
     'Radar:Schema','配置格式版本不支持。');
    assert(isfield(record,'config'),'Radar:Config','配置文件缺少 config。');
-   cap=radarlab.capabilities();
+   cap=radarlab.capabilities(o.Root);
    if isfield(record,'compatible_build')
     build=radarlab.ConfigStore.textScalar(record.compatible_build,'固件版本',false);
-    assert(strcmpi(build,cap.expected_build_id),'Radar:ConfigVersion','配置对应的固件版本不匹配。');
+    assert(any(strcmpi(build,cap.compatible_build_ids)),'Radar:ConfigVersion','配置对应的固件版本未登记。');
    end
-   record.config=radarlab.ConfigStore.validateConfig(record.config);
+   record.config=radarlab.ConfigStore.validateConfig(record.config,cap);
    % Old presets may contain another computer's data_root. The manifest wins.
    paths=radarlab.Paths.get(o.Root);record.data_root=paths.data_dir;
    if isfield(record,'ui_state'),record.ui_state=radarlab.ConfigStore.validateUI(record.ui_state);end
   end
 
   function save(o,path,config,dataRoot,ui)
-   config=radarlab.ConfigStore.validateConfig(config);
-   cap=radarlab.capabilities();
+   cap=radarlab.capabilities(o.Root);
+   config=radarlab.ConfigStore.validateConfig(config,cap);
    o.resolveDataRoot(dataRoot);
    record=struct('schema',1,'config',config, ...
     'compatible_build',cap.expected_build_id,'updated',char(datetime('now')));
@@ -125,7 +125,8 @@ classdef ConfigStore
    end
   end
 
-  function candidate=validateConfig(candidate)
+  function candidate=validateConfig(candidate,cap)
+   if nargin<2,cap=radarlab.capabilities();end
    candidate=radarlab.ConfigStore.validateShape(candidate);
    % The JSON editor and saved experiment settings use one instrument schema.
    for kind={'fpga','scope'}
@@ -134,8 +135,8 @@ classdef ConfigStore
     settings=radarlab.InstrumentConfig.validateSettings(kind{1},settings);
     for k=1:numel(names),candidate.(names{k})=settings.(names{k});end
    end
-   cap=radarlab.capabilities();
-   assert(strcmpi(candidate.expected_build_id,cap.expected_build_id),'Radar:ConfigVersion','配置的固件版本不匹配。');
+   assert(any(strcmpi(candidate.expected_build_id,cap.compatible_build_ids)),'Radar:ConfigVersion','配置的固件版本未登记。');
+   candidate.expected_build_id=cap.expected_build_id;
    assert(ismember(candidate.mode,{'CW','LFM','NLFM','HOP'}),'Radar:Config','未知波形类型。');
    choices={ ...
     'frequency_input',{'DAC','RF'}; ...

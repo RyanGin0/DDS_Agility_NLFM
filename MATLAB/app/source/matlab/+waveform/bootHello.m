@@ -50,9 +50,13 @@ error('Waveform:BootNotReady','Boot callback completed but verified DPD HELLO di
             error('Waveform:Hello','Expected valid HELLO_ACK.');
         end
         values=decode(r.payload);
+        if hasExpected && values(8)~=uint32(p.expected_build_id)
+            error('Waveform:Firmware',['PS build 不匹配：板卡 0x%08X，当前选择 0x%08X。' ...
+                '请核对 firmware_capabilities.json 中的 selected_firmware 并重新打开上位机。'],values(8),uint32(p.expected_build_id));
+        end
         if values(1)~=hex2dec('10000') || bitand(values(2),uint32(7))~=7 || ...
-                values(3)<524288 || values(4)<65536 || (hasExpected && values(8)~=uint32(p.expected_build_id))
-            error('Waveform:Firmware','Unexpected PS capabilities/build: 0x%08X.',values(8));
+                values(3)<524288 || values(4)<65536
+            error('Waveform:Firmware','PS build 0x%08X 报告了不兼容的 HELLO 能力。',values(8));
         end
         value=struct('build_id',values(8),'capabilities',values(2),'link_Mbps',values(7), ...
             'gem',values(5),'phy',values(6),'host_elapsed_s',toc(begin), ...
