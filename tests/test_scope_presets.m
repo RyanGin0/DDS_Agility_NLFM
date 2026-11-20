@@ -34,6 +34,25 @@ verifyEqual(testCase,dsoz.scope_serial,'TEST_DSOZ');
 verifyEqual(testCase,dsoz.scope_points,2400000);
 end
 
+function testCompactPresetWithSignalOnChannelTwo(testCase)
+[root,file]=fixture(testCase,'DSOZ592A');
+doc=jsondecode(fileread(file));
+doc.profiles.scope(2).settings.scope_signal_channel=2;
+doc.profiles.scope(2).settings.scope_monitor_channel=1;
+radarlab.AtomicFile.writeJson(file,doc);
+[expanded,cfg]=radarlab.InstrumentConfig.load(root,radarlab.defaults());
+verifyEqual(testCase,cfg.scope_signal_channel,2);
+verifyEqual(testCase,[cfg.scope_channel_settings.channel],1);
+radarlab.InstrumentConfig.save(root,expanded);
+verifyEqual(testCase,radarlab.InstrumentConfig.read(file),expanded);
+
+rows=cfg.scope_channel_settings;
+rows.channel=2;
+doc.profiles.scope(2).settings.scope_channel_settings=rows;
+radarlab.AtomicFile.writeJson(file,doc);
+verifyError(testCase,@()radarlab.InstrumentConfig.read(file),'Radar:InstrumentConfig');
+end
+
 function testCompactJsonRoundtripsAndKeepsOtherScope(testCase)
 [root,file]=fixture(testCase,'DSOZ592A');
 [doc,current]=radarlab.InstrumentConfig.load(root,radarlab.defaults());

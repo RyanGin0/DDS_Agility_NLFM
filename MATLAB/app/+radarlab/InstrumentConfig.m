@@ -231,7 +231,7 @@ classdef InstrumentConfig
                 if isfield(config, 'scope_model')
                     model = config.scope_model;
                 end
-                additions = radarlab.InstrumentConfig.scopeDefaults(model);
+                additions = radarlab.InstrumentConfig.scopeDefaults(model,config);
                 for index = 1:numel(scopeFields)
                     name = scopeFields{index};
                     if ~isfield(config, name)
@@ -244,11 +244,16 @@ classdef InstrumentConfig
             end
         end
 
-        function settings = scopeDefaults(model)
+        function settings = scopeDefaults(model,preset)
             % All built-in model capabilities come from the driver descriptor.
             descriptor = radarlab.InstrumentConfig.scopeDescriptor(struct('profile',model));
             rows = radarlab.InstrumentConfig.emptyChannels();
-            for channel = 2:descriptor.channel_count
+            signalChannel = descriptor.signal_channel;
+            if nargin > 1 && isfield(preset,'scope_signal_channel')
+                signalChannel = preset.scope_signal_channel;
+            end
+            for channel = 1:descriptor.channel_count
+                if isequal(channel,signalChannel), continue; end
                 scale = 1;
                 if ismember(channel, [2 4]), scale = 0.2; end
                 rows(end+1) = struct('channel',channel,'display',channel==4, ...
@@ -260,7 +265,7 @@ classdef InstrumentConfig
                 'scope_input_modes',strjoin(descriptor.input_modes,','), ...
                 'scope_clip_query',descriptor.clip_query, ...
                 'scope_bandwidth_query',descriptor.bandwidth_query, ...
-                'scope_signal_channel',1,'scope_monitor_channel',min(2,descriptor.channel_count), ...
+                'scope_signal_channel',signalChannel,'scope_monitor_channel',min(2,descriptor.channel_count), ...
                 'scope_trigger_source','CHANNEL','scope_trigger_channel',min(4,descriptor.channel_count), ...
                 'scope_auto_points',true,'scope_channel_settings',rows, ...
                 'scope_port',5025,'scope_serial','','scope_timeout_s',20, ...
@@ -292,7 +297,7 @@ classdef InstrumentConfig
             if ~isstruct(settings) || ~isscalar(settings) || ~isfield(settings,'scope_model'),return,end
             model = upper(radarlab.InstrumentConfig.text(settings.scope_model,'scope_model',false));
             if isempty(radarlab.InstrumentConfig.scopeDerivedFields(model)),return,end
-            result = radarlab.InstrumentConfig.scopeDefaults(model);
+            result = radarlab.InstrumentConfig.scopeDefaults(model,settings);
             names = setdiff(fieldnames(settings),{'scope_model'});
             for k = 1:numel(names)
                 name = names{k};result.(name) = settings.(name);
