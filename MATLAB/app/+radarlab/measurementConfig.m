@@ -15,9 +15,14 @@ q.measurement_reference_verified=true;q.measurement_reference_note='direct DAC';
 plane='direct_dac';if isfield(c,'scope_reference_plane'),plane=c.scope_reference_plane;end
 q.scope_reference_plane=plane;
 if isfield(b,'rf_target') && b.rf_target
- q.measurement_reference_verified=strcmp(plane,'chassis_rf');
- signal=1;if isfield(c,'scope_signal_channel'),signal=c.scope_signal_channel;end
- q.measurement_reference_note=sprintf('目标RF参数经双LO自动映射；CH%d须接机箱RF输出，不能与直连DAC混用',signal);
+ if strcmp(plane,'chassis_rf')
+  q.measurement_reference_note='机箱 RF：使用编译后的双 LO 参考';
+ elseif strcmp(plane,'direct_dac')
+  q=rfTargetDacReference(q,b);
+ else
+  q.measurement_reference_verified=false;
+  q.measurement_reference_note='无法确定 RF 波形的测量位置。';
+ end
  return
 end
 if strcmp(c.mode,'HOP')
@@ -62,4 +67,31 @@ else
   q.measurement_reference_verified=false;q.measurement_reference_note='下频段机箱 RF 目标超出已有工程的 6.5–9 GHz 范围';
  end
 end
+end
+
+function q=rfTargetDacReference(q,b)
+q.measurement_reference_verified=false;
+q.measurement_reference_note='直连 DAC：须有唯一启用的 DAC 及其编译频率参考。';
+if ~isfield(b,'rf_channels') || ~iscell(b.rf_channels) || numel(b.rf_channels)~=2 || ...
+   ~all(cellfun(@(x)isstruct(x) && isscalar(x) && isfield(x,'enabled'),b.rf_channels))
+ return
+end
+active=b.rf_channels(cellfun(@(x)x.enabled,b.rf_channels));
+if numel(active)~=1 || ~isfield(b,'quantized_frequency_hz') || ~isfield(b,'reference_time_s')
+ return
+end
+profile=active{1};
+required={'channel','lo_hz','start_s','duration_s','dac_start_hz','dac_stop_hz'};
+if ~all(isfield(profile,required)),return,end
+track=b.quantized_frequency_hz-profile.lo_hz;
+time=b.reference_time_s-profile.start_s;
+if numel(track)<2 || numel(time)~=numel(track) || any(~isfinite(track(:))) || ...
+   any(~isfinite(time(:))) || any(diff(time(:))<=0) || profile.duration_s<=0
+ return
+end
+q.f0_hz=profile.dac_start_hz;q.f1_hz=profile.dac_stop_hz;
+q.pulse_start_s=profile.start_s;q.pulse_s=profile.duration_s;
+q.reference_time_s=time;q.reference_frequency_hz=track;
+q.measurement_reference_verified=true;
+q.measurement_reference_note=sprintf('直连 DAC：使用唯一启用的逻辑通道 %d（LO %.3f GHz）',profile.channel,profile.lo_hz/1e9);
 end

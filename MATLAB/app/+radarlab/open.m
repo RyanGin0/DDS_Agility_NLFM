@@ -9,8 +9,8 @@ if ~isempty(old)
   '另一软件目录或设备模式的窗口已打开；请先关闭该窗口，再打开当前版本。');
  figure(old(1));return
 end
-paths=radarlab.Paths.get(root);addpath(root,paths.matlab_source_dir,paths.helper_scripts_dir);
-runtime=radarlab.configureRuntime(paths);
+appPaths=radarlab.Paths.get(root);addpath(root,appPaths.matlab_source_dir,appPaths.helper_scripts_dir);
+runtime=radarlab.configureRuntime(appPaths);
 if nargin<2,c=radarlab.Controller(root);else,c=radarlab.Controller(root,driver);end
 uiBusy=false;inputError='';modelErrorPath='';modelErrorMessage='';poller=[];instrumentEditor=[];stopEpoch=uint64(0);
 firmware=radarlab.capabilities();
@@ -21,34 +21,33 @@ f.CloseRequestFcn=@closeWindow;
 canvas=radarlab.ui.fixedCanvas(f,[1600 900]);
 outer=uigridlayout(canvas,[3 1]);outer.RowHeight={65,'1x',85};outer.Padding=[10 8 10 8];
 top=uigridlayout(outer,[2 4]);top.RowHeight={25,25};top.Padding=[0 0 0 0];
-badges=gobjects(1,8);for k=1:8,badges(k)=uilabel(top,'FontWeight','bold','WordWrap','on');end
+badges=gobjects(1,8);
+for badgeIndex=1:numel(badges),badges(badgeIndex)=uilabel(top,'FontWeight','bold','WordWrap','on');end
 body=uigridlayout(outer,[1 2]);body.ColumnWidth={'0.43x','0.57x'};body.Padding=[0 0 0 0];
 left=uipanel(body,'Title','信号产生','FontSize',16);lg=uigridlayout(left,[4 1]);lg.RowHeight={370,'1x',56,74};
 paramTabs=uitabgroup(lg);basicTab=uitab(paramTabs,'Title','基本波形');compTab=uitab(paramTabs,'Title','LFM的拼接与补偿');hopTab=uitab(paramTabs,'Title','捷变频');
 callbacks=struct('Changed',@changed,'ModeChanged',@modeChanged,'SwapSweep',@swapSweep, ...
  'Act',@act,'ShowTable',@showHopTable,'ChooseModel',@chooseModel,'ShowModel',@showModel);
 basic=radarlab.ui.buildBasicPage(basicTab,c.Config,callbacks);
-hopping=radarlab.ui.buildHoppingPage(hopTab,c.Config,callbacks);
+hopPage=radarlab.ui.buildHoppingPage(hopTab,c.Config,callbacks);
 compensation=radarlab.ui.buildCompensationPage(compTab,c.Config,callbacks);
-fields=struct();fieldLabels=struct();units=struct();buttons=struct();
-for page={basic,hopping,compensation}
- names=fieldnames(page{1}.Fields);
- for j=1:numel(names)
-  key=names{j};fields.(key)=page{1}.Fields.(key);fieldLabels.(key)=page{1}.Labels.(key);units.(key)=page{1}.Units.(key);
- end
-end
+[fields,fieldLabels,units]=pageFields({basic,hopPage,compensation});
+buttons=struct();
 mode=basic.Mode;direction=basic.Direction;limit=basic.Limit;frequencyInput=basic.FrequencyInput;
-hpg=hopping.Grid;hopMode=hopping.Mode;hopSource=hopping.Source;hopSourceLabel=hopping.SourceLabel;
-hopAmplitude=hopping.Amplitude;hopPhase=hopping.Phase;hopCodes=hopping.Codes;hopCodesLabel=hopping.CodesLabel;
-hopFrequencies=hopping.Frequencies;hopFrequenciesLabel=hopping.FrequenciesLabel;
-regen=hopping.Regenerate;hopNote=hopping.Note;
+hpg=hopPage.Grid;hopMode=hopPage.Mode;hopSource=hopPage.Source;hopSourceLabel=hopPage.SourceLabel;
+hopAmplitude=hopPage.Amplitude;hopPhase=hopPage.Phase;hopCodes=hopPage.Codes;hopCodesLabel=hopPage.CodesLabel;
+hopFrequencies=hopPage.Frequencies;hopFrequenciesLabel=hopPage.FrequenciesLabel;
+regen=hopPage.Regenerate;hopNote=hopPage.Note;
 buttons.map_comp_rf=compensation.Map;
 compPri=compensation.PRI;modelButton=compensation.ModelButton;
 qualityPath=compensation.ModelPath;detailButton=compensation.DetailsButton;compStatus=compensation.Status;channelTable=compensation.Channels;
 previewGrid=uigridlayout(lg,[2 1]);previewGrid.RowHeight={26,'1x'};previewGrid.Padding=[0 0 0 0];
 viewChoice=uidropdown(previewGrid,'Items',{'时域','频谱','频率轨迹','H 模型详情','256 条目'},'ValueChangedFcn',@(~,~)selectView());
 plotHost=uigridlayout(previewGrid,[1 1]);plotHost.Padding=[0 0 0 0];viewPanels=gobjects(1,5);
-for k=1:5,viewPanels(k)=uipanel(plotHost,'BorderType','none','Visible','off');viewPanels(k).Layout.Row=1;viewPanels(k).Layout.Column=1;end
+for panelIndex=1:numel(viewPanels)
+ viewPanels(panelIndex)=uipanel(plotHost,'BorderType','none','Visible','off');
+ viewPanels(panelIndex).Layout.Row=1;viewPanels(panelIndex).Layout.Column=1;
+end
 plotHost.RowHeight={'1x'};plotHost.ColumnWidth={'1x'};
 axT=axesIn(viewPanels(1));axF=axesIn(viewPanels(2));axQ=axesIn(viewPanels(3));mg=uigridlayout(viewPanels(4),[1 1]);modelTable=uitable(mg,'Data',{'状态','未选择模型'},'ColumnName',{'属性','模型详情'},'ColumnWidth',{150,'auto'});
 htg=uigridlayout(viewPanels(5),[1 1]);hopTable=uitable(htg);selectView();
@@ -539,6 +538,17 @@ end
   try,c.Driver.close();catch err,warning('Radar:Cleanup','设备连接清理失败：%s',err.message);end
  end
 end
+function [fields,labels,units]=pageFields(pages)
+% Initialization indices must stay out of the nested callback workspace.
+fields=struct();labels=struct();units=struct();
+for k=1:numel(pages)
+ page=pages{k};names=fieldnames(page.Fields);
+ for j=1:numel(names)
+  key=names{j};fields.(key)=page.Fields.(key);labels.(key)=page.Labels.(key);units.(key)=page.Units.(key);
+ end
+end
+end
+
 function value=triggerValue(config)
 value=config.scope_trigger_channel;
 if strcmpi(config.scope_trigger_source,'AUX'),value=0;end
