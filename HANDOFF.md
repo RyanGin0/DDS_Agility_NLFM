@@ -58,6 +58,8 @@ XSA SHA256：`6fb5837f722312da5972bcfc8f38427066bd09ee0f9f3da654800829a20dc996`�
 
 ## 5. 机箱和波形语义
 
+以下记录对应 2026-10-15 的历史导出。当前源码的 Tile0 两路标记映射见 [DAC0 和 DAC1 的输出触发](FPGA/docs/CURRENT_FUNCTIONS.md#dac0-和-dac1-的输出触发)。
+
 - Tile0第一对DAC输出相同标记，scope CH4接DAC0；Tile1～3各对DAC0=CH0、DAC1=CH1，同组镜像。
 - 两路信号均Nyq1。CH0与6.05GHz LO混频后滤波6.5～9GHz；CH1与8.55GHz LO混频后滤波9～11.5GHz；合路RF接scope CH1。
 - FPGA10MHz→AWG；AWG CH2为100MHz参考→微波源；AWG REF OUT→示波器。AWG DATA1→FPGA trigger0，互补DATA1→scope CH2。AWG触发0.8Vpp、offset0.4V。确认实际接线，不能恢复旧18GHz下边带配置。

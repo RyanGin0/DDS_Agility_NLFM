@@ -16,7 +16,7 @@ for f in (out/'fixtures').glob('*.mem'):(out/f.name).write_bytes(f.read_bytes())
 wrapper=a.dds_wrapper.resolve();run('xvhdl','--work','work',wrapper)
 run('xvlog','--sv','--work','xpm',VIVADO/'data/ip/xpm/xpm_cdc/hdl/xpm_cdc.sv',VIVADO/'data/ip/xpm/xpm_memory/hdl/xpm_memory.sv')
 sources=sorted((ROOT/'fpga/rtl').glob('*.sv'))+sorted((ROOT/'tests/rtl').glob('*.sv'))
-checks=[('tb_rf_envelope','RF_ENVELOPE_PASS cases=5'),('tb_parallel_phase','V108_COMPACT_PHASE_PASS'),('tb_frequency_hopping','CW_INTEGRATED_PASS')]
+checks=[('tb_rf_envelope','RF_ENVELOPE_PASS cases=6'),('tb_parallel_phase','V108_COMPACT_PHASE_PASS'),('tb_frequency_hopping','CW_INTEGRATED_PASS')]
 if a.reference:
  sources+=sorted(a.reference.resolve().glob('gold_*.sv'))+[a.reference.resolve()/'tb_rf_equivalence.sv'];checks.append(('tb_rf_equivalence','TIMING_CHANGE_SAMPLED_OUTPUT_MATCH checks='))
 run('xvlog','--sv','--work','work',*sources,VIVADO/'data/verilog/src/glbl.v')
