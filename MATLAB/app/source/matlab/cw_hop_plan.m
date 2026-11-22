@@ -1,5 +1,5 @@
 function q=cw_hop_plan(q)
-%DDS_CW_PLAN Normalize and validate the offline CWQ2 contract.
+%CW_HOP_PLAN Validate and normalize a CWQ2 frequency table and sequence.
 if ~isfield(q,'hop_mode'),q.hop_mode='sequence';end
 q.hop_mode=char(string(q.hop_mode));
 assert(ismember(q.hop_mode,{'sequence','random'}),'CWSequence:Mode','模式必须为 sequence 或 random。');

@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 `default_nettype none
-// Main-BD adapter: the two clock domains communicate only through checked XPM mailboxes.
+// Expose the AXI-Lite control port and eight DAC streams to Vivado IP Integrator.
 module waveform_axi_adapter (
  (* X_INTERFACE_INFO="xilinx.com:signal:clock:1.0 s_axi_aclk CLK", X_INTERFACE_PARAMETER="XIL_INTERFACENAME s_axi_aclk, ASSOCIATED_BUSIF S_AXI, ASSOCIATED_RESET s_axi_aresetn, FREQ_HZ 99999001" *) input wire s_axi_aclk,
  (* X_INTERFACE_INFO="xilinx.com:signal:reset:1.0 s_axi_aresetn RST", X_INTERFACE_PARAMETER="XIL_INTERFACENAME s_axi_aresetn, POLARITY ACTIVE_LOW" *) input wire s_axi_aresetn,

@@ -1,4 +1,4 @@
-# FPGA RTL 逐模块审阅与离线验证
+# 2026-11-13 FPGA RTL 逐模块审阅与离线验证
 
 日期：2026-11-13。RTL 基线：main `ebec94797a1c4e1efd1630122e2173a194d3f1f3`；FPGA 追溯分支 `1a7deb73a61d2bafa87904156fc58c35004f6344` 的 RTL 与其相同。
 
@@ -52,18 +52,19 @@
 - MMIO 0x014及响应word40 = `0x43575132`（CWQ2能力标识），不是PS软件构建哈希。
 - 参数窗口0x100..0x17c为32词；响应0x200..0x2fc为64词。
 - 当前在线普通波形每通道最多128段；CW点/序列表各256。历史512/4096容量不可用于此实现。
-- 软件的caps 0x300和PS `expected_build_id=0x187D9B3C`必须在软件层分别验证，不得用CWQ2字段冒充软件build，或把历史build推定为本次新构建。
+- 当时主机使用 PS build ID `0x187D9B3C`。协议能力掩码 0x300、CWQ2 标识和 PS 构建身份各有独立字段；当前主机的预期身份来自[所选固件配置](../../MATLAB/app/config/firmware_capabilities.json)。
 - 现有schema2/legacy_quality分支部分不可由当前生产BEGIN入口到达；legacy_quality从未置1。综合能剪掉常量分支。保留外部端口/BD兼容壳不等于重复硬件。彻底移除旧源接口须单独更改BD/HAL契约并回归，本次不做未经验证的批量删除。
 
 ## 复现
 
-在Windows PowerShell运行：
+从仓库根目录用 PowerShell 7 运行，将 `-Vivado` 替换为本机 2025.2 安装目录。仿真脚本会切换工作目录，Python 需传入绝对路径。
 
-`./tools/verify_fpga_modules.ps1 -Vivado D:\AMDDesignTools\2025.2\Vivado -Python ../app/runtime/python/python.exe`
+```powershell
+$python = (Resolve-Path MATLAB/app/runtime/python/python.exe).Path
+& ./FPGA/tools/verify_fpga_modules.ps1 -Vivado 'D:\AMDDesignTools\2025.2\Vivado' -Python $python
+```
 
-输出默认到一个新的临时目录；可用 `-OutputDirectory` 指定新目录。脚本根据JSON生成真实DDS仿真IP，自动识别vendor库，编译真实XPM/全部RTL，生成5组包络fixtures及1,002,000条随机oracle，逐bench检查工具退出码、错误日志和唯一通过标记，写verification.json。`-Tests`可选子集；`-DdsWrapper`可复用已核对参数的wrapper。
-
-原Linux脚本保留；新增Windows入口不修改其行为。新增runner自身已执行support+decoder烟测并得到verification.json PASS。所有验证日志保留在本地 `tests/rtl/audit_work` 和 `tests/rtl/runner_smoke`，这些生成目录不是源码交付物，不应提交Git。
+默认创建新的临时输出目录，汇总写入 `verification.json`。`-Tests` 可选模块子集，`-DdsWrapper` 可复用参数已核对的 DDS wrapper。2026-11-13 的 RF 包络集成测试含 5 个场景。当前默认套件的通过标记和场景数以[验证脚本](../tools/verify_fpga_modules.ps1)为准。
 
 ## 本次实际运行记录
 
@@ -73,13 +74,5 @@
 - RF包络：5案例，774,656个样本，1,364,514项检查通过。
 - 新AXI bench通过：独立AW/W、B/R背压、错误响应、两chunk完整快照、wave域reset后会话清空且不吞本地AXI响应。
 - CW随机oracle通过1,002,000次跳频，覆盖2/3/5/127/129/255/256点、多seed、busy不消费RNG、seed重启、256序列回绕及fault reload。
-- 合计12个行为bench全部获得预期通过标记，逐份日志排除Fatal/Error/$fatal。原RTL失败证据单独保留，不混入通过集合。汇总及16个模块所在15份RTL的SHA-256存于本地 `tests/rtl/audit_work/verification.json`。
+- 合计 12 个行为 bench 取得预期通过标记，原始失败复现单独记录。[当次验证汇总](../reports/integration_review_20261113/rtl_verification.json)、[分项日志](../reports/integration_review_20261113/)
 - 全部15份RTL通过xvlog语法分析。板级顶层未展开，不计入动态覆盖通过。
-
-## 工作记录
-
-1. 读全局/仓库约束和15个RTL文件，补出第16个模块，核对BD/寄存器/软件几何校验。
-2. 原样生成DDS仿真IP，先跑模块小bench与真实XPM RAM。
-3. 用独立非法slot bench复现入口缺陷，最小修复，重新运行至通过。
-4. 新增复位/停钟、AXI独立通道与背压、decoder故障/会话、fanout、物理时钟、GPIO/debug测试。
-5. 执行原始相位/RF包络/CW集成/百万次随机oracle回归，记录限制，不以仿真替代硬件或实现时序。

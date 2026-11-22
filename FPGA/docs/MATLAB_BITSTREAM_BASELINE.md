@@ -1,21 +1,18 @@
-# MATLAB 配套 BIT 的 FPGA 源码基线
+# 历史 MATLAB 配套 BIT 的 FPGA 源码基线
 
-本分支保留与已提供 BIT 相对应的 FPGA 源码，并记录来源；它不声称 DAC0 的板级触发问题已经解决。
-
-- FPGA 源码位于本分支 `waveform_generator/fpga/`。
+下列哈希标识历史 BIT/XSA 及其构建输入。当前 RTL 位于 [FPGA/fpga](../fpga/)；主机实际选择的固件及配对哈希见[固件配置](../../MATLAB/app/config/firmware_capabilities.json)。
 - Linux 原始源码提交：`3cbcbad5678f50b520faeed7a46836ea0ced6a20`。这是 Linux 本地仓库的提交，不是本 GitHub 仓库的提交。
-- 本 GitHub 仓库中此前导入该源码的提交为 `ebec94797a1c4e1efd1630122e2173a194d3f1f3`。基于本文件创建分支前，已对下列 21 个 FPGA 构建输入逐项比较 Git blob，全部一致。
+- 本仓库的导入提交为 `ebec94797a1c4e1efd1630122e2173a194d3f1f3`。记录编制时对下列 21 个 FPGA 构建输入逐项比较了 Git blob，全部一致。
 - Linux 原始提交的 `git archive` 和留存源码归档 SHA-256 均为 `ea4ca64655cbfb6f8f83475b566a2a799b38235773691bc8e5507a0180ce5dff`；归档内 228 个文件与本机源码快照逐项一致。
 - `waveform_generator.bit` SHA-256：`32201aace3061bc4164c0d1894396c5bfac6a3a191d2bcef15578a9141621baa`。
 - `waveform_generator.xsa` SHA-256：`535df2b779596c23f3bfe542a3072b9c176cc90d510d6d54aad608e9249b3b7f`。XSA 内嵌 BIT 与上述独立 BIT 的 SHA-256 一致。
 - 导出所用布线检查点 SHA-256：`730e6512c4e620df569b05089a50bded75716235950d5d6044626004e8b3390e`；工具版本 Vivado/Vitis 2025.2，波形时钟 400 MHz，DAC 6.4 GS/s。
-- 本分支提交源码和此追溯记录，不包含 BIT、XSA、DCP 或 BOOT.BIN 二进制文件。BIT/XSA 是依据本机留存文件核验的。
-- Windows MATLAB 提交 `b46dd8cb93a3b3f4b7a9c34380fbc03fc5e19964` 与目标 PS build ID `0x187D9B3C` 由用户提供，尚未取得其源码和构建记录，因此未验证 MATLAB → PS ELF → BOOT.BIN 的完整绑定。不要把本分支现有 PS 源码直接认定为该目标固件；同一次本机旧构建记录的 PS build ID 是 `0x91124237`。
+- BIT/XSA 的哈希来自当时留存的二进制文件。历史核验未覆盖 Windows MATLAB 提交 `b46dd8cb93a3b3f4b7a9c34380fbc03fc5e19964`、目标 PS build ID `0x187D9B3C` 与 BOOT.BIN 的完整绑定。同一次本机旧构建记录的 PS build ID 为 `0x91124237`。
 - 布线检查点记录 WNS −0.031 ns，setup 未完全收敛；该数字不是本次重新运行的实现结果。DAC0 故障在离线数字仿真中未复现，RFDC 模拟和实际硬件仍需核查。
 
 ## 已核验 FPGA 输入 SHA-256
 
-路径相对于 `waveform_generator/`。
+表中路径相对于历史导入目录 `waveform_generator/`。哈希固定在上述导入版本。
 
 | 文件 | SHA-256 |
 |---|---|

@@ -1,5 +1,5 @@
 function output = gain(samples, amp, bypass)
-%GAIN Apply the frozen WP5 unsigned Q0.16 gain to signed 16-bit samples.
+%GAIN Apply unsigned Q0.16 gain to signed 16-bit samples.
 %   output = dac_math.gain(samples, amp, bypass)
 %   samples: full real int16 array, including empty arrays.
 %   amp: uint16 scalar or array of exactly size(samples).
@@ -11,7 +11,6 @@ function output = gain(samples, amp, bypass)
 %   as is division by 2^16. The final cast cannot saturate: the legal result
 %   range is [-32768,32766]. No rounding bias or implicit integer overflow.
 %   Inputs are validated even in bypass mode. No timing model is implied.
-%   Contract: docs/agent_handoffs/WP5_interface.md, section 1.
 
 if ~isa(samples, 'int16') || ~isreal(samples) || issparse(samples)
     error('dac_math:gain:Samples', 'samples must be a full real int16 array.');

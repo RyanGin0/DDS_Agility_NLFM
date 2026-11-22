@@ -9,7 +9,7 @@ if any(ismember(value,[char(0),char(10),char(13)]))
     error('Waveform:Path','Command arguments cannot contain NUL or line breaks.');
 end
 if ispc
-    % cmd.exe expands %%NAME%% even inside double quotes. Reject expansion
+    % cmd.exe expands %NAME% even inside double quotes. Reject expansion
     % tokens and embedded quotes instead of silently changing a path.
     if any(ismember(value,'"%!'))
         error('Waveform:Path','Windows command paths cannot contain quotes, %% or !.');

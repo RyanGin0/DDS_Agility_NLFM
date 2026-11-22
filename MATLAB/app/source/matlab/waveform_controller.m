@@ -1,5 +1,5 @@
 function out = waveform_controller(action, cfg)
-%DDS_LAB Simple user controls over the current V1 MATLAB/TCP interface.
+%WAVEFORM_CONTROLLER Preview, load and control waveform plans over TCP.
 % cfg = waveform_controller('preset','nlfm'); waveform_controller('preview',cfg);
 % waveform_controller('generate',cfg); waveform_controller('stop',cfg);
 % Sessions are retained per host/port/build in this MATLAB process.

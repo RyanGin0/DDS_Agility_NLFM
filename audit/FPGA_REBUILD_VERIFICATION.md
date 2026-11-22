@@ -1,6 +1,6 @@
 # FPGA 工程重建实测（2026-11-13）
 
-本记录验证当前源码在 Windows + Vivado 2025.2 上能重建工程、生成 IP/BD、验证 BD，并导出不含 BIT 的固定平台 XSA。**没有运行综合、实现、时序签核、BIT 生成或板卡操作。** 不复用历史 implementation reports 声称当前源码通过。
+本记录对应 2026-11-13 目录拆分前的源码。Windows + Vivado 2025.2 重建工程、生成并验证 IP/BD，导出不含 BIT 的固定平台 XSA。该次运行未执行综合、实现、时序签核、BIT 生成或板卡操作。当日命令和哈希保留如下，现行构建入口见[仓库首页](../README.md)。
 
 ## 环境和范围
 
@@ -14,7 +14,7 @@
 
 ## 工程创建：已执行，退出码 0
 
-以下是实际调用。普通复现者将 `$src` 与 `$out` 改成自己的绝对路径，输出目录必须没有 `project/`。建议 Windows 使用短、无空格的输出路径。先创建目录并切换过去，避免日志和 `.Xil` 写入源码目录。
+以下为当日实际调用。运行前切换到新的短路径，日志和 `.Xil` 均写入输出目录。
 
 ```powershell
 $src = 'C:/Users/RyanGin/Documents/DDS_Integration_20261113/waveform_generator'

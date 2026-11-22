@@ -1,4 +1,4 @@
-"""Reproducible offline vectors for the C/RTL integration audit."""
+"""Export schema3 frames and their manifest for the native processor regressions."""
 import hashlib
 import json
 from pathlib import Path

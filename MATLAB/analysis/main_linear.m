@@ -1,9 +1,9 @@
-% 运行前核对下方 fs、f0、f1、tau 及 data_file，单位为 Hz 和秒。
+% 将 data_file 改为实际 raw_scope.mat，并核对采样率和扫频端点（Hz）、脉宽（s）。
 % 依赖 MATLAB Signal Processing Toolbox。
 
 close all; clearvars; clc;
 
-%% 0. 测试信号: 理想 LFM + 已知纹波 + 带内单音
+%% 读取示波器 LFM 记录
 fs = 40e9; f0 = 6.5e9; f1 = 11.5e9; tau = 100e-6; BW = f1 - f0;
 t = (0:round(tau*fs)-1)'/fs;
 df = 1e6;                            % 纹波 -> 理论线性度 df/|BW|
@@ -15,9 +15,7 @@ sig = capture.channels{1,1}.voltage_v;
 
 %% 线性度
 lin1 = lfmLinearityPhaseDiff(sig, fs, f0, BW, tau, 'Interval', 5000);
-%lin2 = lfmLinearityDechirpSweep(sig, fs, BW, tau, 1e-9, 100e-9, 2e-9);
 lin3 = lfmLinearitySTFT(sig, fs, f0, BW, tau);
-%fprintf('[三方法] 相位差分=%.4g, 去斜=%.4g, 谱峰=%.4g \n', lin1, lin2, lin3);
 fprintf('相位差分=%.4g, 谱峰=%.4g \n', lin1, lin3);
 
 %% 相关函数
@@ -60,7 +58,7 @@ function [linearity, f_error, t] = lfmLinearityPhaseDiff(sig, fs, f0, BW, tau, v
 %   with the ideal line, so a pure frequency ripple with the correct
 %   average slope yielded ~0; the residual definition above fixes this.
 %
-%   See also LFMINSTFREQ, LFMLINEARITYDECHIRP, LFMLINEARITYSTFT.
+%   See also LFMINSTFREQ, LFMLINEARITYSTFT.
 %
 %   Copyright (c) 2012 - 2026, LONMP, Tsinghua University,
 %   Written by Shangyuan Li,
@@ -162,9 +160,9 @@ function [linearity, f_error, t] = lfmLinearitySTFT(sig, fs, f0, BW, tau, vararg
 %   sub-bin interpolation removes the FS/NFFT quantization floor.
 %
 %   Name/value options:
-%     'Window'      - window vector. Default kaiser(2^nextpow2(L/500),6).
-%     'NFFT'        - FFT length. Default 2^nextpow2(L/100).
-%     'Noverlap'    - overlap in samples. Default length(Window)/2.
+%     'Window'      - default kaiser(2^nextpow2(max(64,floor(L/500))),6).
+%     'NFFT'        - default 2^nextpow2(max(64,floor(L/100))).
+%     'Noverlap'    - default floor(numel(Window)/2) samples.
 %     'EdgeFraction'- fraction of the time slices trimmed at both ends,
 %                     default 0.05.
 %     'RefLine'     - 'fit' (default) or 'ideal'.
@@ -179,7 +177,7 @@ function [linearity, f_error, t] = lfmLinearitySTFT(sig, fs, f0, BW, tau, vararg
 %   [LINEARITY, F_ERROR, T] = ... also returns the residual (Hz) and the
 %   time vector of the retained slices (s).
 %
-%   See also SPECTROGRAM, LFMLINEARITYPHASEDIFF, LFMSPECTROGRAM.
+%   See also SPECTROGRAM, LFMLINEARITYPHASEDIFF.
 %
 %   Copyright (c) 2012 - 2026, LONMP, Tsinghua University,
 %   Written by Shangyuan Li,
@@ -341,9 +339,8 @@ function [seg, est, info] = lfmPrepareSignal(sig, fs, f0, f1, tau, varargin)
 %   [SEG, EST, INFO] = LFMPREPARESIGNAL(SIG, FS, F0, F1, TAU) preprocesses
 %   an experimentally acquired LFM record:
 %
-%     1) burst extraction - records are often surrounded by idle (zero)
-%        samples (like the trailing zeros LINEARFM can add); the burst is
-%        located from the envelope with LFMEXTRACTSEGMENT;
+%     1) burst extraction - LFMEXTRACTSEGMENT locates the active envelope
+%        when the record includes idle samples.
 %     2) alignment - the fractional-sample start delay, initial phase and
 %        amplitude are estimated with LFMESTIMATEDELAY (correlation coarse
 %        + FFT tone refinement), and the record is cropped by the INTEGER
@@ -365,8 +362,7 @@ function [seg, est, info] = lfmPrepareSignal(sig, fs, f0, f1, tau, varargin)
 %   extraction), .LocalDelay (delay of the chirp start inside SEG, in
 %   samples and seconds - fractional only), .Extracted, .Aligned.
 %
-%   See also LFMEXTRACTSEGMENT, LFMESTIMATEDELAY, LFMLINEARITYMEASURED,
-%   LFMPHASEERROR, LFMPULSECOMPRESSDECHIRP.
+%   See also LFMEXTRACTSEGMENT, LFMESTIMATEDELAY.
 %
 %   Copyright (c) 2026, LONMP, Tsinghua University,
 %   Written by Shangyuan Li,
@@ -454,7 +450,7 @@ function [seg, range] = lfmExtractSegment(sig, fs, tau, varargin)
 %     'IsPlot'    - logical, draw the envelope and the extracted range.
 %                  Default false.
 %
-%   See also HILBERT, LINEARFM.
+%   See also HILBERT, LFMPREPARESIGNAL.
 %
 %   Copyright (c) 2012 - 2026, LONMP, Tsinghua University,
 %   Written by Shangyuan Li,
@@ -531,7 +527,7 @@ function est = lfmEstimateDelay(sig, fs, f0, f1, tau, varargin)
 %     EST.DelayTime  - same in seconds
 %     EST.Phase0     - initial phase (rad)
 %     EST.Amplitude  - burst amplitude (from the analytic envelope mean)
-%     EST.CorrPeak   - normalized correlation peak (alignment quality)
+%     EST.CorrPeak   - coarse correlation magnitude per in-pulse sample
 %
 %   Algorithm:
 %     1) coarse: cross-correlation of the analytic SIG with the nominal
@@ -540,23 +536,20 @@ function est = lfmEstimateDelay(sig, fs, f0, f1, tau, varargin)
 %     2) refinement: demodulate with the currently aligned reference; a
 %        residual delay eps shows up as a tone at frequency -K*eps
 %        (K = BW/TAU), estimated from the FFT peak (parabolic
-%        interpolation) and polished with a phase-slope fit. Exact to
-%        sub-picosecond for clean signals.
+%        interpolation) and refined with a phase-slope fit.
 %
 %   Limitation: for waveforms with a large modulation-index ripple
 %   (df/fm >> 1) the FFT refinement may lock onto a ripple sideband,
-%   leaving a delay error of tens of samples. That error biases the
-%   'ideal' reference by |K|*D/fs/|BW|, typically far below the
-%   linearity caused by the ripple itself, and is therefore harmless;
-%   the reported Phase0 is taken from the first 2% of the burst where
-%   the ripple phase is still ~0.
+%   leaving a delay error. For D samples of delay error, the normalized
+%   error of the ideal frequency reference is |K|*|D|/(fs*|BW|).
+%   Phase0 is estimated from the initial 2% of the aligned burst.
 %
 %   SIG may contain idle samples before/after the burst. The mean is
 %   removed internally. Name/value options:
 %     'IsPlot' - draw the compressed correlation and the aligned
 %                demodulated phase. Default false.
 %
-%   See also LFMLINEARITYMEASURED, LFMLINEARITYPHASEDIFF.
+%   See also LFMPREPARESIGNAL, LFMLINEARITYPHASEDIFF.
 %
 %   Copyright (c) 2026, LONMP, Tsinghua University,
 %   Written by Shangyuan Li,

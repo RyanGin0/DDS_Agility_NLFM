@@ -57,10 +57,10 @@ with `MATCHING_VITIS_2025_2_BUILD_PASS`. The source and copied-source inventory
 checks passed, and the generated XSA copy matched the input hash. The build
 record reports matching ELF/map stack symbols, two 64 KiB stacks, and a clear
 reserved epoch page. The resulting application build ID is `0x88FF40F6`;
-this does not alter the GUI's historical expected device identity.
-The GUI still expects `0x187D9B3C` for the previously configured device; its
-HELLO identity check will reject the new application's `0x88FF40F6` until a
-future, explicitly authorized deployment and identity binding are validated.
+the GUI at this baseline expected `0x187D9B3C`. For today's selectable PS
+identities and the hashes recorded for the JTAG pair, see the
+[firmware configuration](../MATLAB/app/config/firmware_capabilities.json).
+The ELF hash below identifies the November 14 artifact.
 
 | Product | SHA-256 |
 |---|---|

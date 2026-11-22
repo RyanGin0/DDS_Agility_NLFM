@@ -1,3 +1,4 @@
+% 运行前将 load 的路径改为实际 raw_scope.mat；核对主通道、采样率和扫频参数。
 clc
 clear
 close all
@@ -13,7 +14,6 @@ fs = 40e9;  % 示例，按示波器实际值修改
 [R2, info] = nlfm_similarity(sig, fs, 6.5, 11.5, 100);
 
 fprintf('NLFM 相似度 R² = %.17g\n', R2);
-%disp(info.status);
 
 figure;
 plot(info.time_us, info.measured_GHz, '.', ...

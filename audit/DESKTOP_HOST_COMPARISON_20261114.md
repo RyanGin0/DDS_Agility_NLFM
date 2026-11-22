@@ -23,7 +23,7 @@ The four host differences were reviewed against the release implementation:
 These differences are retained rather than replaced with the older release
 versions. The `.gitignore` adds exclusions for generated audit products.
 
-The old `waveform_generator/matlab` tree remains isolated from the current GUI
+At this baseline the old `waveform_generator/matlab` tree was isolated from the GUI
 path. Thirty files match current host files after newline normalization, but
 all have references in the old tree or its tests. Five package-private helpers
 are bound to the historical package directory. Deleting those copies in

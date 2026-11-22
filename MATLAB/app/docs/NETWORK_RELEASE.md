@@ -1,71 +1,33 @@
-# 用户运行版
+# MATLAB 网口上位机
 
-唯一入口：运行根目录 open_lab.m。根目录包含入口、paths.json 和 app 文件夹。
+## 启动与自检
 
-## 环境
+Windows 上双击 `MATLAB/start_lab.cmd`，或在已有 MATLAB 会话运行 `MATLAB/open_lab.m`。启动器默认优先选择 R2024b，也可在 `matlab_startup.matlab_executable` 指定安装路径。入口要求 R2021a 或更新版本。LFM 谱峰线性度分析需要 Signal Processing Toolbox。[Windows 启动器](../../start_lab.ps1) · [MATLAB 入口](../../open_lab.m)
 
-64 位 Windows、MATLAB R2021a 或更新版本；LFM 的 LSY STFT 分析需要 Signal Processing Toolbox。MATLAB 许可应适合隔离电脑使用。完整复制本包，包括内置 Python。正常使用不需要 AMD/Vivado/Vitis、另装 Python、VISA 或 AWG 驱动，不需要联网下载。
+迁移时完整复制 `MATLAB/` 到可写目录，包括内置的 Windows Python。路径清单中的相对路径以清单所在目录为基准。修改清单后重新打开界面。运行时的主要设置如下。[路径清单](../../paths.json)
 
-主窗口采用 1440 × 760 逻辑像素的固定画布，仪器配置窗口采用 1040 × 700 逻辑像素。两个窗口都以普通窗口方式居中打开。显示空间不足时可以滚动到其余控件，画布和控件布局保持固定。
-
-将包放在可写目录，避免 Program Files 等受保护位置。默认数据保存至 app/data/sessions，日志保存至 app/logs；这些目录首次使用时生成。路径统一从根目录 paths.json 读取。
-
-## 路径与跨电脑迁移
-
-完整复制整个工程后，运行新位置的 open_lab.m。paths.json 中所有非空相对路径均以该 JSON 所在的项目根目录为基准，不依赖当前工作目录、原用户名或原盘符。MATLAB 使用当前会话，无须填写本机安装路径；Python 使用包内解释器，无须设置系统 Python 或 pyenv。
-
-| paths.json 中的键 | 用途 |
+| 设置 | 用途 |
 | --- | --- |
-| app_dir | MATLAB 应用目录，默认 app；移动时应保持在项目内 |
-| matlab_source_dir / helper_scripts_dir | MATLAB 底层函数和辅助脚本 |
-| python_executable | 实际调用的 Python 解释器 |
-| python_compiler / python_modules_dir | 波形编译脚本和 Python 算法源码 |
-| path_resolver_script | 数据目录的规范化及越界检查脚本 |
-| user_config_file / instruments_config_file | 当前参数与界面状态、仪器预设 |
-| capabilities_file | 固件网口协议及波形能力描述 |
-| data_dir / log_dir | 采集数据与运行日志 |
-| models_dir / presets_dir | H 模型目录与波形预设目录 |
-| temporary_dir | 编译临时目录；空字符串表示使用当前电脑的系统临时目录 |
+| `data_dir`、`log_dir` | 默认分别写入 `app/data/sessions` 和 `app/logs`。界面的“选择数据目录”更新 `data_dir`，加载旧预设继续使用该位置。 |
+| `models_dir`、`presets_dir` | 存放 H 模型和波形预设。配置中的 `@models/` 相对于模型目录。 |
+| `python_executable`、`temporary_dir` | 波形编译使用指定解释器。临时目录留空时使用本机系统临时目录。 |
 
-一般换电脑不需要修改默认值。若需保存到另一块硬盘，可将 data_dir 改为该电脑的可写绝对路径，或者在界面“选择数据目录”；界面会更新 paths.json，项目内的目录自动保存为相对路径。手动修改 JSON 后须关闭旧界面并重新运行入口。
+打开界面后可先运行“一键自检”，查看设备连接前可验证的项目，包括必需函数、数据目录写入、CW、LFM、NLFM 和跳频编译。2026-11-06 的运行版检查记录覆盖 R2026b 离线环境。部署机上的 MATLAB 版本、工具箱和设备需在当地核实。[自检实现](../+radarlab/selfcheck.m)
 
-旧参数文件和预设中的 data_root 不再决定输出位置，也不再写入新保存的参数文件；统一使用 paths.json 的 data_dir。模型选择使用 @models/文件名.mat，由 models_dir 定位，历史 resources/models/ 相对引用仍兼容。导入新模型时复制到 models_dir。DDS_OFFLINE_PYTHON 不再覆盖解释器选择，定制解释器只修改 python_executable。
+## 连接与采集
 
-Python 标准库部分 .pyc 含有制作环境的源码位置，仅用于异常堆栈标识，不是文件加载路径；运行使用当前解释器及当前标准库。历史实验数据和校准 MAT 内的来源元数据不作为当前机器的目录设置。
+1. 在固件配置的 `selected_firmware` 选择板上已运行的配套版本，保存后重开界面。`jtag_20261120` 登记的 PS build ID 为 `0x88FF40F6`，`legacy_qspi` 为 `0x187D9B3C`。连接时 HELLO 核对 PS 身份和协议，PL 身份需对照相应 BIT 的构建或烧录记录。新增固件条目需使用兼容的 LAB2 schema3 / CWQ2 接口和已确认的 PS build ID。[固件配置](../config/firmware_capabilities.json) · [HELLO 校验](../source/matlab/+waveform/bootHello.m)
+2. 在仪器配置中设置 FPGA 及示波器的实际地址。`active.scope` 选择 `UXR0134A` 或 `DSOZ592A` 预设，`scope_serial` 可用于核对示波器序列号。填写与接线一致的主信号、监视通道、触发源和测量位置。编辑 JSON 后重开界面，或在“仪器配置”中依次点击“从配置文件重载”和“应用并保存”。加载波形预设会沿用当前示波器设置。[仪器配置](../config/instruments.json) · [预设校验](../+radarlab/InstrumentConfig.m)
+3. 连接设备，确认停止状态，配置波形后生成预览并预加载。“启动输出”启动已加载的波形，手动输出结束后点击“停止输出”并核对回读状态。停止回读失败时，输出状态为未知。[控制联锁](../+radarlab/Controller.m)
+4. “输出并采集一次”先武装示波器，再启动 FPGA。新采集完成后确认停止，才读取冻结记录。“采集一次”下载示波器已有记录，保留其来源，分析时单独处理它与当前波形配置的对应关系。真实采集的原始数据保存在采集目录的 `raw_scope.mat`，`transaction.json` 记录保存状态。[示波器读回](../+radarlab/ScopeAdapter.m) · [归档实现](../+radarlab/CaptureStore.m)
 
-## 使用
+## 源码定位
 
-FPGA 上电等待 QSPI 自启动完成 → 打开界面 → 一键自检 → 配置实际 FPGA/示波器地址 → 连接全部 → 配置波形 → 生成预览 → 预加载 → 按需启动/采集 → 停止 → 分析和保存。
-
-启动不会连接设备或输出 RF。软件只控制 FPGA 网口和示波器；外部触发源由操作者独立设置。CH2 辅助触发监视仍属于示波器采集功能，与 AWG 控制无关。
-
-在 `app/config/firmware_capabilities.json` 中编辑 `selected_firmware`，保存后重新打开上位机。连接页显示本次打开时选中的版本和预期 PS build ID。
-
-| 选择值 | 预期 PS build ID | 对应版本 |
-| --- | --- | --- |
-| `jtag_20261120` | `0x88FF40F6` | 2026-11-20 实验使用的 JTAG 配套 BIT 和 ELF，文件 SHA-256 见 JSON |
-| `legacy_qspi` | `0x187D9B3C` | 历史 QSPI 固件 |
-
-新增版本时，在 `firmware_versions` 中填写同一 LAB2 schema3 / CWQ2 接口的配套固件和已确认的 PS build ID，然后选择该条目。连接使用 HELLO 核验 PS build 与协议；PL 比特流的文件身份须按对应构建或烧录记录核对。选择版本只影响上位机匹配，不执行烧录。旧波形预设仍可在登记的兼容固件之间载入，连接始终使用 `selected_firmware`。
-
-版本不匹配时禁止预加载。停止未确认时输出状态为未知。自检只报告本地能力。
-
-### 切换示波器
-
-在 `app/config/instruments.json` 的 `active.scope` 填 `UXR0134A` 或 `DSOZ592A`。保存后重新打开上位机，或者在「仪器配置」点击「从配置文件重载」再点击「应用并保存」。连接到哪一台示波器由所选预设的 `scope_host` 和 `scope_port` 决定。填写 `scope_serial` 可同时核对序列号。
-
-初次配置时，将示例地址换成台架上的实际地址。每台仪器有单独的预设，可以分别保存地址、序列号和采集参数。
-
-每个预设的 `scope_model` 提供通道数、输入模式和驱动查询的默认值，显式填写的值会继续使用并接受校验。主信号与监视通道、触发源和测量位置按实际接线填写。省略采样率、时间范围等可选项时使用型号默认值。加载波形预设时继续使用当前示波器设置。外部手动修改的仪器 JSON 会保留，关闭窗口不会以旧选择覆盖它。
-
-## 分包
-
-用户只需本运行包。烧录、PS/PL 源码及恢复镜像位于独立 DDS_FPGA_Maintenance_20261106，运行包没有对维护包的路径依赖。原始包保存在 DDS_MATLAB_Archive_20261106，不随用户分发。
-
-自检仅检查 MATLAB、函数库、波形编译和数据保存，不检查本地 FPGA/PS 文件或文件哈希。config/firmware_capabilities.json 仅描述网口协议及波形参数能力，连接时仍核对设备实际返回的身份、版本和状态。
-
-## 验证边界
-
-2026-11-06 在本机 R2026b、无 JVM 环境下通过：真实驱动对象构造（不连接）、GUI 启动、四类波形离线编译、6.5–11.5 GHz 补偿 LFM 编译、模拟连接/预加载/先等待触发再启动/采集/停止、超时与旧数据保护、STFT 色轴、离线自检。真实硬件本轮未访问。
-
-R2021a 起是静态 API 兼容目标，并非所有 MATLAB 版本已实测。交付到隔离电脑后仍应做当地离线自检和设备验收。
+| 需要查什么 | 从哪里开始 |
+| --- | --- |
+| GUI 回调、参数编辑和停止联锁 | [open.m](../+radarlab/open.m) 管理界面，[Controller.m](../+radarlab/Controller.m) 管理预览、预加载、启动和采集事务。 |
+| 波形预设与硬件参数 | [ConfigStore.m](../+radarlab/ConfigStore.m) 校验预设，[settings.m](../+radarlab/settings.m) 把通道与触发角色转为驱动设置。 |
+| 波形编译与补偿 | [radarlab.compile](../+radarlab/compile.m) 分派波形模式，[compileRF.m](../+radarlab/compileRF.m) 映射双本振 RF 目标。[waveform.compile](../source/matlab/+waveform/compile.m) 处理补偿并调用 [Python 编译入口](../source/tools/compile_waveform_plan.py)。 |
+| 设备命令与回执 | [FpgaAdapter.m](../+radarlab/FpgaAdapter.m) 路由 LAB2 与 CWQ2 命令，[ScopeAdapter.m](../+radarlab/ScopeAdapter.m) 管理 SCPI 连接、触发和读取。 |
+| 参考频率、脉冲完整性和指标 | [measurementConfig.m](../+radarlab/measurementConfig.m) 选择直连 DAC 或机箱 RF 参考，[integrity.m](../+radarlab/integrity.m) 检查采样和边界，[analyze.m](../+radarlab/analyze.m) 按模式计算指标。LFM 谱峰轨迹由 [lfmTrack.m](../+radarlab/lfmTrack.m) 分帧提取。 |
+| 单独分析示波器文件 | [main_linear.m](../../analysis/main_linear.m) 计算 LFM 线性度，[NLFM_R2.m](../../analysis/NLFM_R2.m) 计算二次扫频相似度。运行前按实际记录修改脚本开头的 MAT 路径、采样率和波形参数。 |

@@ -24,7 +24,7 @@ explicitly rejected before tools or output creation. `start_lab` is unchanged.
 
 ## Commands actually exercised
 
-From the repository root in PowerShell 7, with fresh output directories:
+The commands below used the repository layout of November 13 and fresh output directories. For the current tree, use the [build and test entry points](../README.md).
 
 ```powershell
 $Python = (Resolve-Path 'app/runtime/python/python.exe').Path

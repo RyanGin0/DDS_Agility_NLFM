@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 `default_nettype none
-// Main-BD adapter: the two clock domains communicate only through checked XPM mailboxes.
+// AXI-Lite registers exchange commands and response snapshots with the waveform clock domain.
 module waveform_axi_registers (
  input wire s_axi_aclk,
  input wire s_axi_aresetn,
