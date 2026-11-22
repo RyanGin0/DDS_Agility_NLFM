@@ -3,8 +3,6 @@
 module waveform_generator_top(
     FPGA_clk_n_0,
     FPGA_clk_p_0,
-    //SYS_C_P,
-    //SYS_C_N,
      PL_SYSREF_N,
      PL_SYSREF_P,
     LMK04828_cs_0,
@@ -59,17 +57,12 @@ module waveform_generator_top(
     );
     input FPGA_clk_n_0;
     input FPGA_clk_p_0;
-    //input SYS_C_P;
-    //input SYS_C_N;
     input PL_SYSREF_N;
     input PL_SYSREF_P;
     output LMK04828_cs_0;
     output LMK04828_sclk_0;
     output LMK04828_sdata_0;  
     input  LMK04828_sdata_out;
-    //  input PLsysref_in_diff_n_0;
-    //  input PLsysref_in_diff_p_0;
-    //  output SEL_1204;
     inout[3:0] ps_4io;
     
     inout trigger0;

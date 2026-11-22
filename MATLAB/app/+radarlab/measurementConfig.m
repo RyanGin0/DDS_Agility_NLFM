@@ -1,6 +1,6 @@
 function q=measurementConfig(c,b)
-% Bind analysis to its physical reference plane. Chassis offsets are the
-% existing dds_rf_config.m convention: lower/upper USB LO = 6.05/8.55 GHz.
+% Select the direct-DAC or chassis RF reference for the capture.
+% The chassis mapping uses rf_lo_hz and rf_split_hz from the capability file.
 cap=radarlab.capabilities();q=c;
 if isfield(b,'analysis_config')
  q=b.analysis_config;

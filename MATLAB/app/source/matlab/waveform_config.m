@@ -1,5 +1,5 @@
 function cfg = waveform_config(settings, workspaceRoot, connectionOnly)
-%DDS_CONTROL_CONFIG Visible panel values -> existing LAB2 configuration.
+%WAVEFORM_CONFIG Convert panel values to a LAB2 configuration.
 % s=waveform_config('defaults','nlfm'); cfg=waveform_config(s,root);
 % Configuration only: no device connection.
 if ischar(settings) || isstring(settings)

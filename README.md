@@ -1,45 +1,45 @@
 # DDS Agility NLFM
 
-本仓库将 FPGA/Vitis 和 MATLAB 上位机分为两个主目录：
+RFSoC 双通道波形发生器，支持 CW、LFM、二次 NLFM 和 CW 多频点跳频。Windows 双击 [MATLAB/start_lab.cmd](MATLAB/start_lab.cmd)，或在仓库根目录的 MATLAB 中执行 `run('MATLAB/open_lab.m')`。
 
-| 目录 | 作用 |
+## 按问题找代码
+
+| 要找的功能 | 入口 |
 |---|---|
-| `FPGA/` | RTL、约束、Vivado BD/IP 重建脚本、Vitis 处理器源码和硬件相关测试。 |
-| `MATLAB/` | 当前上位机、启动入口、配置、模型、Python 编译器和独立分析脚本。 |
-| `tests/`、`tools/ci/` | 跨模块协议回归和 CI 检查。 |
-| `audit/`、`docs/` | 测试向量、必要验证证据和历史交接。 |
+| GUI、连接、预览、预加载、启停、采集 | [上位机使用说明和源码地图](MATLAB/app/docs/NETWORK_RELEASE.md) · [Controller.m](MATLAB/app/+radarlab/Controller.m) |
+| 路径、示波器、固件版本 | [paths.json](MATLAB/paths.json) · [instruments.json](MATLAB/app/config/instruments.json) 的 `active.scope` · [firmware_capabilities.json](MATLAB/app/config/firmware_capabilities.json) 的 `selected_firmware` |
+| 波形编译与主机协议 | [Python 编译器](MATLAB/app/source/python/waveform_compiler/) · [MATLAB 主机驱动](MATLAB/app/source/matlab/)；[FPGA/python](FPGA/python/) 是同一编译器的兼容导入路径 |
+| DAC 输出、外触发、时钟和引脚 | [功能与通道映射](FPGA/docs/CURRENT_FUNCTIONS.md) · [RTL](FPGA/fpga/rtl/) · [BD](FPGA/fpga/board/) · [XDC](FPGA/fpga/constraints/) |
+| PS 网络、命令与邮箱 | [处理器源码](FPGA/processor/src/) · [协议审阅](FPGA/docs/PROCESSOR_PROTOCOL_AUDIT.md) |
+| 离线回归、历史结果 | [跨层测试](tests/) · [FPGA 测试](FPGA/tests/) · [CI 命令](tools/ci/README.md) · [历次验证记录](audit/README.md) |
 
-旧版 `waveform_generator/matlab` 与其历史测试已从当前源码树移除；历史版本仍可通过 Git 历史查询。`FPGA/python` 是测试使用的兼容入口，实际编译器只有 `MATLAB/app/source/python` 一份。
+示波器预设中的示例地址需要按实际台架填写。HELLO 校验所选 PS 身份与协议；配套 BIT/ELF 以构建或烧录记录中的哈希核对。[独立分析脚本](MATLAB/analysis/)的输入文件需指向实际采集数据。
 
-本轮源码审阅、离线回归与剩余风险见 [源码审阅记录](audit/SOURCE_REVIEW_20261116.md)。
+## 硬件与处理器重建
 
-## MATLAB 上位机
-
-Windows 下双击 `MATLAB/start_lab.cmd`，或在仓库根目录的 MATLAB 中运行 `run('MATLAB/open_lab.m')`。配置由 `MATLAB/paths.json` 解析，采集数据和运行日志不纳入 Git。`MATLAB/analysis/` 中的独立分析脚本包含原实验数据的绝对路径，使用前需按实际数据位置修改。
-
-## 重建硬件和软件
-
-使用 Vivado/Vitis 2025.2，器件 `xczu47dr-ffve1156-2-e`，保持 400 MHz、6.4 GS/s 和 16 samples/word。构建输出必须是全新的短绝对路径；不要覆盖已有工程。以下示例在仓库根目录的 PowerShell 7 中运行：
+工具链为 Vivado/Vitis **2025.2**，器件 `xczu47dr-ffve1156-2-e`。波形时钟 400 MHz，DAC 采样率 6.4 GS/s，每拍 16 个样本。以下 PowerShell 7 示例从仓库根目录运行，AMD 工具路径按本机安装位置设置。选全新的短输出路径，保留被引用的源码目录。
 
 ```powershell
 $Repo = (Get-Location).Path
-$Vivado = 'D:\AMDDesignTools\2025.2\Vivado\bin\vivado.bat'
+$Tools = 'D:\AMDDesignTools\2025.2'
+$Vivado = "$Tools\Vivado\bin\vivado.bat"
+$Python = "$Repo\MATLAB\app\runtime\python\python.exe"
 $Build = 'C:\dds-build-new'
-New-Item -ItemType Directory $Build | Out-Null
-& $Vivado -mode batch -notrace -source "$Repo\FPGA\tools\create_vivado_project.tcl" -log "$Build\create.log" -journal "$Build\create.jou" -tclargs "$Build\project-only"
-if ($LASTEXITCODE -ne 0) { throw 'Vivado project creation failed' }
+New-Item -ItemType Directory -Path $Build -ErrorAction Stop | Out-Null
 ```
 
-完整综合和布线使用另一个全新输出目录：
+只需工程时运行第一条命令。完整实现使用第二条命令，会在独立目录重新创建工程并运行到 route_design。第三条命令单独检查 setup、hold、pulse width 和 bus skew；还需审阅 DRC、CDC 和方法学报告。
 
 ```powershell
-& $Vivado -mode batch -notrace -source "$Repo\FPGA\tools\build_vivado.tcl" -log "$Build\route.log" -journal "$Build\route.jou" -tclargs "$Build\route"
-if ($LASTEXITCODE -ne 0) { throw 'Vivado implementation failed' }
-$Python = (Resolve-Path 'MATLAB/app/runtime/python/python.exe').Path
+& $Vivado -mode batch -source "$Repo\FPGA\tools\create_vivado_project.tcl" -log "$Build\create.log" -journal "$Build\create.jou" -tclargs "$Build\project-only"
+if ($LASTEXITCODE) { throw "Vivado project creation failed ($LASTEXITCODE)" }
+& $Vivado -mode batch -source "$Repo\FPGA\tools\build_vivado.tcl" -log "$Build\route.log" -journal "$Build\route.jou" -tclargs "$Build\route"
+if ($LASTEXITCODE) { throw "Vivado implementation failed ($LASTEXITCODE)" }
 & $Python "$Repo\FPGA\tools\check_routed_timing.py" --route "$Build\route\route_01" --output "$Build\timing_gate.json"
+if ($LASTEXITCODE) { throw "Timing gate failed. Inspect $Build\route\route_01" }
 ```
 
-数值门禁非零表示未通过，必须保留失败结果。审阅报告后，可在 Vivado Tcl Console 中将以下示例路径改为本次构建路径，再生成 BIT 和 XSA：
+确认本次实现报告后，可在 Vivado Tcl Console 打开本次 XPR 并导出配套平台。
 
 ```tcl
 open_project {C:/dds-build-new/route/project/waveform_generator.xpr}
@@ -51,25 +51,17 @@ file mkdir {C:/dds-build-new/hardware}
 write_hw_platform -fixed -include_bit -file {C:/dds-build-new/hardware/waveform_hardware.xsa}
 ```
 
-然后在 PowerShell 中构建配套 Vitis 工程：
+回到 PowerShell，以含 BIT 的 XSA 构建配套软件。仅核对无 BIT 平台时使用 `PlatformProbe`。
 
 ```powershell
-& "$Repo\FPGA\tools\build_processor.ps1" -Xsa "$Build\hardware\waveform_hardware.xsa" -Output "$Build\software" -Vitis 'D:\AMDDesignTools\2025.2\Vitis\bin\vitis.bat' -Purpose MatchingCandidate
-if ($LASTEXITCODE -ne 0) { throw 'Vitis build failed' }
+& "$Repo\FPGA\tools\build_processor.ps1" -Xsa "$Build\hardware\waveform_hardware.xsa" -Output "$Build\software" -Vitis "$Tools\Vitis\bin\vitis.bat" -Purpose MatchingCandidate
+if ($LASTEXITCODE) { throw "Vitis build failed ($LASTEXITCODE)" }
 ```
 
-工程引用本仓库源码，应保持源码目录可访问。不要以旧构建报告或旧固件代替当前源码的验证。
+## 验证
 
-## 离线验证和边界
+- **MATLAB**　在仓库根目录执行 `r = runtests('tests'); assertSuccess(r)`，包括固件选择、示波器预设、GUI、主机状态、采集与分析。使用测试替身，无需连接设备。
+- **Python 与原生 C**　依赖、完整性门槛和命令见[离线 CI](tools/ci/README.md)。
+- **RTL**　Windows 使用 [verify_fpga_modules.ps1](FPGA/tools/verify_fpga_modules.ps1)，例如 `& "$Repo\FPGA\tools\verify_fpga_modules.ps1" -Vivado "$Tools\Vivado" -Python $Python -OutputDirectory "$Build\rtl"`。数字仿真覆盖模块和接口。板级时钟、接线与 RF 表现需要实测。
 
-```powershell
-$Python = (Resolve-Path 'MATLAB/app/runtime/python/python.exe').Path
-$Gcc = 'D:\AMDDesignTools\2025.2\tps\mingw\10.0.0\win64.o\nt\bin\gcc.exe'
-& $Python -m unittest discover -s tests -p 'test_*.py' -v
-$env:PYTHONPATH = (Resolve-Path 'FPGA/python').Path
-& $Python -m unittest discover -s FPGA/tests/python -v
-& $Python FPGA/tools/verify_processor.py "$Build\native" --cc $Gcc --vectors audit/vectors
-& FPGA/tools/verify_fpga_modules.ps1 -Vivado 'D:\AMDDesignTools\2025.2\Vivado' -Python $Python -OutputDirectory "$Build\rtl"
-```
-
-MATLAB 运行 `addpath('tests'); r=runtests({'tests/test_host_transport.m','tests/test_host_lifecycle.m','tests/test_manual_lfm.m'}); assertSuccess(r);`。模拟和 mock 不代表板级或 RF 验收。先前桌面构建 setup WNS 为 −0.254 ns，CDC 有未评估的 critical 项；该记录不代表新的结构已经完成时序或硬件验收。禁止以降低时钟或放宽约束掩盖时序失败。
+[贡献与验证要求](CONTRIBUTING.md) · [协作规则](AGENTS.md) · [main 分支保护](docs/MAIN_PROTECTION.md)

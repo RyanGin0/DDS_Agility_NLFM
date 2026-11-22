@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 `default_nettype none
-// Two logical channels mirrored at eight registered DAC boundaries. A stalled sample stream
-// is invalid: do not queue/replay it. Stop, reload and start a new experiment.
+// Register eight DAC streams. With TILE0_TRIGGER enabled, streams 0 and 1 carry
+// the per-sample CH0/CH1 envelopes. A stall during active output latches a fault.
 module dac_stream_fanout #(
  parameter integer LOCAL_SOURCE_ZERO=0,
  parameter integer ALWAYS_VALID_SOURCE=0,

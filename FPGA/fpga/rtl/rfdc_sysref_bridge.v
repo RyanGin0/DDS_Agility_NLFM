@@ -1,5 +1,4 @@
 module rfdc_sysref_bridge(
-    //input   aresetn,
 	input   PL_CLK_N,
     input   PL_CLK_P,
     input   PL_SYSREF_N,

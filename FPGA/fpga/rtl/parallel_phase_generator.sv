@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 `default_nettype none
-// LAB online source: 128 compact descriptors shared by long/three short slots.
-// Only the first three segments are expanded before ARM. A registered serial
+// The production engine uses one profile with up to 128 descriptors per channel.
+// Up to three segment heads are prepared before START. A registered serial
 // expander prepares later segments into four small buffers while output runs.
 // Phase is modulo 2^60. QUALITY retains cubic amplitude for existing stitching;
 // demonstration profiles carry constant amplitude, checked by the cold host.
@@ -207,9 +207,8 @@ module parallel_phase_generator #(
     // Three additional word-clock stages quarantine data until all checks
     // corresponding to that word are registered. No wide arithmetic result
     // drives current/queued metadata, the preparer, or runtime CE/reset.
-    // Preserve the unchanged three-cycle phase pipeline as FFs. The routed
-    // SRL-to-phase_word tails had13 short hold failures that post-route hold
-    // insertion could not repair.
+    // Use flip-flops for the three phase stages. The historical SRL mapping
+    // left 13 hold violations on the paths to phase_word.
     (* SHREG_EXTRACT="NO" *) reg [511:0] phase_a,phase_b,phase_c;
     reg [255:0] amplitude_a,amplitude_b,amplitude_c;
     reg [31:0] index_a,index_b,index_c;
@@ -256,7 +255,7 @@ module parallel_phase_generator #(
             // Tokens and validity reset; payload is deliberately not reset
             // qualified. A reset-edge stale token can only touch invalid heads.
                 // Decode buffer/head/lane/mode in the EXISTING transfer stage.
-                // Only the local one-hot token drives each192bit payload CE.
+                // Only the local one-hot token drives each 192-bit payload CE.
                 // A discarded write cannot revive hot_valid after a fault.
                 for(integer buffer_index=0;buffer_index<HOT_BUFFERS;buffer_index=buffer_index+1)
                     for(integer head=0;head<3;head=head+1)
@@ -323,7 +322,7 @@ module parallel_phase_generator #(
         assign next_amp_d1[g]=$signed({current_amplitude[g][127],current_amplitude[g][127:64]})+$signed({current_amplitude[g][191],current_amplitude[g][191:128]});
         assign next_amp_d2[g]=$signed({current_amplitude[g][191],current_amplitude[g][191:128]})+$signed({recurrence_step[g][127],recurrence_step[g][127:64]});
         // Each A-edge reason stays next to its lane arithmetic. In particular
-        // each65bit sum's two high bits feed a local one-bit register, rather
+        // each 65-bit sum's two high bits feed a local one-bit register, rather
         // than routing three full-carry endpoints to one centralized A FF.
         // B reduction and C quarantine timestamps remain exactly unchanged.
         (* KEEP="TRUE", DONT_TOUCH="TRUE" *) reg [4:0] reason_a;

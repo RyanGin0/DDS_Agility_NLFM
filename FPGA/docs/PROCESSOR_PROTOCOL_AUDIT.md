@@ -1,4 +1,4 @@
-# Processor and host protocol audit
+# Processor and host protocol audit, 2026-11-13
 
 Date: 2026-11-13. Source baseline: main `ebec94797a1c4e1efd1630122e2173a194d3f1f3`; FPGA provenance branch `1a7deb73a61d2bafa87904156fc58c35004f6344` carries the same processor source.
 
@@ -6,9 +6,7 @@ Date: 2026-11-13. Source baseline: main `ebec94797a1c4e1efd1630122e2173a194d3f1f
 
 Two production TCP defects were reproduced and fixed. All 45 final native test invocations passed on Windows with the AMD 2025.2 installation's MinGW GCC 9.5.0, using `-std=c11 -Wall -Wextra -Werror -O2`. These are production C executions with mock lwIP and MMIO, **not a board test or a production ELF build**.
 
-No JTAG, physical network connection to the FPGA, programming, oscilloscope, clock-chip write, or RF output operation was performed. This report does not claim hardware timing closure, analog correctness, or that every historical code path has been exercised.
-
-Final local evidence: `audit/processor_acceptance/verification.json` and adjacent logs. Failed-before-fix evidence: `audit/processor_red/`. These directories contain generated executables and fixtures and should not be committed as source.
+The audit ran offline. Its [verification summary](../reports/integration_review_20261113/processor_verification.json) and [per-test logs](../reports/integration_review_20261113/) are checked in.
 
 ## Confirmed defects and fixes
 
@@ -47,13 +45,14 @@ The test runner previously compiled four suites only; several useful existing mo
 
 The independent review also questioned cleanup after `tcp_close()` allocation failure. The installed AMD 2025.2 `lwip220_v1_3/src/lwip-2.2.0/src/core/tcp.c` was inspected directly: `tcp_close_shutdown_fin()` converts `ERR_MEM` to `TF_CLOSEPEND` plus `ERR_OK`; the TCP timer owns eventual disposal. `tcp_send_fin()`/`tcp_enqueue_flags()` return only OK/MEM on this valid-PCB path, and LISTEN is freed directly. The existing deferred-close test matches this implementation. A generic claim of an `ERR_MEM` PCB leak was therefore not accepted as a defect. The mock comment was updated to identify the installed version.
 
-Reproduction from repository root, with a fresh output directory:
+To rerun the native suites and host vectors, use Python 3.12 and GCC on PATH. Run in PowerShell at the repository root.
 
 ```powershell
-app/runtime/python/python.exe waveform_generator/tools/verify_processor.py waveform_generator/audit/processor_rerun --cc 'D:\AMDDesignTools\2025.2\Vitis\tps\mingw\10.0.0\win64.o\nt\bin\gcc.exe' --vectors HOST_VECTOR_DIRECTORY
+$out = Join-Path ([IO.Path]::GetTempPath()) ('dds-native-' + [guid]::NewGuid())
+python FPGA/tools/verify_processor.py $out --vectors audit/vectors
 ```
 
-Use `--vectors audit/vectors` from the integrated repository root. That directory contains `schema3_manifest.json`, `cwq2_manifest.json`, and their binary frames. Omit `--vectors` for the self-contained native suites.
+Use `--cc` to specify a different GCC executable. Omit `--vectors` to run only the self-contained native suites.
 
 ## Wire and mailbox consistency
 
@@ -63,7 +62,7 @@ Use `--vectors audit/vectors` from the integrated repository root. That director
 - Mailbox offsets agree with `waveform_axi_registers.sv`: ID 0x000, version 0x004, busy 0x008, result 0x00C, command 0x010, CW capability 0x014, 32 argument words at 0x100, 64 response words at 0x200. Generated XSA headers determine the physical base. The adapter requires at least a 0x300-byte aperture.
 - `waveform_device.c` uses device-memory mapping plus ordering barriers, consumes the retained boot identity before exposing it, and disables the legacy transaction owner when binding the asynchronous waveform HAL. The compact build never maps the removed correction-controller/LUT apertures.
 - The ordinary waveform manager uses operation IDs, bounded history, SHA-256 content/action identity, boot epochs and generation binding. Replaying a completed load/start must not republish. CWQ2 has a separate state model and must not be assumed to offer the same replay semantics. A timeout or lost CW ACK requires QUERY/recovery, not blind resubmission.
-- Source default `DPD_TCP_BUILD_ID=0x20261001` is an offline fallback. Production `build_processor.py` passes a computed candidate build ID. GUI historical binding `0x187D9B3C` is not the identity of a new build and must not be treated as one.
+- Source default `DPD_TCP_BUILD_ID=0x20261001` is an offline fallback. Production `build_processor.py` derives the candidate ID from the source, XSA and build inputs. The host selects its expected PS identity through the [firmware configuration](../../MATLAB/app/config/firmware_capabilities.json).
 
 ## Module disposition
 
@@ -79,13 +78,3 @@ Use `--vectors audit/vectors` from the integrated repository root. That director
 | `correction_ram_selftest` | Legacy direct-LUT diagnostic library; no call from the present compact startup path. Retained as historical support, not advertised as active compact functionality. It must not be invoked against the removed apertures. |
 | `ethernet_interface` | GEM3, DP83867, interrupts, lwIP timer and interface initialization; source reviewed, hardware bring-up not executed. Mock transport tests do not validate the PHY. |
 | `clock_chip_spi` / `clock_chip_status` / `processor_platform` / `waveform_server_main` | Board GPIO/SPI/clock, RFDC and main-loop startup support; source reviewed, actual board initialization and analog configuration not executed. |
-
-No published wire identifier or hardware ABI was renamed, and no unsupported historical module was silently deleted. Remaining board-specific code needs a fresh matching Vitis build and the separate authorized hardware acceptance phase. Native passing results are necessary but are not sufficient to claim all layers are error-free on hardware.
-
-## Change log
-
-1. Read repository constraints and existing tests before changes; located the installed native GCC without installing software.
-2. Reproduced the two TCP failures with tests before touching their production logic.
-3. Applied bounded fixes to buffer lifetime/callback returns and CW ownership only.
-4. Made the existing verification runner usable on Windows, enabled the complete stream/boot suites, and added real host-vector verification.
-5. Executed all 45 final invocations and kept hardware access disabled throughout.

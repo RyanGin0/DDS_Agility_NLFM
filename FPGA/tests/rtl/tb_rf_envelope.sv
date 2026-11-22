@@ -1,5 +1,6 @@
 `timescale 1ns/1ps
 module tb_rf_envelope;
+ localparam int CASE_COUNT=6;
  reg aclk=0,wclk=0,aresetn=0,wresetn=0;
  always #5 aclk=~aclk;
  always #1.25 wclk=~wclk;
@@ -138,8 +139,8 @@ module tb_rf_envelope;
  endtask
  initial begin
   repeat(20)@(negedge aclk);aresetn=1;wresetn=1;repeat(80)@(negedge aclk);
-  for(integer c=0;c<5;c++)load_case(c);
-  $display("RF_ENVELOPE_PASS cases=5 samples=%0d checks=%0d",total_samples,checks);$finish;
+  for(integer c=0;c<CASE_COUNT;c++)load_case(c);
+  $display("RF_ENVELOPE_PASS cases=%0d samples=%0d checks=%0d",CASE_COUNT,total_samples,checks);$finish;
  end
  initial begin #5000000;$fatal(1,"PRI_MARKER_TIMEOUT");end
 endmodule

@@ -866,7 +866,7 @@ endmodule
 
 `timescale 1ns/1ps
 `default_nettype none
-// PREPARED ONLY. One channel's existing 65536 x 32 QUALITY table.
+// One channel's 65536 x 32 QUALITY correction table.
 // Request -> bank-local request -> BRAM read -> BRAM output register ->
 // four-bank group selection register -> final selection register -> engine lut_local.
 // rd_valid/rd_data are available after five edges; the consumer captures on

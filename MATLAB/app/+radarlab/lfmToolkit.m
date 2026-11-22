@@ -1,5 +1,5 @@
 function a=lfmToolkit(t,y,fs,cfg)
-% Bounded implementation of the LSY v2 peak method; original reference source archived in the maintenance package.
+% Fit frequency tracks from radarlab.lfmTrack separately over each analysis window.
 assert(exist('kaiser','file'),'Radar:LSYDependency','LSY STFT线性度需要 Signal Processing Toolbox (kaiser)。');
 policy=radarlab.analysisPolicy(cfg);
 assert(isnumeric(t) && isreal(t) && isvector(t) && isnumeric(y) && isreal(y) && isvector(y) && numel(t)==numel(y), ...

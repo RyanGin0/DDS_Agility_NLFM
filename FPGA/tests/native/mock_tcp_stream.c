@@ -1,5 +1,5 @@
-/* Host callback harness for the actual production waveform_tcp_server.c. No PL model,
- * no APPLIED claims, no real sockets. Compile via run_offline_tests.ps1. */
+/* Mock lwIP callbacks exercise the production TCP server through verify_processor.py.
+ * This suite checks transport and VALIDATED replies without a PL model. */
 #include "waveform_protocol.h"
 #include "waveform_tcp_server.h"
 #include "lwip/tcp.h"

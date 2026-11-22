@@ -14,7 +14,7 @@ $markers=@{
  tb_channel_correction_memory_audit='PASS tb_channel_correction_memory_audit';tb_engine_bounds_audit='PASS tb_engine_bounds_audit'
  tb_axi_mailbox_audit='PASS tb_axi_mailbox_audit';tb_command_decoder_audit='PASS tb_command_decoder_audit'
  tb_parallel_phase='V108_COMPACT_PHASE_PASS';tb_frequency_hopping='CW_INTEGRATED_PASS'
- tb_rf_envelope='RF_ENVELOPE_PASS cases=5';tb_hop_random='CW256_PASS'
+ tb_rf_envelope='RF_ENVELOPE_PASS cases=6';tb_hop_random='CW256_PASS'
 }
 foreach($test in $Tests){if(!$markers.ContainsKey($test)){throw "Unknown test: $test"}}
 if(!$Tests.Count){throw 'Select at least one test'}

@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 `default_nettype none
-// Main-BD adapter: the two clock domains communicate only through checked XPM mailboxes.
+// AXI-Lite registers exchange commands and response snapshots with the waveform clock domain.
 module waveform_axi_registers (
  input wire s_axi_aclk,
  input wire s_axi_aresetn,
@@ -217,7 +217,8 @@ module waveform_axi_registers (
  always @(posedge wave_clk or negedge wave_resetn)begin
   if(!wave_resetn)engine_resetn<=0;else engine_resetn<=wave_ready;
  end
- // Tile0 Block0/2 are dedicated, identical trigger DACs; Tile1..3 retain RF.
+ // Tile0 Block0 marks CH0 (low band); Block2 marks CH1 (high band).
+ // Tile1..3 carry the corresponding RF sample streams.
  waveform_engine #(.TILE0_TRIGGER(1)) u_engine(.clk(wave_clk),.resetn(engine_resetn),.physical_resetn(wave_resetn),.cmd_valid(cmd_valid),.command(wave_command),
   .cmd_done(wave_done),.reply(wave_reply),.base_fault(base_fault_wave),.correction_fault(correction_fault),.trigger_in(trigger_in),
   .quality_data(quality_data),.quality_valid(quality_valid),.quality_ready(quality_ready),

@@ -13,18 +13,19 @@ from waveform_compiler import compiler, protocol as wire
 def prepare(out):
     out.mkdir(parents=True, exist_ok=False)
     cases = [
-        ("CW", "NLFM_DEMO", [".64", ".48"], "1.28", ["0", ".16"], [".7", ".5"]),
-        ("LFM", "NLFM_DEMO", ["1.28", "1.28"], "1.28", ["0", "0"], [".7", ".5"]),
-        ("NLFM", "NLFM_DEMO", [".64015625", ".48"], "2", [".04015625", ".2"], ["0", "0"]),
-        ("LFM", "LFM_QUALITY", [".64", ".48"], "2", [".32", "0"], [".7", ".5"]),
-        ("CW", "NLFM_DEMO", [".48", ".64"], "1.28", [".16", "0"], [".7", ".5"]),
+        ("CW", "NLFM_DEMO", [".64", ".48"], "1.28", ["0", ".16"], [".7", ".5"], [True, True]),
+        ("LFM", "NLFM_DEMO", ["1.28", "1.28"], "1.28", ["0", "0"], [".7", ".5"], [True, True]),
+        ("NLFM", "NLFM_DEMO", [".64015625", ".48"], "2", [".04015625", ".2"], ["0", "0"], [True, True]),
+        ("LFM", "LFM_QUALITY", [".64", ".48"], "2", [".32", "0"], [".7", ".5"], [True, True]),
+        ("CW", "NLFM_DEMO", [".48", ".64"], "1.28", [".16", "0"], [".7", ".5"], [False, True]),
+        ("CW", "NLFM_DEMO", [".32015625", ".64"], "1.28", [".04015625", "0"], [".7", ".5"], [True, False]),
     ]
     manifest = []
-    for i, (kind, mode, width, pri, delays, gains) in enumerate(cases):
+    for i, (kind, mode, width, pri, delays, gains, enabled) in enumerate(cases):
         ch = [dict(kind=kind, shape="quadratic", start_MHz=250 + c * 300,
                    stop_MHz=250 + c * 300 + (0 if kind == "CW" else 200),
                    width_us=width[c], delay_us=delays[c], amplitude=gains[c],
-                   enabled=not(i == 4 and c == 0),
+                   enabled=enabled[c],
                    phase_deg=0, advance_ps=0, phase_trim_deg=0) for c in range(2)]
         cfg = dict(schema=3, lab=dict(enabled=True), mode=mode, compensation=False,
                    pri_us=pri, dac=dict(nyquist=[1, 1]), ch=ch)

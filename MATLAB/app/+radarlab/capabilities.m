@@ -1,7 +1,5 @@
 function cap=capabilities(root)
 %CAPABILITIES Versioned frontend contract and selected PS identity.
-% No argument reads the local immutable capability file without requiring a
-% valid installation, so connection/STOP paths can still obtain defaults.
 % The local contract defines supported network protocol and waveform limits.
 % It does not validate a matching BIT/ELF pair or certify the current source.
 if nargin==0,root=fileparts(fileparts(mfilename('fullpath')));end

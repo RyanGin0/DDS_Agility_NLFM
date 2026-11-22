@@ -73,7 +73,7 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 15
     env:
-      # Keep checked-out Bash scripts executable by Git Bash regardless of image defaults.
+      # Preserve LF endings for the Bash wrapper tests.
       GIT_CONFIG_COUNT: '1'
       GIT_CONFIG_KEY_0: core.autocrlf
       GIT_CONFIG_VALUE_0: 'false'
@@ -95,7 +95,7 @@ jobs:
           --pattern test_processor_build_entrypoints.py --minimum-tests 18
 
   offline-checks:
-    # Keep this name stable: this is the proposed required status check on main.
+    # Branch protection requires this exact check name.
     name: Offline checks
     if: ${{ always() }}
     needs: [python-offline, native-offline, windows-entrypoints]
