@@ -1,5 +1,12 @@
 function r=analyze(c,cfg)
 % Pure analysis. Capture identity/source and acquisition-specific reference stay attached.
+r=analyzeQuality(c,cfg);
+if r.integrity.valid && any(strcmpi(r.config.mode,{'LFM','NLFM'}))
+ r.measured_pulse=radarlab.measurePulse(c,r);
+end
+end
+
+function r=analyzeQuality(c,cfg)
 cfg=radarlab.hopTriggers(c,cfg);
 policy=radarlab.analysisPolicy(cfg);
 r=struct('status','数据无效','valid',false,'quality_pass',false, ...

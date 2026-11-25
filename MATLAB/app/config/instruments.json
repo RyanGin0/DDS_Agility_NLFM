@@ -34,7 +34,24 @@
         "settings": {
           "scope_model": "DSOZ592A",
           "scope_host": "192.0.2.11",
-          "scope_serial": ""
+          "scope_serial": "",
+          "scope_reference_plane": "chassis_rf",
+          "scope_points": 4080003.0,
+          "scope_range_s": 0.00010200000000000001,
+          "scope_position_s": 2.25e-07,
+          "scope_offset_v": 0.0047,
+          "scope_trigger_channel": 1,
+          "scope_trigger_slope": "POSitive",
+          "scope_level_v": 0.02,
+          "scope_channel_settings": [
+            {
+              "channel": 2,
+              "display": false,
+              "scale_v": 1,
+              "offset_v": 0,
+              "coupling": "DC50"
+            }
+          ]
         }
       }
     ]

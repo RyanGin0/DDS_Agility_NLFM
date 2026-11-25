@@ -20,5 +20,16 @@ elseif mode=="NLFM"
 else
  names=fieldnames(m);rows=cell(numel(names),2);
  for k=1:numel(names),key=names{k};v=m.(key);label=key;if endsWith(key,'_hz') && isnumeric(v),v=v/1e9;label=[extractBefore(key,strlength(key)-2) '_GHz'];end;rows(k,:)={label,radarlab.formatMetric(v)};end
+ return
 end
+pulse=struct();if isfield(a,'measured_pulse'),pulse=a.measured_pulse;end
+labels={'实际起始频率（GHz）';'实际终止频率（GHz）';'实际脉宽（µs）'};
+keys={'start_frequency_hz','end_frequency_hz','width_s'}; scales=[1e-9 1e-9 1e6];
+values=repmat({'未测得'},3,1);
+for k=1:3
+ if isfield(pulse,keys{k}) && isscalar(pulse.(keys{k})) && isfinite(pulse.(keys{k}))
+  values{k}=sprintf('%.7g',pulse.(keys{k})*scales(k));
+ end
+end
+rows=[labels values;rows];
 end

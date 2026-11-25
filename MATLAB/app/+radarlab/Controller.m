@@ -342,10 +342,9 @@ classdef Controller < handle
   function analyze(o)
    assert(o.can('analyze'),'Radar:Data','没有本次有效采集数据。');
    finish=o.beginBusy();
-   o.Analysis=[];o.refresh();q=o.Capture.config;if isfield(o.Capture,'measurement_config'),q=o.Capture.measurement_config;end
-   if ~isfield(o.Capture,'measurement_config'),q=radarlab.measurementConfig(q,o.Capture.compiled);end
-   if ~isempty(o.AnalysisOrigin),q.pulse_start_s=o.AnalysisOrigin;q.analysis_origin_explicit=true;end
-   o.checkCancellation();analysis=radarlab.analyze(o.Capture,q);o.checkCancellation();o.Analysis=analysis;o.note(['分析完成：' char(o.Analysis.status) '；来源 ' o.Capture.source]);
+   o.Analysis=[];o.refresh();o.checkCancellation();
+   analysis=radarlab.analyzeCapture(o.Capture,o.AnalysisOrigin);
+   o.checkCancellation();o.Analysis=analysis;o.note(['分析完成：' char(o.Analysis.status) '；来源 ' o.Capture.source]);
    clear finish;
   end
   function saveEvidence(o)
