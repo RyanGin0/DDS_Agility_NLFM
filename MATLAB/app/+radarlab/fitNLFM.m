@@ -1,0 +1,129 @@
+function plan = fitNLFM(frequencyHz, durationS, options)
+%FITNLFM Compile an RF frequency function to the FPGA's cubic phase segments.
+arguments
+    frequencyHz (1,1) function_handle
+    durationS (1,1) double {mustBeFinite,mustBePositive}
+    options.InitialPhaseTurns (1,1) double {mustBeFinite} = 0
+    options.IntervalMeanHz = []
+    options.InversePhaseTurns = []
+    options.R2 (1,1) double {mustBeGreaterThan(options.R2,0),mustBeLessThanOrEqual(options.R2,1)} = 0.999999
+    options.SegmentCapacity (1,1) double {mustBeInteger,mustBePositive} = 512
+end
+fs = 6.4e9;
+samples = round(fs*durationS);
+if samples<1024 || samples>3200000 || abs(fs*durationS-samples)>1e-6
+    error('Radar:NLFMDuration','Use the DAC sample grid and a 0.16–500 us pulse.');
+end
+words=ceil(samples/16);
+padded=16*words;
+t=(0:samples)'/fs;
+edges=readFrequency(frequencyHz,t);
+if isempty(options.IntervalMeanHz)
+    half=readFrequency(frequencyHz,(t(1:end-1)+t(2:end))/2);
+    left=readFrequency(frequencyHz,(3*t(1:end-1)+t(2:end))/4);
+    right=readFrequency(frequencyHz,(t(1:end-1)+3*t(2:end))/4);
+    coarse=(edges(1:end-1)+4*half+edges(2:end))/6;
+    fine=(edges(1:end-1)+4*left+2*half+4*right+edges(2:end))/12;
+    ref=fine+(fine-coarse)/15;
+else
+    means=options.IntervalMeanHz(t(1:end-1),t(2:end));
+    ref=readFrequency(@(~) means,t(1:end-1));
+end
+% 9 GHz is the shared RF origin for fitting. Fit channel phase relative to
+% its own LO, including while muted, so re-entry uses the global RF time.
+rfSplit=9e9; lo=[6.05e9 8.55e9];
+owner=1+(edges(1:samples)>=rfSplit);
+enabled=arrayfun(@(c)any(owner==c),1:2);
+if all(ref==ref(1))
+    error('Radar:NLFMConstant','Use CW for a constant frequency trajectory.');
+end
+correction=zeros(padded+1,2);
+if ~isempty(options.InversePhaseTurns)
+    for c=find(enabled)
+        v=options.InversePhaseTurns(c,edges);
+        validateattributes(v,{'double'},{'real','finite','size',[samples+1 1]});
+        correction(:,c)=[v;repmat(v(end),padded-samples,1)];
+    end
+end
+edges=[edges; repmat(edges(end),padded-samples,1)];
+extendedRef=[ref;repmat(edges(end),padded-samples,1)];
+phaseMask=bitshift(uint64(1),60)-1;
+rfUndo=t(1:samples)*lo-correction(1:samples,:);
+rfUndo=rfUndo-floor(rfUndo);
+segmentCount=1;
+while true
+    split=round(linspace(0,words,segmentCount+1));
+    phase=zeros(padded,2,'uint32'); coeff=zeros(segmentCount,4,2,'int64');
+    for c=find(enabled)
+        atStart=options.InitialPhaseTurns+correction(1,c);
+        p=bitand(uint64(round(mod(atStart,1)*2^60)),phaseMask);
+        correctionHz=diff(correction(:,c))*fs;
+        for j=1:segmentCount
+            a=16*split(j); b=16*split(j+1); L=b-a;
+            startHz=edges(a+1)+(3*correctionHz(a+1)-correctionHz(a+2))/2;
+            stopHz=edges(b+1)+(3*correctionHz(b)-correctionHz(b-1))/2;
+            delta=(stopHz-startHz)/fs;
+            avg=mean(extendedRef(a+1:b)-startHz+correctionHz(a+1:b))/fs;
+            a2=(3*avg-delta)/L; a3=(delta-2*avg)/L^2;
+            differences=int64(round(2^60*[(startHz-lo(c))/fs+a2+a3,2*a2+6*a3,6*a3]));
+            coeff(j,:,c)=[int64(p) differences];
+            [phase(a+1:b,c),p]=replay(p,differences,L,phaseMask);
+        end
+    end
+    pick=sub2ind([padded 2],(1:samples)',owner);
+    rfPhase=double(phase(pick))/2^32+rfUndo(sub2ind([samples 2],(1:samples)',owner));
+    raw=diff(rfPhase)*fs;
+    reference=ref(1:end-1);
+    actual=raw+fs*round((reference-raw)/fs);
+    e=actual-reference;
+    sst=sum((actual-mean(actual)).^2);
+    score=1-sum(e.^2)/sst;
+    [peak,worst]=max(abs(e));
+    if score>=options.R2, break; end
+    if segmentCount==min(options.SegmentCapacity,words)
+        error('Radar:NLFMSegments','R2 %.12g at %d segments per channel. Peak error %.9g Hz at sample %d.',score,segmentCount,peak,worst-1);
+    end
+    segmentCount=min([2*segmentCount, options.SegmentCapacity, words]);
+end
+% A change word has an explicit lane mask. Following words repeat its MSB.
+select=reshape([owner==2;repmat(owner(end)==2,padded-samples,1)],16,[]);
+masks=uint16(double(2.^(0:15))*double(select)).';
+previous=[false;select(end,1:end-1).'];
+updated=find((masks~=uint16(previous)*65535));
+start=split(1:end-1).';
+ready=zeros(size(start)); slack=zeros(size(start));
+for j=4:segmentCount
+    first=max(ready(j-1)+1,start(j-3));
+    if j==4, first=0; end
+    ready(j)=first+33;
+    slack(j)=start(j)-ready(j);
+end
+unsafe=find(slack(4:end)<=0,1)+3;
+plan=struct('sampleCount',samples,'wordCount',words,'tailSamples',mod(samples-1,16)+1, ...
+    'enabled',enabled,'wordStart',start,'wordLength',diff(split).','phaseQ60',coeff, ...
+    'phase32',phase,'maskWord',uint32(updated-1),'mask',masks(updated), ...
+    'referenceTimeS',t,'referenceHz',edges(1:samples+1),'actualMeanHz',actual, ...
+    'r2',score,'rmseHz',sqrt(mean(e.^2)),'peakHz',peak,'worstSample',worst-1, ...
+    'prefetchReadyWord',ready(4:end),'prefetchSlackWords',slack(4:end), ...
+    'firstPrefetchFailure',unsafe,'legacySegmentOverflow',max(0,segmentCount-128));
+end
+
+function out=readFrequency(f,t)
+out=f(t);
+if isscalar(out), out=repmat(out,size(t)); end
+validateattributes(out,{'numeric'},{'vector','real','finite','numel',numel(t),'>=',6.5e9,'<=',11.5e9});
+out=double(out(:));
+end
+
+function [out,p]=replay(p,delta,count,mask)
+delta=bitand(typecast(delta,'uint64'),mask);
+v=delta(1); a=delta(2); j=delta(3);
+half=bitshift(uint64(1),27);
+out=zeros(count,1,'uint32');
+for k=1:count
+    out(k)=uint32(bitshift(bitand(p+half,mask),-28));
+    p=bitand(p+v,mask);
+    v=bitand(v+a,mask);
+    a=bitand(a+j,mask);
+end
+end
