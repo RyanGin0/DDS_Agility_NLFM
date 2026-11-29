@@ -64,10 +64,21 @@ if ~isempty(outputDir)
     file=fopen(fullfile(outputDir,'pressure.bin'),'wb');assert(file>=0);
     cleanup=onCleanup(@() fclose(file));
     assert(fwrite(file,b.packet,'uint8')==numel(b.packet));
+    clear cleanup
+    short=c;short.pulse_s=1e-6+1/fs;short.pri_s=2e-6;short.compensation_enabled=false;
+    short.nlfm_input=@(t)8.99e9+50e6*sin(2*pi*t/short.pulse_s);
+    pshort=radarlab.compile(short,app);
+    file=fopen(fullfile(outputDir,'short.bin'),'wb');assert(file>=0);
+    cleanup=onCleanup(@() fclose(file));
+    assert(fwrite(file,pshort.packet,'uint8')==numel(pshort.packet));
 end
 % Irregular knot spacing gives three nonperiodic handoffs. Verify ownership
 % against the input's interpolated reference rather than crossing counts alone.
 c.compensation_enabled=false;c.pulse_s=20e-6;c.nlfm_input=[0 8.7e9;3e-6 9.1e9;7e-6 8.8e9;20e-6 9.3e9];
 b=radarlab.compile(c,app);
 assert(b.report.r2>=0.999999 && numel(b.report.mask)==3);
+% A tangency on one DAC sample must still issue a single-lane CH1 mask.
+T=1e-6; at=(16*50+5)/fs;
+touch=radarlab.fitNLFM(@(t)9e9-100e6*((t-at)/T).^2,T);
+assert(isequal(touch.maskWord,uint32(50)) && isequal(touch.mask,uint16(32)));
 end
