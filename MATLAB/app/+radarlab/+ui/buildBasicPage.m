@@ -1,7 +1,7 @@
 function view = buildBasicPage(parent,config,callbacks)
 %BUILDBASICPAGE Build controls only; Controller owns all configuration writes.
-grid=uigridlayout(parent,[6 4]);
-grid.RowHeight=repmat({28},1,6);
+grid=uigridlayout(parent,[8 4]);
+grid.RowHeight=repmat({28},1,8);
 grid.ColumnWidth={90,'1x',90,'1x'};
 grid.Scrollable='on';
 initialMode=config.mode;
@@ -32,7 +32,13 @@ frequency=uidropdown(grid,'Items',{rfLabel,'DAC基带（旧配置）'}, ...
     'ItemsData',{'RF','DAC'},'Value',config.frequency_input, ...
     'ValueChangedFcn',callbacks.Changed);
 frequency.Layout.Column=[2 4];
+choose= uibutton(grid,'Text','选择 NLFM 曲线','ButtonPushedFcn',callbacks.ChooseNLFM);
+file=uilabel(grid,'Text','二次 NLFM','WordWrap','off');file.Layout.Column=[2 3];
+clearFile=uibutton(grid,'Text','恢复二次','ButtonPushedFcn',callbacks.ClearNLFM);
+useH=uicheckbox(grid,'Text','启用 H 补偿','Value',config.nlfm_compensation, ...
+    'ValueChangedFcn',callbacks.Changed);
+useH.Layout.Column=[1 4];
 view=struct('Grid',grid,'Mode',mode,'Direction',direction, ...
     'Fields',fields,'Labels',labels,'Units',units,'Limit',limit, ...
-    'FrequencyInput',frequency);
+    'FrequencyInput',frequency,'ChooseNLFM',choose,'NLFMFile',file,'ClearNLFM',clearFile,'UseH',useH);
 end

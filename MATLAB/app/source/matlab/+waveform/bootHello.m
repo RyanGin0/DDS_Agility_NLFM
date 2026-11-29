@@ -64,14 +64,21 @@ error('Waveform:BootNotReady','Boot callback completed but verified DPD HELLO di
         value.build_id_bound=hasExpected;
         value.schema3_available=false;
         value.lab_compact_available=false;
+        value.general_nlfm_available=false;
         if numel(values)==12
             value.abi_id=values(9);value.abi_version=values(10);
             value.max_segments_per_profile=values(11);value.max_segments_total=values(12);
             value.schema3_available=bitand(values(2),uint32(256))~=0 && values(9)==uint32(hex2dec('56313038')) && ...
                 values(10)==uint32(hex2dec('00030001')) && values(11)>=512 && values(12)>=4096;
             value.lab_compact_available=bitand(values(2),uint32(768))==uint32(768) && ...
-                values(9)==uint32(hex2dec('56313038')) && values(10)==uint32(hex2dec('00030003')) && ...
+                values(9)==uint32(hex2dec('56313038')) && ismember(values(10),uint32([hex2dec('00030003') hex2dec('00030004')])) && ...
                 values(11)>=128 && values(12)>=256;
+            value.general_nlfm_available=value.lab_compact_available && ...
+                bitand(values(2),uint32(1024))~=0 && values(10)==uint32(hex2dec('00030004')) && ...
+                values(11)>=2048 && values(12)>=4096;
+        end
+        if isfield(cfg,'general_nlfm') && cfg.general_nlfm && ~value.general_nlfm_available
+            error('Waveform:Firmware','通用 NLFM 需要支持分段扩容和 RF 切换表的配套固件。');
         end
         if labCompact
             value.schema3_available=value.lab_compact_available;
@@ -81,6 +88,7 @@ error('Waveform:BootNotReady','Boot callback completed but verified DPD HELLO di
             % These limits describe the verified ABI, not a measured RF result.
             value.supported_waveforms={'CW','LFM','NLFM'};
             value.nlfm_shapes={'quadratic'};
+            if value.general_nlfm_available,value.nlfm_shapes{end+1}='general';end
             value.waveform_group_switch_available=bitand(values(2),uint32(32))~=0;
             value.switch_policies={};
             value.max_independent_width_us=500;value.max_agile_width_us=0;

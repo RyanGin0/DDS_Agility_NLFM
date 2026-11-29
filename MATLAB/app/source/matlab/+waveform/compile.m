@@ -1,5 +1,8 @@
 function [packet,report]=compile(cfg)
 %COMPILE User MHz/us/degrees -> current schema3 waveform plan; no device connection.
+if isfield(cfg,'general_nlfm_packet')
+    packet=cfg.general_nlfm_packet;report=cfg.general_nlfm_report;return
+end
 if strcmp(cfg.mode,'AGILE')
     error('Waveform:RemovedMode','波形组捷变已移除，请使用多频点 CW 捷变频。');
 end

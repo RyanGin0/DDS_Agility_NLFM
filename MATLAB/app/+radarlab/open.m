@@ -27,7 +27,7 @@ body=uigridlayout(outer,[1 2]);body.ColumnWidth={'0.43x','0.57x'};body.Padding=[
 left=uipanel(body,'Title','信号产生','FontSize',16);lg=uigridlayout(left,[4 1]);lg.RowHeight={300,'1x',46,70};lg.RowSpacing=6;lg.Padding=[8 8 8 8];
 paramTabs=uitabgroup(lg);basicTab=uitab(paramTabs,'Title','基本波形');compTab=uitab(paramTabs,'Title','LFM的拼接与补偿');hopTab=uitab(paramTabs,'Title','捷变频');
 callbacks=struct('Changed',@changed,'ModeChanged',@modeChanged,'SwapSweep',@swapSweep, ...
- 'Act',@act,'ShowTable',@showHopTable,'ChooseModel',@chooseModel,'ShowModel',@showModel);
+ 'Act',@act,'ShowTable',@showHopTable,'ChooseModel',@chooseModel,'ShowModel',@showModel,'ChooseNLFM',@chooseNLFM,'ClearNLFM',@clearNLFM);
 basic=radarlab.ui.buildBasicPage(basicTab,c.Config,callbacks);
 hopPage=radarlab.ui.buildHoppingPage(hopTab,c.Config,callbacks);
 compensation=radarlab.ui.buildCompensationPage(compTab,c.Config,callbacks);
@@ -135,7 +135,9 @@ end
   if triggerChannel.Value==0,q.scope_trigger_source='AUX';
   else,q.scope_trigger_source='CHANNEL';q.scope_trigger_channel=triggerChannel.Value;end
   q.scope_trigger_slope=triggerSlope.Value;q.scope_capture_ch2=captureCh2.Value;
-  q.compensation_enabled=strcmp(pageKind,'comp');q.stitch_enabled=false;q.quality_file=qualityPath.Value;q.compensation_channels=channelInternal(channelTable.Data);
+  q.nlfm_compensation=basic.UseH.Value;
+  q.compensation_enabled=strcmp(pageKind,'comp') || (strcmp(q.mode,'NLFM') && strcmp(q.nlfm_model,'general') && q.nlfm_compensation);
+  q.stitch_enabled=false;q.quality_file=qualityPath.Value;q.compensation_channels=channelInternal(channelTable.Data);
   if strcmp(q.mode,'HOP')
    q.amplitude=hopAmplitude.Value;q.phase_deg=hopPhase.Value;q.hop_mode=hopMode.Value;
    q.hop_custom_table=hopSource.Value;if strcmp(q.hop_mode,'random'),q.hop_custom_table=false;q.hop_point_count=firmware.hop_max_points;end
@@ -206,6 +208,17 @@ end
  function reportInput()
   refresh();c.note(validationStatus.Text);
  end
+ function chooseNLFM(~,~)
+  [name,folder]=uigetfile({'*.m;*.csv;*.txt','MATLAB 函数或时间–频率表'},'选择通用 NLFM 曲线');
+  if isequal(name,0),return,end
+  q=read();q.nlfm_input=fullfile(folder,name);q.nlfm_model='general';
+  q.frequency_input='RF';q.scope_reference_plane='chassis_rf';q.compensation_enabled=q.nlfm_compensation;
+  c.edit(q);inputError='';sync();refresh();
+ end
+ function clearNLFM(~,~)
+  q=read();q.nlfm_input='';q.nlfm_model='quadratic';q.compensation_enabled=false;
+  c.edit(q);inputError='';sync();refresh();
+ end
  function modeChanged(~,~)
   switchDraft('basic',mode.Value);
  end
@@ -265,6 +278,11 @@ end
  function sync()
   compPri.Value=c.Config.pri_s*1e6;
   frequencyInput.Value=c.Config.frequency_input;
+  basic.UseH.Value=c.Config.nlfm_compensation;
+  basic.NLFMFile.Text='二次 NLFM';
+  if ~isempty(c.Config.nlfm_input)
+   [~,name,ext]=fileparts(c.Config.nlfm_input);basic.NLFMFile.Text=[name ext];
+  end
   if strcmp(pageKind,'basic') && ~strcmp(c.Config.mode,'HOP'),mode.Value=c.Config.mode;end;names=fieldnames(fields);for j=1:numel(names),key=names{j};v=c.Config.(key);if units.(key)~=0,v=v/units.(key);end;fields.(key).Value=v;end
   imp.Items=strsplit(c.Config.scope_input_modes,',');imp.Value=c.Config.scope_impedance;
   triggerChannel.ItemsData=[];triggerChannel.Items=[cellstr(compose('CH%d',1:c.Config.scope_channel_count)) {'AUX'}];
@@ -295,7 +313,10 @@ end
   hopAmplitude.Enable=onoff(hopping && c.can('edit') && ~uiBusy);hopPhase.Enable=hopAmplitude.Enable;
   if hopping,for key={'f0_hz','f1_hz','pulse_s','pri_s'},fields.(key{1}).Enable='off';end;direction.Enable='off';end
   if strcmp(c.Config.mode,'CW'),fields.f1_hz.Enable='off';direction.Enable='off';end
-  if hopping,limit.Text='按当前模式随机或码流循环；外部输入触发逐跳推进。无可编程驻留时间；表内 RF 经映射才是 DAC 频率。';else,limit.Text='CW 使用固件定时模式；NLFM 仅二次模型。参数修改须重新预览和预加载。';end
+  isNLFM=strcmp(c.Config.mode,'NLFM') && ~c.Busy && ~uiBusy;
+  basic.ChooseNLFM.Enable=onoff(isNLFM);basic.ClearNLFM.Enable=onoff(isNLFM);
+  basic.UseH.Enable=onoff(isNLFM && strcmp(c.Config.nlfm_model,'general'));
+  if hopping,limit.Text='按当前模式随机或码流循环；外部输入触发逐跳推进。无可编程驻留时间；表内 RF 经映射才是 DAC 频率。';else,limit.Text='CW 使用固件定时模式；NLFM 可选择自定义 RF 曲线。参数修改须重新预览和预加载。';end
   keys=fieldnames(fields);for j=1:numel(keys),if startsWith(keys{j},'scope_'),fields.(keys{j}).Enable=onoff(c.can('edit_scope') && ~uiBusy);end,end
   imp.Enable=onoff(c.can('edit_scope') && ~uiBusy);
   fields.scope_attenuation.Enable='off';fields.scope_attenuation.Tooltip='现有驱动未实现衰减设置，当前仅支持直连倍率 1；不提供无效参数。';
@@ -392,7 +413,7 @@ end
  end
  function plotPreview()
   cla(axT);cla(axF);cla(axQ);p=c.Compiled;plot(axT,p.preview_time_s*1e6,p.preview_voltage_v);xlabel(axT,'us');ylabel(axT,'理论幅度');title(axT,'离线理论预览（非示波器数据）');
-  if isfield(p,'rf_target') && p.rf_target,title(axT,sprintf('DAC%d首段量化波形；合成RF规律见频率轨迹',p.preview_dac_channel));end
+  if isfield(p,'preview_dac_channel') && isfield(p,'rf_target') && p.rf_target,title(axT,sprintf('DAC%d首段量化波形；合成RF规律见频率轨迹',p.preview_dac_channel));end
   if numel(p.preview_time_s)>1
    n=numel(p.preview_voltage_v);v=abs(fft(p.preview_voltage_v));fs=1/median(diff(p.preview_time_s));plot(axF,(0:floor(n/2))*fs/n/1e9,20*log10(max(v(1:floor(n/2)+1),eps)/max(max(v),eps)));xlabel(axF,'预览离散采样频率 / GHz');ylabel(axF,'dB 相对值');
   end
@@ -409,6 +430,8 @@ end
    rows=p.settings.channels;for j=1:2,rows{j,2}=p.cfg.ch(j).start_MHz;rows{j,3}=p.cfg.ch(j).stop_MHz;end;channelTable.Data=channelDisplay(rows);
    if isfield(p,'comp_rf_reference'),title(axQ,'目标机箱RF及两路量化频率；非实测');else,title(axQ,sprintf('DAC%d 基波 DDS；H 补偿 LUT 不等于此频率轨迹',p.preview_dac_channel));end
    title(axT,sprintf('DAC%d 量化编译波形（含启用的补偿；非实测）',p.preview_dac_channel));
+  elseif strcmp(c.Config.mode,'NLFM') && strcmp(c.Config.nlfm_model,'general')
+   viewChoice.Value='频率轨迹';selectView();
   elseif ismember(c.Config.mode,{'LFM','NLFM'}),summary.Value=[summary.Value;{sprintf('设定带宽 %.6g GHz；LFM 斜率 %.6g GHz/us；幅度为数字归一化量。',abs(c.Config.f1_hz-c.Config.f0_hz)/1e9,(c.Config.f1_hz-c.Config.f0_hz)/c.Config.pulse_s/1e15)}];end
   if strcmp(c.Config.mode,'HOP'),displayTable=p.hop_table;for column={'TargetRF_Hz','ActualRF_Hz','ActualDAC_Hz'},key=column{1};displayTable.(key)=displayTable.(key)/1e9;displayTable.Properties.VariableNames{strcmp(displayTable.Properties.VariableNames,key)}=strrep(key,'_Hz','_GHz');end;hopTable.Data=displayTable;xlabel(axQ,'外部输入触发序号');plot(axQ,1:256,p.quantized_frequency_hz/1e9);title(axQ,'每次有效外触发对应机箱RF频率（两路自动选择）');viewChoice.Value='频率轨迹';selectView();title(axT,'驻留时间由外部输入触发决定，未生成伪时域');title(axF,'未定义触发时间，不生成伪频谱');end
  end

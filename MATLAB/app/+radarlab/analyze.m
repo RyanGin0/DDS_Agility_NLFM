@@ -78,6 +78,10 @@ if sum(good)<5 || (mean(good)<.5 && ~(currentRecord && ismember(mode,["LFM","NLF
 if mode=="HOP",r=hops(r,cfg,good);return,end
 explicitOrigin=isfield(cfg,'analysis_origin_explicit') && cfg.analysis_origin_explicit;
 if currentRecord && mode=="NLFM" && ~explicitOrigin
+ if strcmpi(get(cfg,'nlfm_model',''),'general')
+  r.status='缺少通用 NLFM 的脉冲时间基准';
+  r.warnings{end+1}='请以独立触发及固定链路延时设置脉冲起点后重新分析。';return
+ end
  try
   alignment=radarlab.alignNLFM(times,track,good,cfg);
   start=alignment.origin_s;cfg.pulse_start_s=start;explicitOrigin=true;
@@ -160,6 +164,27 @@ e=r.error_hz(good);r.metrics.ideal_rms_error_hz=sqrt(mean(e.^2));r.metrics.ideal
 r.metrics.normalized_rms_error=r.metrics.ideal_rms_error_hz/max(abs(B),eps);
 r.metrics.effective_fit_time_range_s=[min(times(good)) max(times(good))];
 r.metrics.ideal_R2=rsquared(track(good),ideal(good));
+if mode=="NLFM" && strcmpi(get(cfg,'nlfm_model',''),'general')
+ r.parameters.acceptance_thresholds='整脉冲频率 R² ≥ 0.999999';
+ inside=times>=start & times<start+T;
+ frameStep=median(diff(times));
+ complete=r.integrity.complete && all(good(inside)) && min(times(good))-start<=N/(2*fs)+frameStep && ...
+     start+T-max(times(good))<=N/(2*fs)+frameStep;
+ seams=start+get(cfg,'reference_crossing_time_s',[]);
+ validTimes=times(good & inside);
+ limit=N/(2*fs)+frameStep;
+ seamSeen=arrayfun(@(x)any(validTimes>=x-limit & validTimes<x) && any(validTimes>=x & validTimes<=x+limit),seams);
+ r.metrics.covered_crossings=nnz(seamSeen);
+ r.metrics.expected_crossings=numel(seams);
+ r.metrics.trajectory_coverage_fraction=nnz(good & inside)/max(nnz(inside),1);
+ r.metrics.general_nlfm_r2_met=complete && explicitOrigin && all(seamSeen) && ...
+     get(cfg,'measurement_reference_verified',false) && ~r.resource_usage.stft.frame_subsampled && ...
+     r.metrics.ideal_R2>=0.999999;
+ if ~complete || ~all(seamSeen),r.status='轨迹不完整';end
+ if ~explicitOrigin || r.resource_usage.stft.frame_subsampled
+  r.warnings{end+1}='该评分供诊断。验收需要独立脉冲起点和完整 STFT 轨迹。';
+ end
+end
 if mode=="LFM"
  try
   cfg.pulse_start_s=start;lsy=radarlab.lfmToolkit(t,y,fs,cfg);

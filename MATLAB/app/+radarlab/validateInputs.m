@@ -3,6 +3,7 @@ function issues=validateInputs(c,root,captureName)
 if nargin<3,captureName='';end
 cap=radarlab.capabilities();
 issues=struct('wave',{{}},'scope',{{}},'device',{{}},'capture',{{}},'fpga',{{}},'scopeDevice',{{}});
+general=strcmp(c.mode,'NLFM') && strcmp(c.nlfm_model,'general');
 advanced=strcmp(c.mode,'LFM') && (c.lfm_custom_channels || c.compensation_enabled || c.stitch_enabled);
 % Preview maps automatic RF allocation before compiling. Validate that same
 % projection without changing the user's saved draft or an existing preload.
@@ -22,7 +23,7 @@ end
 if ~strcmp(c.mode,'HOP')
  check('wave',finite(effective.pri_s)&&effective.pri_s<=cap.pri_max_s,'当前固件的重复周期不得超过1000 us。');
  check('wave',finite(effective.pri_s)&&abs(effective.pri_s-round(effective.pri_s*cap.timing_clock_hz)/cap.timing_clock_hz)<=1e-15,'重复周期须为2.5 ns的整数倍。');
- if ~advanced && finite(c.pulse_s) && finite(c.f0_hz) && finite(c.f1_hz)
+ if ~advanced && ~general && finite(c.pulse_s) && finite(c.f0_hz) && finite(c.f1_hz)
   cross=strcmp(c.frequency_input,'RF') && min(c.f0_hz,c.f1_hz)<cap.rf_split_hz && max(c.f0_hz,c.f1_hz)>cap.rf_split_hz;
   if strcmp(c.mode,'LFM') && cross
    count=round(c.pulse_s*cap.sample_rate_hz);split=ceil(count*(cap.rf_split_hz-c.f0_hz)/(c.f1_hz-c.f0_hz));
@@ -49,7 +50,13 @@ if strcmp(c.mode,'HOP')
  end
  if strcmp(c.hop_mode,'random'),check('wave',n>=2,'FPGA随机跳变至少需要2个不同频点。');end
 else
- if ~advanced
+ if general
+  check('wave',~isempty(c.nlfm_input),'请选择 NLFM 频率函数或时间–频率表。');
+  check('wave',finite(c.pulse_s)&&c.pulse_s>=cap.pulse_min_s&&c.pulse_s<=cap.pulse_max_s,'通用 NLFM 脉宽须为 0.16–500 us。');
+  if c.compensation_enabled
+   check('wave',isfile(radarlab.Paths.model(root,c.quality_file)),'请选择已绑定的 H 模型。');
+  end
+ elseif ~advanced
   f=[c.f0_hz c.f1_hz];if strcmp(c.mode,'CW'),f=c.f0_hz;end
   if strcmp(c.frequency_input,'RF'),lo=cap.rf_band_hz(1);hi=cap.rf_band_hz(2);msg='目标RF频率须在6.5～11.5 GHz之间。';else,lo=cap.dac_band_hz(1);hi=cap.dac_band_hz(2);msg='DAC频率须在0～3.2 GHz之间。';end
   check('wave',isnumeric(f)&&isreal(f)&&all(isfinite(f))&&all(f>=lo&f<=hi),msg);

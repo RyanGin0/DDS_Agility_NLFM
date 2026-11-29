@@ -1,7 +1,9 @@
-function test_general_nlfm
+function test_general_nlfm(outputDir)
+if nargin==0, outputDir=''; end
 % Whole-pulse phase checks, including the pressure case and every RF seam.
 root=fileparts(fileparts(mfilename('fullpath')));
-addpath(fullfile(root,'MATLAB','app'));
+app=fullfile(root,'MATLAB','app');
+addpath(app);
 T=10e-6; fs=6.4e9; f0=6.85e9; B=100e6;
 laws={@(t) f0+B*(t/T).^2, ...
     @(t) f0+B*(t/T).^3.*(10+(t/T).*(-15+6*t/T)), ...
@@ -39,4 +41,25 @@ r2=1-sum((f-p.actualMeanHz).^2)/sum((p.actualMeanHz-mean(p.actualMeanHz)).^2);
 assert(abs(r2-p.r2)<1e-12);
 fprintf('NLFM_PRESSURE_PASS segments_each=%d events=%d R2=%.12f rmse_Hz=%.3f peak_Hz=%.3f min_slack=%d first_legacy_overflow_word=%d\n', ...
     numel(p.wordLength),numel(p.mask),p.r2,p.rmseHz,p.peakHz,min(p.prefetchSlackWords),p.wordStart(129));
+c=radarlab.defaults;
+c.mode='NLFM';c.nlfm_model='general';c.pulse_s=T;c.pri_s=500e-6;
+c.nlfm_input=target;c.compensation_enabled=true;
+c.quality_file='@models/H_fullband_closedloop_20261110.mat';
+b=radarlab.compile(c,app);
+[loaded,report]=waveform.compile(b.cfg);
+assert(isequal(loaded,b.packet) && report.r2>=0.999999);
+assert(numel(report.wordStart)==2048 && isempty(report.firstPrefetchFailure));
+assert(numel(b.packet)==521488 && numel(report.mask)==64);
+fprintf('NLFM_CALIBRATED_PASS segments_each=%d events=%d R2=%.12f rmse_Hz=%.3f peak_Hz=%.3f min_slack=%d packet_bytes=%d\n', ...
+ numel(report.wordStart),numel(report.mask),report.r2,report.rmseHz,report.peakHz,min(report.prefetchSlackWords),numel(b.packet));
+if ~isempty(outputDir)
+    file=fopen(fullfile(outputDir,'pressure.bin'),'wb');assert(file>=0);
+    cleanup=onCleanup(@() fclose(file));
+    assert(fwrite(file,b.packet,'uint8')==numel(b.packet));
+end
+% Irregular knot spacing gives three nonperiodic handoffs. Verify ownership
+% against the input's interpolated reference rather than crossing counts alone.
+c.compensation_enabled=false;c.pulse_s=20e-6;c.nlfm_input=[0 8.7e9;3e-6 9.1e9;7e-6 8.8e9;20e-6 9.3e9];
+b=radarlab.compile(c,app);
+assert(b.report.r2>=0.999999 && numel(b.report.mask)==3);
 end

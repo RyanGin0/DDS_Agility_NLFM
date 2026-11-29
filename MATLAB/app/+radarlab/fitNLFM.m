@@ -7,7 +7,7 @@ arguments
     options.IntervalMeanHz = []
     options.InversePhaseTurns = []
     options.R2 (1,1) double {mustBeGreaterThan(options.R2,0),mustBeLessThanOrEqual(options.R2,1)} = 0.999999
-    options.SegmentCapacity (1,1) double {mustBeInteger,mustBePositive} = 512
+    options.SegmentCapacity (1,1) double {mustBeInteger,mustBePositive} = 2048
 end
 fs = 6.4e9;
 samples = round(fs*durationS);
@@ -33,6 +33,7 @@ end
 % its own LO, including while muted, so re-entry uses the global RF time.
 rfSplit=9e9; lo=[6.05e9 8.55e9];
 owner=1+(edges(1:samples)>=rfSplit);
+crossings=find(diff(owner)~=0);
 enabled=arrayfun(@(c)any(owner==c),1:2);
 if all(ref==ref(1))
     error('Radar:NLFMConstant','Use CW for a constant frequency trajectory.');
@@ -60,12 +61,27 @@ while true
         correctionHz=diff(correction(:,c))*fs;
         for j=1:segmentCount
             a=16*split(j); b=16*split(j+1); L=b-a;
-            startHz=edges(a+1)+(3*correctionHz(a+1)-correctionHz(a+2))/2;
-            stopHz=edges(b+1)+(3*correctionHz(b)-correctionHz(b-1))/2;
-            delta=(stopHz-startHz)/fs;
-            avg=mean(extendedRef(a+1:b)-startHz+correctionHz(a+1:b))/fs;
-            a2=(3*avg-delta)/L; a3=(delta-2*avg)/L^2;
-            differences=int64(round(2^60*[(startHz-lo(c))/fs+a2+a3,2*a2+6*a3,6*a3]));
+            intervalHz=extendedRef(a+1:b)+correctionHz(a+1:b)-lo(c);
+            % Centered, orthogonal frequency basis with the exact mean.
+            % Integrating the fitted quadratic gives a cubic phase whose
+            % segment integral matches the reference, including inverse H.
+            x=((0:L-1)'-(L-1)/2)/(L/2);
+            m2=mean(x.^2); x2=x.^2-m2;
+            avg=mean(intervalHz);
+            norm2=[sum(x.^2);sum(x2.^2)];
+            basis=[sum(x.*(intervalHz-avg));sum(x2.*(intervalHz-avg))]./norm2;
+            cut=crossings(crossings>a & crossings<b);
+            if numel(cut)==1
+                % Anchor both channels to the same RF phase at the switch.
+                % The integral at the end of the segment stays unchanged.
+                k=cut-a;
+                u=[sum(x(1:k)) sum(x2(1:k))];
+                v=u.'./norm2;
+                basis=basis+v*((sum(intervalHz(1:k)-avg)-u*basis)/(u*v));
+            end
+            a1=2/L; x0=x(1);
+            differences=int64(round((2^60/fs)*[avg+basis(1)*x0+basis(2)*(x0^2-m2), ...
+                a1*(basis(1)+basis(2)*(2*x0+a1)),2*basis(2)*a1^2]));
             coeff(j,:,c)=[int64(p) differences];
             [phase(a+1:b,c),p]=replay(p,differences,L,phaseMask);
         end
@@ -95,7 +111,7 @@ ready=zeros(size(start)); slack=zeros(size(start));
 for j=4:segmentCount
     first=max(ready(j-1)+1,start(j-3));
     if j==4, first=0; end
-    ready(j)=first+33;
+    ready(j)=first+17;
     slack(j)=start(j)-ready(j);
 end
 unsafe=find(slack(4:end)<=0,1)+3;

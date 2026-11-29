@@ -9,6 +9,9 @@ validateattributes(c.pulse_s,{'numeric'},{'scalar','real','finite','positive'});
 advanced=strcmp(c.mode,'LFM') && (c.lfm_custom_channels || c.compensation_enabled || c.stitch_enabled);
 validateattributes(c.pri_s,{'numeric'},{'scalar','real','finite','positive'});
 if ~advanced && ~strcmp(c.mode,'HOP'),assert(c.pri_s>=c.pulse_s,'Radar:PRI','重复周期不得小于脉宽');end
+if strcmp(c.mode,'NLFM') && strcmp(c.nlfm_model,'general')
+ b=radarlab.compileGeneralNLFM(c,root);return
+end
 if strcmp(c.frequency_input,'RF') && ~strcmp(c.mode,'HOP') && ~advanced
  b=radarlab.compileRF(c,root);return
 end

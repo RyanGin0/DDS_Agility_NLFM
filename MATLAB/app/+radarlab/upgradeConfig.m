@@ -10,6 +10,7 @@ extra=struct('format_version',1,'hop_point_count',256,'hop_custom_table',false,'
  'stitch_start_mhz',100,'stitch_stop_mhz',500,'compensation_channels',{{ ...
  'LFM',100,300,50,0,.2,0,0,0,1,true; ...
  'LFM',300,500,50,40,.2,0,0,0,1,true}});
+extra.nlfm_input='';extra.nlfm_compensation=false;
 extra.frequency_input='DAC';extra.comp_rf_duration_s=500e-6; % Legacy files retain their frequency meaning.
 extra.comp_rf_auto=false; % Existing manual/gapped experiments retain their timing.
 extra.h_boundary_policy='hold';extra.comp_amp_policy='raw_fullscale';
