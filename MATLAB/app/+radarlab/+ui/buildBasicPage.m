@@ -37,8 +37,10 @@ file=uilabel(grid,'Text','二次 NLFM','WordWrap','off');file.Layout.Column=[2 3
 clearFile=uibutton(grid,'Text','恢复二次','ButtonPushedFcn',callbacks.ClearNLFM);
 useH=uicheckbox(grid,'Text','启用 H 补偿','Value',config.nlfm_compensation, ...
     'ValueChangedFcn',callbacks.Changed);
-useH.Layout.Column=[1 4];
+useH.Layout.Column=[1 2];
+model=uibutton(grid,'Text','选择 H 模型','ButtonPushedFcn',@(~,~)callbacks.ChooseModel());
+model.Layout.Column=[3 4];
 view=struct('Grid',grid,'Mode',mode,'Direction',direction, ...
     'Fields',fields,'Labels',labels,'Units',units,'Limit',limit, ...
-    'FrequencyInput',frequency,'ChooseNLFM',choose,'NLFMFile',file,'ClearNLFM',clearFile,'UseH',useH);
+    'FrequencyInput',frequency,'ChooseNLFM',choose,'NLFMFile',file,'ClearNLFM',clearFile,'UseH',useH,'ChooseH',model);
 end

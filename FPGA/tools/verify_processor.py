@@ -5,6 +5,7 @@ parser=argparse.ArgumentParser(description='Native processor regression; no hard
 parser.add_argument('output',type=Path)
 parser.add_argument('--cc',default=os.environ.get('CC','gcc'),help='C compiler executable')
 parser.add_argument('--vectors',type=Path,help='Host-generated schema3/CWQ2 manifests and frames')
+parser.add_argument('--nlfm-frame',type=Path,help='MATLAB test_general_nlfm pressure.bin')
 args=parser.parse_args()
 r=Path(__file__).resolve().parents[1];o=args.output.resolve();o.mkdir(parents=True,exist_ok=False)
 env=os.environ.copy()
@@ -50,5 +51,7 @@ if args.vectors:
    path=directory/entry['file']
    if hashlib.sha256(path.read_bytes()).hexdigest()!=entry['sha256'].lower():raise ValueError('Vector hash mismatch: '+str(path))
    run(path.stem,exe,path,entry.get('expected','ACCEPT'))
+if args.nlfm_frame:
+ run('general_nlfm_frame',compile_test('general_nlfm_frame'),args.nlfm_frame.resolve())
 (o/'verification.json').write_text(json.dumps({'status':'PASS','suites':results,'compiler':args.cc,'hardware':'NOT_RUN'},indent=2),encoding='utf-8')
 

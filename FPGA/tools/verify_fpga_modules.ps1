@@ -3,7 +3,7 @@
 param(
  [string]$Vivado='D:\AMDDesignTools\2025.2\Vivado',
  [string]$OutputDirectory=(Join-Path ([IO.Path]::GetTempPath()) ('dds-rtl-'+[guid]::NewGuid().ToString('N'))),
- [string]$DdsWrapper='', [string]$Python='python',
+ [string]$DdsWrapper='', [string]$Python='python', [string]$GeneralNlfmFrame='',
  [string[]]$Tests=@('tb_support_modules_audit','tb_clock_domain_session_audit','tb_dac_stream_fanout_audit','tb_physical_clock_audit','tb_channel_correction_memory_audit','tb_engine_bounds_audit','tb_axi_mailbox_audit','tb_command_decoder_audit','tb_parallel_phase','tb_frequency_hopping','tb_rf_envelope','tb_hop_random')
 )
 $ErrorActionPreference='Stop'
@@ -15,9 +15,14 @@ $markers=@{
  tb_axi_mailbox_audit='PASS tb_axi_mailbox_audit';tb_command_decoder_audit='PASS tb_command_decoder_audit'
  tb_parallel_phase='V108_COMPACT_PHASE_PASS';tb_frequency_hopping='CW_INTEGRATED_PASS'
  tb_rf_envelope='RF_ENVELOPE_PASS cases=6';tb_hop_random='CW256_PASS'
+ tb_general_nlfm='GENERAL_NLFM_RTL_PASS masks=64 words=80000 pulses=2'
 }
 foreach($test in $Tests){if(!$markers.ContainsKey($test)){throw "Unknown test: $test"}}
 if(!$Tests.Count){throw 'Select at least one test'}
+if($Tests -contains 'tb_general_nlfm'){
+ if(!$GeneralNlfmFrame){throw 'Run test_general_nlfm(outputDir) in MATLAB first and pass pressure.bin.'}
+ $GeneralNlfmFrame=(Resolve-Path -LiteralPath $GeneralNlfmFrame).Path
+}
 # Resolve caller-relative inputs before changing working directory.
 if($DdsWrapper){$DdsWrapper=(Resolve-Path -LiteralPath $DdsWrapper).Path}
 if(Test-Path -LiteralPath $OutputDirectory){throw 'OutputDirectory must be new to prevent stale simulation results'}
@@ -41,6 +46,9 @@ function Tool([string]$name){
 Push-Location $Out
 try {
  Save-Summary
+ if($Tests -contains 'tb_general_nlfm'){
+  Copy-Item -LiteralPath $GeneralNlfmFrame -Destination 'pressure.bin'
+ }
  if(!$DdsWrapper){
   $config=Get-Content -LiteralPath (Join-Path $Root 'fpga/ip/dds_sine_generator_config.json') -Raw | ConvertFrom-Json
   $properties=foreach($property in $config.PSObject.Properties){

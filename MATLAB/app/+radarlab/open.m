@@ -242,7 +242,10 @@ end
    if strcmp(target,'hop') && strcmp(q.hop_mode,'random'),q.hop_custom_table=false;q.hop_point_count=firmware.hop_max_points;end
    q.lfm_custom_channels=strcmp(target,'comp');
    if strcmp(target,'comp'),q.compensation_enabled=true;q.h_boundary_policy='hold';end
-   if ~strcmp(target,'comp'),q.compensation_enabled=false;q.stitch_enabled=false;end
+   if ~strcmp(target,'comp')
+    q.compensation_enabled=strcmp(wanted,'NLFM') && strcmp(q.nlfm_model,'general') && q.nlfm_compensation;
+    q.stitch_enabled=false;
+   end
    % Device settings belong to the bench, not an individual waveform draft.
    names=fieldnames(previous);for j=1:numel(names),if startsWith(names{j},'scope_')||startsWith(names{j},'fpga_'),q.(names{j})=previous.(names{j});end,end
    c.edit(q);pageKind=target;sync();cla(axT);cla(axF);cla(axQ);summary.Value={'页面已切换，原预加载失效；未向硬件发送命令。'};
@@ -316,6 +319,7 @@ end
   isNLFM=strcmp(c.Config.mode,'NLFM') && ~c.Busy && ~uiBusy;
   basic.ChooseNLFM.Enable=onoff(isNLFM);basic.ClearNLFM.Enable=onoff(isNLFM);
   basic.UseH.Enable=onoff(isNLFM && strcmp(c.Config.nlfm_model,'general'));
+  basic.ChooseH.Enable=basic.UseH.Enable;
   if hopping,limit.Text='按当前模式随机或码流循环；外部输入触发逐跳推进。无可编程驻留时间；表内 RF 经映射才是 DAC 频率。';else,limit.Text='CW 使用固件定时模式；NLFM 可选择自定义 RF 曲线。参数修改须重新预览和预加载。';end
   keys=fieldnames(fields);for j=1:numel(keys),if startsWith(keys{j},'scope_'),fields.(keys{j}).Enable=onoff(c.can('edit_scope') && ~uiBusy);end,end
   imp.Enable=onoff(c.can('edit_scope') && ~uiBusy);

@@ -42,6 +42,13 @@ int main(int argc, char **argv)
     memcpy(event + 8, event, 4); /* Repeat a word index with valid packet CRCs. */
     update_crc(length);
     if (validate(length, &info, &error) != DPD_STATUS_SLOT_GEOMETRY) return 1;
-    puts("GENERAL_NLFM_NATIVE_PASS MATLAB pressure frame plus repeated event rejection");
+
+    /* A dual-channel general profile cannot omit lane selection. */
+    length = (size_t)(event - frame);
+    dpd_put_le32(frame + 16, (uint32_t)(length - DPD_PLAN_HEADER_BYTES));
+    dpd_put_le32(frame + 208, 0);
+    update_crc(length);
+    if (validate(length, &info, &error) != DPD_STATUS_SLOT_GEOMETRY) return 1;
+    puts("GENERAL_NLFM_NATIVE_PASS MATLAB pressure frame, duplicate and missing event rejection");
     return 0;
 }

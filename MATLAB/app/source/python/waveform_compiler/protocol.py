@@ -6,6 +6,8 @@ HEADER = 256
 Q60 = 1 << 60
 MAX_PAYLOAD = 586368
 LAB_COMPACT = 0x10
+GENERAL_NLFM = 0x20
+GENERAL_NLFM_CAPACITY = 2048
 LAB_ABI_VERSION = 0x00030003
 LAB_CAPABILITY = 0x200
 
@@ -111,25 +113,32 @@ def unpack(data):
     if crc(h)!=expected or crc(payload)!=struct.unpack_from('<I',h,20)[0] or len(payload)!=struct.unpack_from('<I',h,16)[0]:
         raise ValueError('schema3 frame CRC/length')
     flags=struct.unpack_from('<I',h,204)[0]
-    if struct.unpack_from('<3I',h,192)!=(104,64,88) or flags&7!=7 or flags&~31 or any(h[208:]):
+    general = bool(flags & GENERAL_NLFM)
+    mask_count = struct.unpack_from('<I', h, 208)[0] if general else 0
+    if (struct.unpack_from('<3I',h,192)!=(104,64,88) or flags&7!=7 or flags&~63 or
+            any(h[212 if general else 208:]) or mask_count>256):
         raise ValueError('schema3 reserved/entry sizes')
     pc,sc,gc=struct.unpack_from('<3I',h,72)
     if not 1<=pc<=8 or not 1<=sc<=4 or gc>4096:
         raise ValueError('schema3 counts')
     mode=struct.unpack_from('<I',h,172)[0]
+    if general and (mode != 1 or not flags & LAB_COMPACT):
+        raise ValueError('general NLFM mode/compact capability')
+    capacity = GENERAL_NLFM_CAPACITY if general else 128
     if mode not in (0,1):
         raise ValueError('schema3 unsupported or retired waveform mode')
     if flags & LAB_COMPACT:
-        if pc!=2*sc or sc!=1 or gc>256:
+        if pc!=2*sc or sc!=1 or gc>2*capacity:
             raise ValueError('lab compact counts/mode')
         if mode and flags&8:raise ValueError('lab demo does not support coherent stitch')
     offsets=struct.unpack_from('<4I',h,84)
     if offsets!=(0,pc*104,pc*104+sc*64,pc*104+sc*64+gc*88):raise ValueError('schema3 offsets')
     table_end = offsets[3]
     lut_length, lut_crc = struct.unpack_from('<2I', h, 100)
-    if (table_end + lut_length != len(payload) or
+    lut_end = table_end + lut_length
+    if (lut_end + mask_count*8 != len(payload) or
             crc(payload[:table_end]) != struct.unpack_from('<I', h, 44)[0] or
-            crc(payload[table_end:]) != lut_crc):
+            crc(payload[table_end:lut_end]) != lut_crc):
         raise ValueError('schema3 table/LUT CRC/length')
     groups=[]
     for offset,count,size in zip(offsets[:3],(pc,sc,gc),(104,64,88)):
@@ -144,12 +153,12 @@ def unpack(data):
         if any(value not in (0, 1) for value in enabled) or not any(enabled):
             raise ValueError('schema3 slot channel enable requires 0/1 and at least one enabled channel; use STOP for both off')
     if flags & LAB_COMPACT:
-        if struct.unpack_from('<I',h,140)[0]!=128:
+        if struct.unpack_from('<I',h,140)[0]!=capacity:
             raise ValueError('lab compact capacity')
         for i,p in enumerate(groups[0]):
             channel,kind,words=struct.unpack_from('<3I',p,4)
             offset,count=struct.unpack_from('<2I',p,84)
-            if channel!=i%2 or not 1<=words<=200000 or not 1<=count<=128 or offset+count>gc:
+            if channel!=i%2 or not 1<=words<=200000 or not 1<=count<=capacity or offset+count>gc:
                 raise ValueError('lab compact profile capacity')
             if kind>2:raise ValueError('lab supports only CW/LFM/quadratic NLFM')
             if mode==0 and kind>1:raise ValueError('lab QUALITY requires CW/LFM')
@@ -161,5 +170,17 @@ def unpack(data):
             # Import locally to avoid the serializer/compiler import cycle.
             from .compact_plan import preparation_schedule
             preparation_schedule([dict(start_word=struct.unpack_from('<I',s,4)[0])
-                                  for s in groups[2][offset:offset+count]])
-    return dict(profiles=groups[0],slots=groups[1],segments=groups[2],lut=payload[offsets[3]:])
+                                  for s in groups[2][offset:offset+count]], 17 if general else 33)
+    result = dict(profiles=groups[0],slots=groups[1],segments=groups[2],lut=payload[table_end:lut_end])
+    if general:
+        schedule=list(struct.iter_unpack('<II',payload[lut_end:])); slot=groups[1][0]
+        enables=[struct.unpack_from('<I',slot,i)[0] for i in (8,20)]
+        if bool(schedule) != all(enables):
+            raise ValueError('general NLFM schedule requires both channels')
+        previous=-1; words=struct.unpack_from('<I',groups[0][0],12)[0]
+        for word, mask in schedule:
+            if not previous < word < words or mask > 65535:
+                raise ValueError('general NLFM schedule geometry')
+            previous=word
+        result['rf_masks']=schedule
+    return result

@@ -8,12 +8,14 @@ pri=round(c.pri_s*400e6);
 assert(abs(pri-c.pri_s*400e6)<1e-6,'Radar:NLFMPRI','PRI must use the 2.5 ns grid.');
 f=radarlab.nlFMInput(c);
 args={'InitialPhaseTurns',c.phase_deg/360};
-comp=c.compensation_enabled;
+comp=c.compensation_enabled; modelHash='';
 gain={uint32([]),uint32([])}; hold=[0 0];
 if comp
     modelFile=radarlab.Paths.model(root,c.quality_file);
     assert(isfile(modelFile),'Radar:NLFMCalibration','Select a bound RF calibration file.');
     data=load(modelFile,'quality');
+    file=fopen(modelFile,'rb');assert(file>=0,'Radar:NLFMCalibration','Cannot read the calibration file.');
+    cleanup=onCleanup(@() fclose(file));modelHash=lower(sha256_hex_compat(fread(file,inf,'*uint8')));clear cleanup
     models=data.quality.models; mapping=lfm_correction.validateMapping(data.quality.mapping);
     assert(isequal([mapping.ch.rf_offset_hz],cap.rf_lo_hz) && ...
         all([mapping.ch.phase_sign]==1) && all([mapping.ch.nyquist_zone]==1), ...
@@ -60,6 +62,7 @@ if comp
 end
 packet=radarlab.packNLFM(p,pri,c.amplitude,gain,hold);
 [settings,cfg]=radarlab.settings(c,root);
+if comp,settings.quality_file=modelFile;end
 cfg.general_nlfm=true;
 q=c;
 q.f0_hz=min(p.referenceHz);q.f1_hz=max(p.referenceHz);
@@ -76,7 +79,7 @@ report.required_abi_version=hex2dec('00030004');
 cfg.general_nlfm_packet=packet;
 cfg.general_nlfm_report=report;
 b=struct('settings',settings,'cfg',cfg,'config',c,'mode','NLFM','source','OFFLINE_COMPILED', ...
-    'packet',packet,'packet_is_transport_frame',true,'rf_target',true,'analysis_config',q,'report',report, ...
+    'compensation_model_sha256',modelHash,'packet',packet,'packet_is_transport_frame',true,'rf_target',true,'analysis_config',q,'report',report, ...
     'reference_time_s',p.referenceTimeS(k),'reference_frequency_hz',p.referenceHz(k), ...
     'quantized_frequency_hz',p.actualMeanHz(k),'actual_pulse_s',c.pulse_s, ...
     'actual_start_hz',p.actualMeanHz(1),'actual_end_hz',p.actualMeanHz(end), ...
@@ -89,6 +92,6 @@ b=struct('settings',settings,'cfg',cfg,'config',c,'mode','NLFM','source','OFFLIN
         axis=unwrap(angle(model.response(:)))/(2*pi);
         % Extrapolation only extends the muted channel phase. Active RF
         % samples are admitted against the bound calibration band below.
-        turns=-interp1(model.freq_hz(:),axis,rf,'linear','extrap');
+        turns=-interp1(model.freq_hz(:),axis,rf,'linear','extrap')-mapping.ch(ch).phase_offset_rad/(2*pi);
     end
 end

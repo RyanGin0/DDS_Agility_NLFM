@@ -13,6 +13,11 @@ elseif mode=="NLFM"
   v=m.ideal_R2;text=sprintf('%.17g',v);
   if isfinite(v) && v~=0 && contains(lower(text),'e'),text=sprintf('%.*f',max(0,16-floor(log10(abs(v)))),v);end
   rows={'NLFM相似度 R²',text};
+  if isfield(m,'general_nlfm_r2_met')
+   status='待验收或低于门限';if m.general_nlfm_r2_met,status='通过';end
+   rows(end+1,:)={'整脉冲频率验收',status};
+   rows(end+1,:)={'跨界覆盖',sprintf('%d/%d',m.covered_crossings,m.expected_crossings)};
+  end
  else
   reason='未能可靠计算';if isfield(a,'warnings') && ~isempty(a.warnings),reason=a.warnings{end};end
   rows={'NLFM相似度 R²',reason};

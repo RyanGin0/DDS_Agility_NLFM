@@ -5,6 +5,9 @@ root=fileparts(fileparts(mfilename('fullpath')));
 app=fullfile(root,'MATLAB','app');
 addpath(app);
 T=10e-6; fs=6.4e9; f0=6.85e9; B=100e6;
+cfg=radarlab.defaults;cfg.mode='NLFM';cfg.nlfm_model='general';
+cfg.pulse_s=T;cfg.pri_s=500e-6;cfg.compensation_enabled=true;
+cfg.quality_file='@models/H_fullband_closedloop_20261110.mat';
 laws={@(t) f0+B*(t/T).^2, ...
     @(t) f0+B*(t/T).^3.*(10+(t/T).*(-15+6*t/T)), ...
     @(t) f0+B*(1+sin(2*pi*t/T))/2, ...
@@ -15,8 +18,13 @@ for c=1:2
         p=radarlab.fitNLFM(@(t) f(t)+(c-1)*2.5e9,T);
         assert(p.r2>=0.999999 && isequal(p.enabled,[c==1 c==2]));
         assert(isempty(p.firstPrefetchFailure));
+        cfg.nlfm_input=@(t)f(t)+(c-1)*2.5e9;
+        corrected=radarlab.compile(cfg,app);
+        assert(corrected.report.r2>=0.999999 && corrected.report.compensation);
+        assert(isequal(corrected.report.enabled,[c==1 c==2]));
         if k==1, assert(numel(p.wordLength)==1); end
-        fprintf('NLFM channel=%d law=%d segments=%d R2=%.12f\n',c-1,k,numel(p.wordLength),p.r2);
+        fprintf('NLFM channel=%d law=%d segments=%d R2=%.12f H_R2=%.12f\n', ...
+            c-1,k,numel(p.wordLength),p.r2,corrected.report.r2);
     end
 end
 T=100e-6; w=2*pi*32/T;

@@ -25,12 +25,18 @@ if mode=="CW"
 end
 if ~ismember(mode,["LFM","NLFM","HOP"]),error('RadarLab:Mode','不支持的分析类型');end
 start=get(cfg,'pulse_start_s',0);
+general=mode=="NLFM" && strcmpi(get(cfg,'nlfm_model',''),'general');
+seams=start+get(cfg,'reference_crossing_time_s',[]);
 sampleFirst=1;sampleLast=numel(y);
 if mode~="HOP" && ~currentRecord,[sampleFirst,sampleLast]=radarlab.sampleRange(t,start,start+cfg.pulse_s);end
 analysisCount=max(0,sampleLast-sampleFirst+1);
 if analysisCount<256,r.status='算法未能可靠提取';r.warnings{end+1}='有效窗口不足256个样本';return,end
 % Hann STFT; bounded time/frequency display, no Signal Processing Toolbox required.
 N=min(policy.max_stft_window_samples,2^floor(log2(analysisCount/16)));N=max(64,N);
+if general && isfield(cfg,'reference_time_s') && numel(cfg.reference_time_s)>1
+ slope=max(abs(diff(cfg.reference_frequency_hz(:))./diff(cfg.reference_time_s(:))));
+ if slope>0,N=min(N,max(64,2^floor(log2(2*fs/sqrt(slope)))));end
+end
 if mode=="HOP" && isfield(cfg,'hop_trigger_times_s') && numel(cfg.hop_trigger_times_s)==257
  dwell=min(diff(cfg.hop_trigger_times_s));N=min(N,max(64,2^floor(log2(fs*dwell/4))));
 end
@@ -40,6 +46,13 @@ if frameCount>policy.max_stft_frames
  starts=unique(round(linspace(sampleFirst,sampleLast-N+1,policy.max_stft_frames)));
 else
  starts=sampleFirst+(0:frameCount-1)*hop;
+end
+ordinaryStarts=starts;
+if general && ~isempty(seams)
+ boundary=round((seams(:).'-t(1))*fs)+1;
+ seamStarts=[boundary-N boundary];
+ seamStarts=seamStarts(seamStarts>=sampleFirst & seamStarts<=sampleLast-N+1);
+ starts=unique([starts seamStarts]);
 end
 r.resource_usage.stft=struct('available_frames',frameCount,'processed_frames',numel(starts), ...
  'frame_subsampled',frameCount>policy.max_stft_frames,'analysis_sample_range',[sampleFirst sampleLast], ...
@@ -164,25 +177,28 @@ e=r.error_hz(good);r.metrics.ideal_rms_error_hz=sqrt(mean(e.^2));r.metrics.ideal
 r.metrics.normalized_rms_error=r.metrics.ideal_rms_error_hz/max(abs(B),eps);
 r.metrics.effective_fit_time_range_s=[min(times(good)) max(times(good))];
 r.metrics.ideal_R2=rsquared(track(good),ideal(good));
-if mode=="NLFM" && strcmpi(get(cfg,'nlfm_model',''),'general')
+if general
  r.parameters.acceptance_thresholds='整脉冲频率 R² ≥ 0.999999';
  inside=times>=start & times<start+T;
- frameStep=median(diff(times));
+ frameStep=max(diff(ordinaryStarts))/fs;
+ if isempty(frameStep),frameStep=Inf;end
  complete=r.integrity.complete && all(good(inside)) && min(times(good))-start<=N/(2*fs)+frameStep && ...
      start+T-max(times(good))<=N/(2*fs)+frameStep;
- seams=start+get(cfg,'reference_crossing_time_s',[]);
  validTimes=times(good & inside);
- limit=N/(2*fs)+frameStep;
+ limit=N/(2*fs)+2/fs;
  seamSeen=arrayfun(@(x)any(validTimes>=x-limit & validTimes<x) && any(validTimes>=x & validTimes<=x+limit),seams);
  r.metrics.covered_crossings=nnz(seamSeen);
  r.metrics.expected_crossings=numel(seams);
  r.metrics.trajectory_coverage_fraction=nnz(good & inside)/max(nnz(inside),1);
- r.metrics.general_nlfm_r2_met=complete && explicitOrigin && all(seamSeen) && ...
-     get(cfg,'measurement_reference_verified',false) && ~r.resource_usage.stft.frame_subsampled && ...
+ intervals=diff([start;seams(:);start+T]);
+ gridCoversTrace=frameStep<=min(intervals)/4;
+ r.metrics.general_nlfm_r2_met=complete && ~r.integrity.measurement_limited && ...
+     explicitOrigin && all(seamSeen) && gridCoversTrace && ...
+     get(cfg,'measurement_reference_verified',false) && ...
      r.metrics.ideal_R2>=0.999999;
  if ~complete || ~all(seamSeen),r.status='轨迹不完整';end
- if ~explicitOrigin || r.resource_usage.stft.frame_subsampled
-  r.warnings{end+1}='该评分供诊断。验收需要独立脉冲起点和完整 STFT 轨迹。';
+ if ~explicitOrigin || ~gridCoversTrace
+  r.warnings{end+1}='该评分供诊断。验收需要独立脉冲起点和覆盖各频段的测频帧。';
  end
 end
 if mode=="LFM"
