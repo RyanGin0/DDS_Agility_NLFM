@@ -25,6 +25,10 @@ extern "C" {
 /* Compact lab limits apply only when header[204] carries LAB_COMPACT.
  * Historical schema2/advanced schema3 parsing retains its original limits. */
 #define DPD_ONLINE_LAB_COMPACT          0x10U
+#define DPD_ONLINE_GENERAL_NLFM         0x20U
+#define DPD_NLFM_MAX_PROFILE_SEGMENTS   2048U
+#define DPD_NLFM_MAX_MASKS              256U
+#define DPD_NLFM_PREFETCH_WORDS         17U
 #define DPD_LAB_MAX_PAIRS               3U
 #define DPD_LAB_MAX_PROFILE_SEGMENTS    128U
 #define DPD_LAB_MAX_SEGMENTS            256U
@@ -178,6 +182,7 @@ typedef struct {
     uint32_t switch_policy, dwell_words;
     uint32_t mode, compensation_policy, profile_count, slot_count, segment_count;
     uint32_t slot_table_offset, segment_table_offset, lut_blob_offset, lut_blob_bytes;
+    uint32_t mask_count;
     uint32_t schema_version, profile_entry_bytes, slot_entry_bytes, segment_entry_bytes, feature_flags;
 } dpd_frame_info_t;
 

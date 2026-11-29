@@ -499,7 +499,7 @@ static int amplitude_range_ok(const uint8_t *segment,uint32_t samples)
 static dpd_status_t decode_online(const uint8_t *h,const uint8_t *p,size_t n,
                                   dpd_frame_info_t *f,dpd_error_detail_t *e)
 {
- uint32_t pc,sc,gc,so,go,lo,lb,mode,comp,i,j,lab,owners[8]={0};
+ uint32_t pc,sc,gc,so,go,lo,lb,mode,comp,i,j,lab,general,capacity,owners[8]={0};
  unsigned char segment_used[DPD_ONLINE_MAX_SEGMENTS]={0};
  const uint8_t *slots;
 #define O_FAIL(c,o,x,y) do{set_error(e,(c),(o),(uint32_t)(x),(uint32_t)(y));return(c);}while(0)
@@ -507,9 +507,14 @@ static dpd_status_t decode_online(const uint8_t *h,const uint8_t *p,size_t n,
  if(f->version_minor!=1)O_FAIL(DPD_STATUS_UNSUPPORTED_VERSION,5,1,f->version_minor);
  if(O_H(32)!=0x504c4e31U||O_H(36)!=3)O_FAIL(DPD_STATUS_BAD_PLAN_SCHEMA,36,3,O_H(36));
  if(O_H(192)!=104||O_H(196)!=64||O_H(200)!=88)O_FAIL(DPD_STATUS_BAD_PLAN_SCHEMA,192,104,O_H(192));
- if((O_H(204)&~31U)!=0 || (O_H(204)&7U)!=7U)O_FAIL(DPD_STATUS_BAD_PLAN_SCHEMA,204,7,O_H(204));
+ if((O_H(204)&~63U)!=0 || (O_H(204)&7U)!=7U)O_FAIL(DPD_STATUS_BAD_PLAN_SCHEMA,204,7,O_H(204));
  lab=O_H(204)&DPD_ONLINE_LAB_COMPACT;
- for(i=208;i<256;i++)if(h[i])O_FAIL(DPD_STATUS_RESERVED_NONZERO,i,0,h[i]);
+ general=O_H(204)&DPD_ONLINE_GENERAL_NLFM;
+ capacity=general?DPD_NLFM_MAX_PROFILE_SEGMENTS:DPD_LAB_MAX_PROFILE_SEGMENTS;
+ f->mask_count=general?O_H(208):0;
+ if(general&&(!lab||O_H(172)!=1U||f->mask_count>DPD_NLFM_MAX_MASKS))
+  O_FAIL(DPD_STATUS_BAD_PLAN_SCHEMA,204,DPD_ONLINE_LAB_COMPACT|DPD_ONLINE_GENERAL_NLFM,O_H(204));
+ for(i=general?212:208;i<256;i++)if(h[i])O_FAIL(DPD_STATUS_RESERVED_NONZERO,i,0,h[i]);
  f->schema_version=3;f->profile_entry_bytes=104;f->slot_entry_bytes=64;f->segment_entry_bytes=88;f->feature_flags=O_H(204);
  f->plan_id=O_H(40);f->operation_id=O_H(48);f->boot_epoch=O_H(52);
  f->mode=mode=O_H(172);f->compensation_policy=comp=O_H(176);f->switch_policy=O_H(180);f->target_profile_id=O_H(184);f->dwell_words=O_H(188);
@@ -522,14 +527,15 @@ static dpd_status_t decode_online(const uint8_t *h,const uint8_t *p,size_t n,
   O_FAIL(DPD_STATUS_UNSUPPORTED_MODE,172,1,mode);
  if(mode>2)O_FAIL(DPD_STATUS_BAD_MODE,172,1,mode);
  if(comp>1)O_FAIL(DPD_STATUS_BAD_COMPENSATION_POLICY,176,1,comp);
- if(mode&&comp)O_FAIL(DPD_STATUS_COMPENSATION_NOT_ALLOWED,176,0,comp);
+ if(mode&&comp&&!general)O_FAIL(DPD_STATUS_COMPENSATION_NOT_ALLOWED,176,0,comp);
  if(lab&&mode&&(O_H(204)&8U))O_FAIL(DPD_STATUS_UNSUPPORTED_MODE,204,7U|DPD_ONLINE_LAB_COMPACT,O_H(204));
  if(!f->operation_id)O_FAIL(DPD_STATUS_BAD_OPERATION_ID,48,1,0);
  if(O_H(56)>1||O_H(60)||O_H(124)||O_H(120)>1)O_FAIL(DPD_STATUS_UNSUPPORTED_MODE,56,1,O_H(56));
  if(O_H(64)<1||O_H(64)>2||O_H(68)<1||O_H(68)>2)O_FAIL(DPD_STATUS_BAD_CHANNEL_RANGE,64,2,O_H(64));
  if(O_H(148)!=2500||O_H(152)!=16||O_H(156)!=16||get64(h+160)!=6400000000ULL||O_H(168)!=400000000)O_FAIL(DPD_STATUS_BAD_PLAN_SCHEMA,148,2500,O_H(148));
  if(f->message_type==DPD_MSG_PLAN_STATUS||f->message_type==DPD_MSG_PLAN_STOP||f->message_type==DPD_MSG_PLAN_DISARM||f->message_type==DPD_MSG_PLAN_SWITCH_PROFILE||f->message_type==DPD_MSG_PLAN_ARM){
-  const unsigned empty[]={44,72,76,80,84,88,92,96,100,104};
+  const unsigned empty[]={44,72,76,80,84,88,92,96,100,104,208};
+  if(general)O_FAIL(DPD_STATUS_BAD_PLAN_SCHEMA,204,DPD_ONLINE_LAB_COMPACT,O_H(204));
   if(n)O_FAIL(DPD_STATUS_BAD_PLAN_SCHEMA,16,0,n);
   for(i=0;i<sizeof(empty)/sizeof(empty[0]);i++)if(O_H(empty[i]))O_FAIL(DPD_STATUS_BAD_PLAN_SCHEMA,empty[i],0,O_H(empty[i]));
   if(f->message_type==DPD_MSG_PLAN_SWITCH_PROFILE||f->message_type==DPD_MSG_PLAN_ARM){
@@ -543,11 +549,11 @@ static dpd_status_t decode_online(const uint8_t *h,const uint8_t *p,size_t n,
  if(!sc||sc>4||(mode==0&&sc!=1))O_FAIL(DPD_STATUS_BAD_SLOT_COUNT,76,mode==0?1:4,sc);
  if(pc!=2*sc)O_FAIL(DPD_STATUS_BAD_PROFILE_COUNT,72,2*sc,pc);
  if(lab&&((mode!=2&&sc!=1)||(mode==2&&sc>DPD_LAB_MAX_PAIRS)))O_FAIL(DPD_STATUS_BAD_SLOT_COUNT,76,mode==2?DPD_LAB_MAX_PAIRS:1,sc);
- if(lab&&gc>DPD_LAB_MAX_SEGMENTS)O_FAIL(DPD_STATUS_CAPACITY_EXCEEDED,80,DPD_LAB_MAX_SEGMENTS,gc);
+ if(lab&&gc>2U*capacity)O_FAIL(DPD_STATUS_CAPACITY_EXCEEDED,80,2U*capacity,gc);
  if(gc>4096)O_FAIL(DPD_STATUS_CAPACITY_EXCEEDED,80,4096,gc);
  if(O_H(84)||(uint64_t)pc*104!=so||(uint64_t)so+sc*64!=go||(uint64_t)go+gc*88!=lo)O_FAIL(DPD_STATUS_BAD_PLAN_SCHEMA,88,pc*104,so);
- if(lo>n||lb!=n-lo)O_FAIL(DPD_STATUS_CAPACITY_EXCEEDED,96,n,lo);
- if(mode&&lb)O_FAIL(DPD_STATUS_COMPENSATION_NOT_ALLOWED,100,0,lb);
+ if(lo>n||(uint64_t)lb+8U*f->mask_count!=n-lo)O_FAIL(DPD_STATUS_CAPACITY_EXCEEDED,96,n,lo);
+ if(mode&&lb&&!general)O_FAIL(DPD_STATUS_COMPENSATION_NOT_ALLOWED,100,0,lb);
  if(lb>DPD_MAX_PAYLOAD_BYTES)O_FAIL(DPD_STATUS_CAPACITY_EXCEEDED,100,DPD_MAX_PAYLOAD_BYTES,lb);
  if(dpd_crc32_iso_hdlc(p,lo)!=O_H(44))O_FAIL(DPD_STATUS_TABLE_CRC,44,O_H(44),dpd_crc32_iso_hdlc(p,lo));
  if((lb?dpd_crc32_iso_hdlc(p+lo,lb):0)!=O_H(104))O_FAIL(DPD_STATUS_TABLE_CRC,104,O_H(104),lb?dpd_crc32_iso_hdlc(p+lo,lb):0);
@@ -563,14 +569,19 @@ static dpd_status_t decode_online(const uint8_t *h,const uint8_t *p,size_t n,
   if(dpd_get_le32(q+92)>65535||dpd_get_le32(q+96)>65535)O_FAIL(DPD_STATUS_MANUAL_PARAM_OUT_OF_RANGE,i*104+92,65535,dpd_get_le32(q+92));
   if(dpd_get_le32(q+92)!=65535||dpd_get_le32(q+96))O_FAIL(DPD_STATUS_MANUAL_PARAM_OUT_OF_RANGE,i*104+92,65535,dpd_get_le32(q+92));
   if(kind==1&&dpd_get_le32(q+20))O_FAIL(DPD_STATUS_BAD_WAVEFORM_TYPE,i*104+20,0,dpd_get_le32(q+20));
-  if((mode&&!sn)||sn>512||(uint64_t)off+sn>gc)O_FAIL(DPD_STATUS_CAPACITY_EXCEEDED,i*104+88,512,sn);
+  if((mode&&!sn)||sn>(general?DPD_NLFM_MAX_PROFILE_SEGMENTS:512U)||(uint64_t)off+sn>gc)O_FAIL(DPD_STATUS_CAPACITY_EXCEEDED,i*104+88,512,sn);
   if(lab&&!sn)O_FAIL(DPD_STATUS_CAPACITY_EXCEEDED,i*104+88,1,sn);
-  if(lab&&sn>(mode==2?DPD_LAB_AGILE_PROFILE_SEGMENTS:DPD_LAB_MAX_PROFILE_SEGMENTS))O_FAIL(DPD_STATUS_CAPACITY_EXCEEDED,i*104+88,mode==2?DPD_LAB_AGILE_PROFILE_SEGMENTS:DPD_LAB_MAX_PROFILE_SEGMENTS,sn);
-  if(mode&&(ll||hold||lut))O_FAIL(DPD_STATUS_COMPENSATION_NOT_ALLOWED,i*104+72,0,ll|hold|lut);
-  if(!mode){
+  if(lab&&sn>capacity)O_FAIL(DPD_STATUS_CAPACITY_EXCEEDED,i*104+88,capacity,sn);
+  if(mode&&!general&&(ll||hold||lut))O_FAIL(DPD_STATUS_COMPENSATION_NOT_ALLOWED,i*104+72,0,ll|hold|lut);
+  if(!mode||general){
+   if(general&&!comp&&(ll||hold||lut))O_FAIL(DPD_STATUS_COMPENSATION_NOT_ALLOWED,i*104+72,0,ll|hold|lut);
    if(comp&&!ll)O_FAIL(DPD_STATUS_CORRECTION_LUT_FAULT,i*104+76,1,ll);
    if(ll){if(!hold||ll>65536||(uint64_t)ll*hold<len||(uint64_t)lut+ll*4>lb||(lut&3U))O_FAIL(DPD_STATUS_BAD_LUT_LENGTH,i*104+76,len,ll);}
    else if(hold||lut)O_FAIL(DPD_STATUS_BAD_LUT_LAYOUT,i*104+72,0,hold|lut);
+   if(general&&ll){
+    for(j=0;j<ll;j++)if(dpd_get_le32(p+lo+lut+4U*j)&65535U)
+     O_FAIL(DPD_STATUS_BAD_COMPENSATION_POLICY,lo+lut+4U*j,0,dpd_get_le32(p+lo+lut+4U*j)&65535U);
+   }
   }
   for(j=0;j<sn;j++){
    const uint8_t *s=p+go+(off+j)*88;uint32_t sw=dpd_get_le32(s+8);
@@ -585,7 +596,7 @@ static dpd_status_t decode_online(const uint8_t *h,const uint8_t *p,size_t n,
    if(lab&&j>=3){
     uint64_t earliest=0;
     if(j>3){uint32_t release=dpd_get_le32(p+go+(off+j-3)*88+4);earliest=prefetch_complete+1;if(earliest<release)earliest=release;}
-    prefetch_complete=earliest+DPD_LAB_PREFETCH_LATENCY_WORDS;
+    prefetch_complete=earliest+(general?DPD_NLFM_PREFETCH_WORDS:DPD_LAB_PREFETCH_LATENCY_WORDS);
     if(prefetch_complete>=coverage)O_FAIL(DPD_STATUS_BAD_NLFM_RANGE,go+(off+j)*88+4,prefetch_complete+1,coverage);
    }
    if(lab&&mode&&(get64(s+52)||get64(s+60)||get64(s+68)))O_FAIL(DPD_STATUS_UNSUPPORTED_MODE,go+(off+j)*88+52,0,1);
@@ -597,6 +608,21 @@ static dpd_status_t decode_online(const uint8_t *h,const uint8_t *p,size_t n,
  }
  for(i=0;i<gc;i++)if(!segment_used[i])O_FAIL(DPD_STATUS_BAD_SLOT_BINDING,go+i*88,1,0);
  slots=p+so;
+ if(general&&!f->mask_count&&dpd_get_le32(slots+8)==1&&dpd_get_le32(slots+20)==1)
+  O_FAIL(DPD_STATUS_SLOT_GEOMETRY,208,1,0);
+ if(f->mask_count){
+  uint32_t words=dpd_get_le32(p+12),previous=0;
+  if(dpd_get_le32(slots+8)!=1 || dpd_get_le32(slots+20)!=1 || dpd_get_le32(p+116)!=words ||
+     dpd_get_le32(slots+16)||dpd_get_le32(slots+28)||dpd_get_le32(slots+44)||
+     dpd_get_le32(slots+48)||dpd_get_le32(slots+52)!=dpd_get_le32(slots+56))
+   O_FAIL(DPD_STATUS_SLOT_GEOMETRY,so,0,1);
+  for(i=0;i<f->mask_count;i++){
+   uint32_t at=lo+lb+i*8,word=dpd_get_le32(p+at);
+   if(word>=words||(i&&word<=previous)||dpd_get_le32(p+at+4)>65535U)
+    O_FAIL(DPD_STATUS_SLOT_GEOMETRY,at,words,word);
+   previous=word;
+  }
+ }
  for(i=0;i<sc;i++){
   const uint8_t *s=slots+i*64;uint32_t id=dpd_get_le32(s),dur=dpd_get_le32(s+4),enabled=0;
   if(dpd_crc32_iso_hdlc(s,60)!=dpd_get_le32(s+60))O_FAIL(DPD_STATUS_TABLE_CRC,so+i*64+60,0,dpd_get_le32(s+60));

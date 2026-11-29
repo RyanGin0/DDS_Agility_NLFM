@@ -75,7 +75,7 @@ dpd_status_t waveform_device_init(uint32_t epoch)
 #if WAVEFORM_LAB_PLATFORM
  dsb();
  result=waveform_hw_access_init(&hardware,XPAR_WAVEFORM_CONTROL_BASEADDR,NULL,0,0,mmio_read,mmio_write,NULL,now_ms);
- if(!result&&(hardware.abi_id!=WAVEFORM_ABI_ID||hardware.abi_version!=WAVEFORM_COMPACT_ABI_VERSION))return DPD_STATUS_UNSUPPORTED_MODE;
+ if(!result&&(hardware.abi_id!=WAVEFORM_ABI_ID||(hardware.abi_version!=WAVEFORM_COMPACT_ABI_VERSION&&hardware.abi_version!=WAVEFORM_NLFM_ABI_VERSION)))return DPD_STATUS_UNSUPPORTED_MODE;
 #else
  Xil_SetTlbAttributes(XPAR_LFM_DPD_CTRL_BASEADDR,DEVICE_MEMORY);
  Xil_SetTlbAttributes(XPAR_LFM_DPD_LUT_CH0_BASEADDR,DEVICE_MEMORY);

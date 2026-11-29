@@ -360,6 +360,8 @@ static int complete_frame(void)
             dpd_put_le32(&response[4],dpd_get_le32(&response[4])|0x100U);
             if(caps[0]==WAVEFORM_ABI_ID&&caps[1]==WAVEFORM_COMPACT_ABI_VERSION&&caps[2]==DPD_LAB_MAX_PROFILE_SEGMENTS&&caps[3]==DPD_LAB_MAX_SEGMENTS)
                 dpd_put_le32(&response[4],dpd_get_le32(&response[4])|0x200U);
+            if(caps[0]==WAVEFORM_ABI_ID&&caps[1]==WAVEFORM_NLFM_ABI_VERSION)
+                dpd_put_le32(&response[4],dpd_get_le32(&response[4])|0x600U);
             for(i=0;i<4;i++)dpd_put_le32(&response[32+i*4],caps[i]);
             hello_bytes=48U;
         }

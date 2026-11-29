@@ -196,9 +196,9 @@ dpd_status_t waveform_runtime_dispatch(waveform_runtime_t *c,const uint8_t *h,si
    * only accepts its explicit schema3 contract, including selectors/VALIDATE. */
   if(c->hal.read_capabilities){uint32_t caps[4];
    if(!c->hal.read_capabilities(c->hal.context,caps)){
-    int lab_hw=caps[0]==WAVEFORM_ABI_ID&&caps[1]==WAVEFORM_COMPACT_ABI_VERSION;
+    int lab_hw=caps[0]==WAVEFORM_ABI_ID&&(caps[1]==WAVEFORM_COMPACT_ABI_VERSION||caps[1]==WAVEFORM_NLFM_ABI_VERSION);
     int lab_frame=f.schema_version==3&&(f.feature_flags&DPD_ONLINE_LAB_COMPACT);
-    if(lab_hw!=lab_frame)return DPD_STATUS_UNSUPPORTED_MODE;
+    if(lab_hw!=lab_frame||((f.feature_flags&DPD_ONLINE_GENERAL_NLFM)&&caps[1]!=WAVEFORM_NLFM_ABI_VERSION))return DPD_STATUS_UNSUPPORTED_MODE;
    }else if(f.schema_version==3&&(f.feature_flags&DPD_ONLINE_LAB_COMPACT))return DPD_STATUS_UNSUPPORTED_MODE;
   }else if(f.schema_version==3&&(f.feature_flags&DPD_ONLINE_LAB_COMPACT))return DPD_STATUS_UNSUPPORTED_MODE;
  if(f.message_type==DPD_MSG_PLAN_STATUS){

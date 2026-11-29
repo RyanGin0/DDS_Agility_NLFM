@@ -4,11 +4,11 @@
 static int rd(waveform_hw_access_context_t *h,uint32_t off,uint32_t *v){return h->read32(h->io_context,h->base+off,v);}
 static int wr(waveform_hw_access_context_t *h,uint32_t off,uint32_t v){return h->write32(h->io_context,h->base+off,v);}
 static int abi(waveform_hw_access_context_t *h){uint32_t a,b;if(rd(h,WAVEFORM_REG_ID,&a)||rd(h,WAVEFORM_REG_VERSION,&b))return 0;
- if((a!=WAVEFORM_LEGACY_ABI_ID||b!=WAVEFORM_LEGACY_ABI_VERSION)&&(a!=WAVEFORM_ABI_ID||(b!=WAVEFORM_ADVANCED_ABI_VERSION&&b!=WAVEFORM_COMPACT_ABI_VERSION)))return 0;
+ if((a!=WAVEFORM_LEGACY_ABI_ID||b!=WAVEFORM_LEGACY_ABI_VERSION)&&(a!=WAVEFORM_ABI_ID||(b!=WAVEFORM_ADVANCED_ABI_VERSION&&b!=WAVEFORM_COMPACT_ABI_VERSION&&b!=WAVEFORM_NLFM_ABI_VERSION)))return 0;
  if(h->abi_id&&(a!=h->abi_id||b!=h->abi_version))return 0;
  h->abi_id=a;h->abi_version=b;h->online=a==WAVEFORM_ABI_ID;return 1;}
 static int legacy_quality(waveform_hw_access_context_t *h){return !h->mode&&h->schema!=3;}
-static int compact_lab(waveform_hw_access_context_t *h){return h->abi_id==WAVEFORM_ABI_ID&&h->abi_version==WAVEFORM_COMPACT_ABI_VERSION;}
+static int compact_lab(waveform_hw_access_context_t *h){return h->abi_id==WAVEFORM_ABI_ID&&(h->abi_version==WAVEFORM_COMPACT_ABI_VERSION||h->abi_version==WAVEFORM_NLFM_ABI_VERSION);}
 static void done(waveform_hw_access_context_t *h,dpd_status_t r){h->terminal=r;h->completed=1;}
 static int safe(waveform_hw_access_context_t *h){return (h->observation.last_status&(Q_MOVING|LFM_DPD_CTRL_STATUS_SAFE_IDLE))==LFM_DPD_CTRL_STATUS_SAFE_IDLE;}
 static int qsample(waveform_hw_access_context_t *h){correction_controller_result_t r=correction_controller_poll_session(h->quality,&h->observation);return r==LFM_DPD_CTRL_SUCCESS?1:r==LFM_DPD_CTRL_IN_PROGRESS?0:-1;}
@@ -56,6 +56,7 @@ static dpd_status_t load_cb(void *v,const uint8_t *hdr,const uint8_t *p,size_t n
  r=waveform_protocol_validate_frame(hdr,DPD_PLAN_HEADER_BYTES,p,n,&h->frame,&e);if(r)return r;
  if(h->frame.mode==2)return DPD_STATUS_UNSUPPORTED_MODE;
  if(!abi(h))return DPD_STATUS_HW_REJECTED;
+ if((h->frame.feature_flags&DPD_ONLINE_GENERAL_NLFM)&&h->abi_version!=WAVEFORM_NLFM_ABI_VERSION)return DPD_STATUS_UNSUPPORTED_MODE;
  if(compact_lab(h)&&(h->frame.schema_version!=3||!(h->frame.feature_flags&DPD_ONLINE_LAB_COMPACT)))return DPD_STATUS_UNSUPPORTED_MODE;
  if(!compact_lab(h)&&h->frame.schema_version==3&&(h->frame.feature_flags&DPD_ONLINE_LAB_COMPACT))return DPD_STATUS_UNSUPPORTED_MODE;
  if(h->frame.profile_count>2||h->frame.slot_count!=1)return DPD_STATUS_CAPACITY_EXCEEDED;
@@ -194,7 +195,7 @@ static void poll_cb(void *v)
  if(h->kind==WAVEFORM_PENDING_LOAD){
   p=h->payload+h->index*104;
   switch(h->phase){
-  case 0:a[0]=h->generation;a[1]=h->mode;a[2]=h->compensation;a[3]=h->schema;if(compact_lab(h))a[4]=h->frame.feature_flags;if(send(h,WAVEFORM_CMD_BEGIN,a))h->phase=h->schema==3&&!h->mode?10U:1U;return;
+  case 0:a[0]=h->generation;a[1]=h->mode;a[2]=h->compensation;a[3]=h->schema;if(compact_lab(h))a[4]=h->frame.feature_flags;a[5]=h->frame.mask_count;if(send(h,WAVEFORM_CMD_BEGIN,a))h->phase=h->frame.mask_count?14U:(h->schema==3&&(!h->mode||h->compensation)?10U:1U);return;
   case 1:
    if(legacy_quality(h)&&!quality_load_tick(h))return;
    for(i=0;i<26;i++)a[i]=dpd_get_le32(p+i*4);
@@ -232,6 +233,13 @@ static void poll_cb(void *v)
    for(i=0;i<a[2];i++)a[3+i]=dpd_get_le32(h->payload+h->frame.lut_blob_offset+dpd_get_le32(p+72)+(h->lut_cursor+i)*4);
    if(send(h,WAVEFORM_CMD_LUT,a)){h->lut_cursor+=a[2];h->phase=11;}return;
   case 11:h->phase=10;return;
+  case 14:
+   if(h->segment<h->frame.mask_count){
+    const uint8_t *entry=h->payload+h->frame.lut_blob_offset+h->frame.lut_blob_bytes+8U*h->segment;
+    a[0]=h->segment;a[1]=dpd_get_le32(entry);a[2]=dpd_get_le32(entry+4);
+    if(send(h,WAVEFORM_CMD_RF_MASK,a))h->segment++;
+   }else{h->segment=0;h->phase=h->compensation?10U:1U;}
+   return;
   case 12:
    if(h->bind_index>=h->frame.slot_count){h->phase=7;return;}
    p=h->payload+h->frame.slot_table_offset+h->bind_index*h->frame.slot_entry_bytes;
@@ -267,7 +275,7 @@ static dpd_status_t resolve_cb(void *v,uint32_t op,waveform_hw_snapshot_t *s)
 {waveform_hw_access_context_t *h=v;if(op!=h->operation)return DPD_STATUS_OPERATION_CONFLICT;return completion_cb(v,h->kind,s);}
 static dpd_status_t timing_cb(void *v,waveform_timing_t *t){waveform_hw_access_context_t *h=v;*t=h->timing;return t->valid?DPD_STATUS_OK:DPD_STATUS_HW_REJECTED;}
 static dpd_status_t diagnostics_cb(void *v,uint32_t *p){waveform_hw_access_context_t *h=v;if(!abi(h)||!h->online)return DPD_STATUS_UNSUPPORTED_MODE;if(!h->have_snapshot)return DPD_STATUS_HW_TIMEOUT;memcpy(p,h->diagnostics,sizeof(h->diagnostics));return DPD_STATUS_OK;}
-static dpd_status_t capabilities_cb(void *v,uint32_t *p){waveform_hw_access_context_t *h=v;if(!abi(h)||!h->online)return DPD_STATUS_UNSUPPORTED_MODE;p[0]=h->abi_id;p[1]=h->abi_version;p[2]=compact_lab(h)?DPD_LAB_MAX_PROFILE_SEGMENTS:512;p[3]=compact_lab(h)?DPD_LAB_MAX_SEGMENTS:4096;return DPD_STATUS_OK;}
+static dpd_status_t capabilities_cb(void *v,uint32_t *p){waveform_hw_access_context_t *h=v;if(!abi(h)||!h->online)return DPD_STATUS_UNSUPPORTED_MODE;p[0]=h->abi_id;p[1]=h->abi_version;p[2]=h->abi_version==WAVEFORM_NLFM_ABI_VERSION?DPD_NLFM_MAX_PROFILE_SEGMENTS:(compact_lab(h)?DPD_LAB_MAX_PROFILE_SEGMENTS:512);p[3]=compact_lab(h)?2U*p[2]:4096;return DPD_STATUS_OK;}
 /* Experimental CW command: one write only, bounded mailbox wait. No resend.
  * Caller gates this path against an in-flight V1 transaction. */
 static uint32_t clock_cb(void *v);
