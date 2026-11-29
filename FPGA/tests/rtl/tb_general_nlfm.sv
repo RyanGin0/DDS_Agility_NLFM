@@ -24,14 +24,39 @@ module tb_general_nlfm #(parameter PRESSURE=1);
   .sink_data(sink_data),.sink_valid(sink_valid),.debug_trace(debug_trace));
  byte unsigned frame[0:586623];
  reg [15:0] expected_mask[0:39999];
+ reg [511:0] expected_phase[0:1][0:39999];
  integer file,bytes,words,entries,mask_start,seg_start,lut_start,slot_start;
  reg [15:0] tail_mask;
- integer checked=0, pulses=0;
+ integer checked=0, phase_checked=0, output_checked=0, pulses=0;
  string path;
 
  function automatic [31:0] u32(input integer index);
   return {frame[index+3],frame[index+2],frame[index+1],frame[index]};
  endfunction
+ function automatic [59:0] u60(input integer index);
+  return {frame[index+7][3:0],frame[index+6],frame[index+5],frame[index+4],u32(index)};
+ endfunction
+ task build_reference(input integer channel, first_segment, count);
+  integer entry, first_word, end_word;
+  reg [59:0] phase, frequency, slope, curvature, rounded;
+  begin
+   for(integer segment=0;segment<count;segment++)begin
+    entry=first_segment+88*segment;
+    first_word=u32(entry+4);
+    end_word=first_word+u32(entry+8);
+    phase=u60(entry+12);frequency=u60(entry+20);
+    slope=u60(entry+28);curvature=u60(entry+36);
+    for(integer word_index=first_word;word_index<end_word;word_index++)
+     for(integer lane=0;lane<16;lane++)begin
+      rounded=phase+60'd134217728;
+      expected_phase[channel][word_index][lane*32+:32]=rounded[59:28];
+      phase=phase+frequency;
+      frequency=frequency+slope;
+      slope=slope+curvature;
+     end
+   end
+  end
+ endtask
  task command(input integer code);
   integer ticks;
   begin
@@ -86,6 +111,7 @@ module tb_general_nlfm #(parameter PRESSURE=1);
    for(integer k=0;k<26;k++)arguments[k*32+:32]=u32(profile+4*k);
    arguments[26*32+:32]=c;command(3);
    offset=seg_start+88*u32(profile+84);count=u32(profile+88);
+   build_reference(c,offset,count);
    for(position=0;position<count;position++)begin
     for(integer k=0;k<22;k++)arguments[k*32+:32]=u32(offset+88*position+4*k);
     command(4);
@@ -100,7 +126,10 @@ module tb_general_nlfm #(parameter PRESSURE=1);
   arguments[31:0]=1;arguments[63:32]=1;arguments[95:64]=u32(176);command(6);
   arguments[31:0]=1;arguments[63:32]=2;arguments[95:64]=1;command(7);
   wait(pulses==2);
-  $display("GENERAL_NLFM_RTL_PASS masks=%0d words=%0d pulses=%0d",entries,checked,pulses);
+  if(checked!=2*words || phase_checked!=2*words || output_checked!=2*words)
+   $fatal(1,"Incomplete pressure replay: mask=%d phase=%d DAC=%d",checked,phase_checked,output_checked);
+  $display("GENERAL_NLFM_RTL_PASS masks=%0d words=%0d pulses=%0d phase_values=%0d dac_words=%0d",
+    entries,checked,pulses,32*phase_checked,output_checked);
   $finish;
  end
 
@@ -116,7 +145,32 @@ module tb_general_nlfm #(parameter PRESSURE=1);
       engine.g_pipeline[0].current_mask!==((~expected_mask[checked%words])&valid_lanes))
     $fatal(1,"Incorrect sample gating at %d",checked);
    checked++;
-   if(checked%words==0)pulses++;
+  end
+  if(resetn && (|engine.shifted_mask[0] || |engine.shifted_mask[1]))begin
+   integer word_index;
+   word_index=phase_checked%words;
+   if(engine.shifted_index!==word_index ||
+      engine.shifted_phase[0]!==expected_phase[0][word_index] ||
+      engine.shifted_phase[1]!==expected_phase[1][word_index])
+    $fatal(1,"Incorrect 32-bit DDS phase at word %d",word_index);
+   phase_checked++;
+  end
+  if(resetn && (|engine.output_mask[0] || |engine.output_mask[1]))begin
+   integer word_index;
+   reg [15:0] valid_lanes;
+   word_index=output_checked%words;
+   valid_lanes=word_index==words-1 ? tail_mask : 16'hffff;
+   if(engine.output_index!==word_index ||
+      engine.output_mask[0]!==((~expected_mask[word_index])&valid_lanes) ||
+      engine.output_mask[1]!==(expected_mask[word_index]&valid_lanes))
+    $fatal(1,"Incorrect final DAC selection at word %d",word_index);
+   for(integer lane=0;lane<16;lane++)
+    for(integer channel=0;channel<2;channel++)
+     if(!engine.output_mask[channel][lane] &&
+        engine.output_samples[channel*256+lane*16+:16]!==16'd0)
+      $fatal(1,"Muted lane is nonzero at word %d channel %d lane %d",word_index,channel,lane);
+   output_checked++;
+   if(output_checked%words==0)pulses++;
   end
  end
  initial begin #8000000;$fatal(1,"General NLFM watchdog");end
