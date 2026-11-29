@@ -223,7 +223,11 @@ class Configuration:
         if path is None and not self.default_record:
             from .planning import defaults
 
-            return self.with_instruments(defaults(self.root))
+            config = defaults(self.root)
+            template = self.paths.get("waveform_defaults_file")
+            if template is not None:
+                config.update(read_json(template))
+            return self.with_instruments(config)
         return self.decode_experiment(
             self.default_record if path is None else read_json(path)
         )

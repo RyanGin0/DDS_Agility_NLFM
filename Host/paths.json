@@ -3,6 +3,7 @@
   "relative_to": "project_root",
   "paths": {
     "app_dir": "app",
+    "waveform_defaults_file": "app/config/waveform_defaults.json",
     "user_config_file": "app/config/user_platform.json",
     "instruments_config_file": "app/config/instruments.json",
     "capabilities_file": "app/config/firmware_capabilities.json",

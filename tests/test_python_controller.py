@@ -117,7 +117,7 @@ class SessionTests(unittest.TestCase):
 
     def test_missing_and_damaged_user_settings_allow_offline_defaults(self):
         path = self.conf.default_path
-        path.unlink()
+        path.unlink(missing_ok=True)
         first = Configuration(self.root)
         self.assertEqual(Session(first).config["scope_model"], "DSOZ592A")
         self.assertTrue(first.default_file_matches({}))

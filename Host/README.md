@@ -4,6 +4,8 @@ Windows 双击 `start_lab.cmd`。本机需有 uv 和已安装的 Python 3.12。�
 
 ## 运行和使用
 
+首次运行采用 app/config/waveform_defaults.json 的波形参数。界面保存的 user_platform.json 只在本机使用。仪器地址和序列号由所选仪器预设提供。
+
 在仓库根目录执行：
 
 ```powershell
