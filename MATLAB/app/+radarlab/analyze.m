@@ -194,11 +194,14 @@ if general
  gridCoversTrace=frameStep<=min(intervals)/4;
  seamEvidence=isempty(seams) || get(get(c,'metadata',struct()),'nlfm_seam_calibration_verified',false);
  r.metrics.seam_calibration_verified=seamEvidence;
- r.metrics.general_nlfm_r2_met=complete && ~r.integrity.measurement_limited && seamEvidence && ...
-     explicitOrigin && all(seamSeen) && gridCoversTrace && ...
-     get(cfg,'measurement_reference_verified',false) && ...
-     r.metrics.ideal_R2>=0.999999;
- if ~complete || ~all(seamSeen),r.status='轨迹不完整';end
+ qualified=complete && ~r.integrity.measurement_limited && seamEvidence && ...
+     explicitOrigin && all(seamSeen) && gridCoversTrace && get(cfg,'measurement_reference_verified',false);
+ r.quality_pass=qualified && r.metrics.ideal_R2>=0.999999;
+ r.metrics.general_nlfm_r2_met=r.quality_pass;
+ if r.quality_pass,r.status='整脉冲 NLFM 达到门限';
+ elseif qualified,r.status='整脉冲 NLFM 低于门限';
+ elseif ~complete || ~all(seamSeen),r.status='轨迹不完整';
+ else,r.status='已计算，等待测量证据';end
  if ~seamEvidence
   r.warnings{end+1}='跨界测频已计算。实测验收还需记录独立的两路相位及时延校准。';
  end
