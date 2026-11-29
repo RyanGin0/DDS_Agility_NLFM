@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 `default_nettype none
-// The production engine uses one profile with up to 128 descriptors per channel.
+// The production engine uses one profile with up to 2048 descriptors per channel.
 // Up to three segment heads are prepared before START. A registered serial
 // expander prepares later segments into four small buffers while output runs.
 // Phase is modulo 2^60. QUALITY retains cubic amplitude for existing stitching;
@@ -12,17 +12,17 @@ module parallel_phase_generator #(
     parameter integer EARLY_COMMIT = 0
 ) (
     input wire wave_clk, resetn, ce, agile_layout, quality_mode,
-    input wire cold_wr, input wire [11:0] cold_addr,
+    input wire cold_wr, input wire [13:0] cold_addr,
     input wire [3:0] cold_lane, input wire [383:0] cold_data,
-    input wire meta_wr, input wire [11:0] meta_addr,
+    input wire meta_wr, input wire [13:0] meta_addr,
     input wire [159:0] meta_data,
-    input wire verify_rd, input wire [11:0] verify_addr,
+    input wire verify_rd, input wire [13:0] verify_addr,
     input wire [3:0] verify_lane,
     output reg [383:0] verify_data, output reg [159:0] verify_meta,
     output reg verify_valid,
-    input wire compact_wr, input wire [11:0] compact_addr,
+    input wire compact_wr, input wire [13:0] compact_addr,
     input wire [543:0] compact_data,
-    input wire compact_verify, input wire [11:0] compact_verify_addr,
+    input wire compact_verify, input wire [13:0] compact_verify_addr,
     output reg [543:0] compact_verify_data,
     output reg compact_verify_valid,
     input wire prepare, input wire [2:0] prepare_profile,
@@ -31,7 +31,7 @@ module parallel_phase_generator #(
     input wire start, input wire [31:0] start_copies,
     input wire [287:0] payload_start_copies,
     input wire [2:0] profile_index,
-    input wire [9:0] segment_count, input wire [31:0] total_words,
+    input wire [11:0] segment_count, input wire [31:0] total_words,
     input wire stop, clear_fault,
     output wire [7:0] profile_ready,
     output reg active, output reg [511:0] phase_word,
@@ -47,16 +47,16 @@ module parallel_phase_generator #(
     localparam PF_IDLE=0, PF_READ=1, PF_CAPTURE=2, PF_PARTS=3,
                PF_SUMS=4, PF_INIT=5, PF_LANES=6;
 
-    function automatic address_ok(input [11:0] a);
+    function automatic address_ok(input [13:0] a);
         begin address_ok = agile_layout ?
-            (a[11:9] < PROFILE_COUNT && a[8:0] < 32) :
-            (a[11:9] == 0 && a[8:0] < 128); end
+            (a[13:11] < PROFILE_COUNT && a[10:0] < 32) :
+            (a[13:11] == 0); end
     endfunction
-    function automatic [6:0] pool_address(input [11:0] a);
-        begin pool_address = agile_layout ? {a[10:9],a[4:0]} : a[6:0]; end
+    function automatic [10:0] pool_address(input [13:0] a);
+        begin pool_address = agile_layout ? {4'b0000,a[12:11],a[4:0]} : a[10:0]; end
     endfunction
-    function automatic head_address_ok(input [11:0] a);
-        begin head_address_ok = address_ok(a) && a[8:0] < 3; end
+    function automatic head_address_ok(input [13:0] a);
+        begin head_address_ok = address_ok(a) && a[10:0] < 3; end
     endfunction
     function automatic [31:0] rounded_phase(input [59:0] x);
         reg [59:0] rounded;
@@ -76,16 +76,16 @@ module parallel_phase_generator #(
 
     // The memory and its synchronous read register share a hierarchy. There is
     // exactly one syntactic read, including cold readback and online prefetch.
-    (* ram_style="block" *) reg [543:0] descriptors [0:127];
+    (* ram_style="block" *) reg [543:0] descriptors [0:2047];
     reg [543:0] descriptor_q;
-    reg [127:0] descriptor_written;
+    reg [2047:0] descriptor_written;
     reg [2:0] pf_state;
-    reg [9:0] issue_segment, pf_segment;
+    reg [11:0] issue_segment, pf_segment;
     reg [1:0] pf_slot;
     reg [3:0] pf_lane;
     reg read_verify_pending;
     reg [2:0] run_profile;
-    reg [9:0] run_segments, current_segment;
+    reg [11:0] run_segments, current_segment;
     reg [31:0] words_left, segment_left, current_word;
     // Track terminal predicates on the same edges that update their counters.
     // START admission still sees the current word, without a wide comparison
@@ -104,7 +104,7 @@ module parallel_phase_generator #(
     reg [15:0] run_gain;
     reg [159:0] queued_meta [0:3];
     reg [3:0] queue_valid;
-    reg [9:0] queue_segment [0:3];
+    reg [11:0] queue_segment [0:3];
 
     // One cold BRAM read port serves readback and the stopped/ARM preparer.
     // Runtime only reads the active FF buffer; preparing the next profile
@@ -141,13 +141,13 @@ module parallel_phase_generator #(
     // Readiness is registered at PREPARE. Runtime START never traverses
     // cold-written lane bitmaps or cold metadata arrays.
     wire configuration_ok = profile_ok && selected_hot_valid && hot_head_mask[selected_hot_buffer][0] &&
-        segment_count>=1 && segment_count<=(agile_layout?32:128) && total_words!=0 &&
+        segment_count>=1 && segment_count<=(agile_layout?32:2048) && total_words!=0 &&
         (segment_count<2 || hot_head_mask[selected_hot_buffer][1]) &&
         (segment_count<3 || hot_head_mask[selected_hot_buffer][2]);
     wire last_now=active && ce && word_tail && segment_tail && last_segment;
     wire cold_busy=cold_wr || meta_wr || verify_rd || compact_wr || compact_verify;
     wire accept_start=start && !fault && !stop && (!active || last_now) && configuration_ok && !cold_busy;
-    wire [9:0] next_segment=current_segment+1'b1;
+    wire [11:0] next_segment=current_segment+1'b1;
     wire [1:0] next_slot=next_segment[1:0];
     wire next_available=queue_valid[next_slot] && queue_segment[next_slot]==next_segment && queued_meta[next_slot][159:128]!=0;
     wire missing_next=active && ce && segment_left==1 && words_left>1 &&
@@ -160,10 +160,10 @@ module parallel_phase_generator #(
     wire descriptor_write=compact_wr && write_window && address_ok(compact_addr);
     wire verify_compact_read=compact_verify && write_window && !cold_wr && !meta_wr && !compact_wr && address_ok(compact_verify_addr);
     wire prefetch_request=active && !start && !stop && !fault && pf_state==PF_IDLE &&
-        issue_segment<run_segments && {1'b0,issue_segment}<=({1'b0,current_segment}+11'd3) && !queue_valid[issue_segment[1:0]];
-    wire [11:0] issue_address={run_profile,issue_segment[8:0]};
+        issue_segment<run_segments && {1'b0,issue_segment}<=({1'b0,current_segment}+13'd3) && !queue_valid[issue_segment[1:0]];
+    wire [13:0] issue_address={run_profile,issue_segment[10:0]};
     wire descriptor_read=verify_compact_read || prefetch_request;
-    wire [6:0] descriptor_read_address=pool_address(verify_compact_read?compact_verify_addr:issue_address);
+    wire [10:0] descriptor_read_address=pool_address(verify_compact_read?compact_verify_addr:issue_address);
     wire prepare_profile_ok=prepare_profile<PROFILE_COUNT && (agile_layout || prepare_profile==0);
     wire prepare_ready=prepare_profile_ok && profile_ready[prepare_profile];
     wire prepare_request=prepare && !prepare_busy && !cold_busy && !commit_prepared && !fault && prepare_ready;
@@ -171,7 +171,7 @@ module parallel_phase_generator #(
     wire startup_prepare_read=prepare_busy && prepare_issue<48;
     wire startup_read=startup_verify_request || startup_prepare_read;
     wire [7:0] startup_read_address=startup_verify_request ?
-        (verify_addr[11:9]*48+verify_addr[8:0]*16+verify_lane) :
+        (verify_addr[13:11]*48+verify_addr[10:0]*16+verify_lane) :
         (prepare_base+prepare_issue);
     wire cold_mutation=cold_wr || meta_wr || compact_wr;
     wire commit_ok=prepared_valid && hot_valid[prepared_buffer] && !prepare_busy && !prepare && !cold_busy;
@@ -187,11 +187,11 @@ module parallel_phase_generator #(
     wire static_compact_bad=!quality_mode && compact_wr && address_ok(compact_addr) &&
         (compact_data[511:320]!=0 || $signed(compact_data[319:256])<0 ||
          $signed(compact_data[319:256])>AMP_ONE ||
-         (compact_addr[8:0]!=0 && (!static_written[compact_addr[11:9]] ||
-           compact_data[319:256]!=static_amplitude[compact_addr[11:9]])));
+         (compact_addr[10:0]!=0 && (!static_written[compact_addr[13:11]] ||
+           compact_data[319:256]!=static_amplitude[compact_addr[13:11]])));
     wire static_head_bad=!quality_mode && cold_wr && head_address_ok(cold_addr) &&
-        (cold_data[383:256]!=0 || !static_written[cold_addr[11:9]] ||
-         cold_data[255:192]!=static_amplitude[cold_addr[11:9]]);
+        (cold_data[383:256]!=0 || !static_written[cold_addr[13:11]] ||
+         cold_data[255:192]!=static_amplitude[cold_addr[13:11]]);
     wire static_meta_bad=!quality_mode && meta_wr && meta_data[127:64]!=0;
     wire signed [64:0] next_amp [0:15], next_amp_d1 [0:15], next_amp_d2 [0:15];
     wire fault_event,payload_start;
@@ -231,7 +231,7 @@ module parallel_phase_generator #(
         reg [5:0] transfer_index;
         reg transfer_valid;
         (* keep="true" *) reg [23:0] phase_write_token;
-        (* keep="true" *) reg [11:0] amplitude_write_token;
+        (* keep="true" *) reg [13:0] amplitude_write_token;
         assign hot_store_valid[group]=transfer_valid;
         assign hot_store_index[group]=transfer_index;
         always @(posedge wave_clk)begin
@@ -416,13 +416,13 @@ module parallel_phase_generator #(
     reg [63:0] inc16[0:1],inc120[0:1],second256[0:1],second3840[0:1];
     reg [63:0] word_d1[0:1],word_d2[0:1],word_d3[0:1],word_inc[0:1];
     reg [31:0] pf_length;
-    (* keep="true" *) reg [383:0] pf_payload [0:3];
+    (* keep="true" *) reg [383:0] pf_payload [0:3][0:1];
     reg [1:0] pf_payload_lane [0:3],pf_payload_slot [0:3];
-    reg [9:0] pf_payload_segment [0:3];
+    reg [11:0] pf_payload_segment [0:3];
     reg [3:0] pf_payload_valid;
     (* keep="true" *) reg [15:0] pf_phase_write_token [0:3],pf_amplitude_write_token [0:3];
     reg [159:0] pf_payload_meta;
-    wire prefetch_retire=pf_payload_valid[3] && pf_payload_lane[3]==3;
+    wire prefetch_retire=pf_payload_valid[3] && pf_payload_lane[3]==2;
     generate for(genvar pg=0;pg<4;pg=pg+1)begin:g_pf_distribute
         always @(posedge wave_clk)begin
             if(!resetn)begin
@@ -433,22 +433,24 @@ module parallel_phase_generator #(
                     !stop && !fault_event && !payload_start;
                 pf_phase_write_token[pg]<=0;pf_amplitude_write_token[pg]<=0;
                 if(pf_state==PF_LANES && pf_lane[3:2]==pg && !stop && !fault_event && !payload_start)begin
-                    pf_phase_write_token[pg][{pf_slot,pf_lane[1:0]}]<=1;
-                    if(run_quality)pf_amplitude_write_token[pg][{pf_slot,pf_lane[1:0]}]<=1;
+                    pf_phase_write_token[pg][{pf_slot,pf_lane[1],1'b0}+:2]<=2'b11;
+                    if(run_quality)pf_amplitude_write_token[pg][{pf_slot,pf_lane[1],1'b0}+:2]<=2'b11;
                 end
                 if(pf_state==PF_LANES && pf_lane[3:2]==pg)begin
-                    pf_payload[pg]<={word_d2[1],word_d1[1],seed[1],word_d2[0],word_d1[0],seed[0]};
+                    pf_payload[pg][0]<={word_d2[1],word_d1[1],seed[1],word_d2[0],word_d1[0],seed[0]};
+                    pf_payload[pg][1]<={word_d2[1]+(d3[1]<<8),word_d1[1]+word_inc[1],seed[1]+d1[1],
+                        word_d2[0]+(d3[0]<<8),word_d1[0]+word_inc[0],seed[0]+d1[0]};
                     pf_payload_lane[pg]<=pf_lane[1:0];pf_payload_slot[pg]<=pf_slot;pf_payload_segment[pg]<=pf_segment;
                 end
             end
         end
     end endgenerate
     always @(posedge wave_clk)
-        if(pf_state==PF_LANES && pf_lane==15)pf_payload_meta<={pf_length,word_d3[1],word_d3[0]};
+        if(pf_state==PF_LANES && pf_lane==14)pf_payload_meta<={pf_length,word_d3[1],word_d3[0]};
     always @(posedge wave_clk)begin
         if(descriptor_write)descriptors[pool_address(compact_addr)]<=compact_data;
         if(descriptor_read)descriptor_q<=descriptors[descriptor_read_address];
-        if(warm_write)startup_memory[cold_addr[11:9]*48+cold_addr[8:0]*16+cold_lane]<=cold_data;
+        if(warm_write)startup_memory[cold_addr[13:11]*48+cold_addr[10:0]*16+cold_lane]<=cold_data;
         if(startup_read)startup_q<=startup_memory[startup_read_address];
     end
 
@@ -462,7 +464,7 @@ module parallel_phase_generator #(
         end else begin
             prepare_done<=0;startup_read_valid<=startup_read;startup_read_verify<=startup_verify_request;
             if(startup_prepare_read)begin startup_read_index<=prepare_issue[5:0];prepare_issue<=prepare_issue+1'b1;end
-            if(startup_verify_request)startup_verify_meta<=first_meta[verify_addr[11:9]*3+verify_addr[8:0]];
+            if(startup_verify_request)startup_verify_meta<=first_meta[verify_addr[13:11]*3+verify_addr[10:0]];
             if((EARLY_COMMIT ? commit_early : commit_prepared) && commit_ok)active_buffer<=prepared_buffer;
             if(prepare_request)begin
                 prepared_valid<=0;
@@ -557,14 +559,14 @@ module parallel_phase_generator #(
                                 if(queue_start_leaf)begin
                                     if(slot==head+1)queued_phase[lane][slot][slice*64+:64]<=head==0 ? second_phase[lane][slice*64+:64] : third_phase[lane][slice*64+:64];
                                 end else if(pf_phase_write_token[lane/4][slot*4+lane%4])
-                                    queued_phase[lane][slot][slice*64+:64]<=pf_payload[lane/4][slice*64+:64];
+                                    queued_phase[lane][slot][slice*64+:64]<=pf_payload[lane/4][lane%2][slice*64+:64];
                             end
                         end else begin:g_amplitude
                             always @(posedge wave_clk)begin
                                 if(queue_start_leaf)begin
                                     if(slot==head+1 && quality_start_leaf)queued_amplitude[lane][slot][slice*64+:64]<=head==0 ? second_amplitude[lane][slice*64+:64] : third_amplitude[lane][slice*64+:64];
                                 end else if(pf_amplitude_write_token[lane/4][slot*4+lane%4])
-                                    queued_amplitude[lane][slot][slice*64+:64]<=pf_payload[lane/4][192+slice*64+:64];
+                                    queued_amplitude[lane][slot][slice*64+:64]<=pf_payload[lane/4][lane%2][192+slice*64+:64];
                             end
                         end
                         end
@@ -610,11 +612,14 @@ module parallel_phase_generator #(
                     end
                 end
                 PF_INIT:for(integer column=0;column<2;column=column+1)if(column==0 || run_quality)word_d1[column]<=sum1[column]+sum2[column];
-                PF_LANES:if(pf_lane!=15)begin
+                PF_LANES:if(pf_lane!=14)begin
                     for(integer column=0;column<2;column=column+1)if(column==0 || run_quality)begin
-                        seed[column]<=seed[column]+d1[column];d1[column]<=d1[column]+d2[column];d2[column]<=d2[column]+d3[column];
-                        word_d1[column]<=word_d1[column]+word_inc[column];word_inc[column]<=word_inc[column]+(d3[column]<<4);
-                        word_d2[column]<=word_d2[column]+(d3[column]<<8);
+                        seed[column]<=seed[column]+(d1[column]<<1)+d2[column];
+                        d1[column]<=d1[column]+(d2[column]<<1)+d3[column];
+                        d2[column]<=d2[column]+(d3[column]<<1);
+                        word_d1[column]<=word_d1[column]+(word_inc[column]<<1)+(d3[column]<<4);
+                        word_inc[column]<=word_inc[column]+(d3[column]<<5);
+                        word_d2[column]<=word_d2[column]+(d3[column]<<9);
                     end
                 end
                 default:;
@@ -651,10 +656,10 @@ module parallel_phase_generator #(
             if(read_verify_pending)begin compact_verify_data<=descriptor_q;compact_verify_valid<=1;end
             if(descriptor_write)begin
                 descriptor_written[pool_address(compact_addr)]<=1;
-                if(!quality_mode && compact_addr[8:0]==0 && static_seed_valid)begin
-                    static_amplitude[compact_addr[11:9]]<=compact_data[319:256];
-                    static_gain[compact_addr[11:9]]<=rounded_amplitude($signed(compact_data[319:256]));
-                    static_written[compact_addr[11:9]]<=1;
+                if(!quality_mode && compact_addr[10:0]==0 && static_seed_valid)begin
+                    static_amplitude[compact_addr[13:11]]<=compact_data[319:256];
+                    static_gain[compact_addr[13:11]]<=rounded_amplitude($signed(compact_data[319:256]));
+                    static_written[compact_addr[13:11]]<=1;
                 end
             end
             if(startup_read_valid && startup_read_verify)begin
@@ -662,13 +667,13 @@ module parallel_phase_generator #(
                 verify_meta<=startup_verify_meta;verify_valid<=1;
             end
             if(warm_write)begin
-                cache_index=cold_addr[11:9]*3+cold_addr[8:0];
+                cache_index=cold_addr[13:11]*3+cold_addr[10:0];
                 if(cache_written[cache_index]==16'hffff && cache_meta_written[cache_index])begin
                     cache_written[cache_index]<=16'h1<<cold_lane;cache_meta_written[cache_index]<=0;
                 end else cache_written[cache_index]<=cache_written[cache_index]|(16'h1<<cold_lane);
             end
             if(metadata_write)begin
-                cache_index=meta_addr[11:9]*3+meta_addr[8:0];first_meta[cache_index]<=meta_data;
+                cache_index=meta_addr[13:11]*3+meta_addr[10:0];first_meta[cache_index]<=meta_data;
                 cache_length_nonzero[cache_index]<=meta_data[159:128]!=0;cache_meta_written[cache_index]<=1;
                 if(cache_written[cache_index]==16'hffff && cache_meta_written[cache_index])
                     cache_written[cache_index]<=(warm_write && cold_addr==meta_addr)?(16'h1<<cold_lane):16'h0;
@@ -708,10 +713,10 @@ module parallel_phase_generator #(
                         pf_lane<=0;pf_state<=PF_LANES;
                     end
                     PF_LANES:begin
-                        if(pf_lane==15)begin
+                        if(pf_lane==14)begin
                             issue_segment<=issue_segment+1'b1;pf_state<=PF_IDLE;
                         end else begin
-                            pf_lane<=pf_lane+1'b1;
+                            pf_lane<=pf_lane+4'd2;
                         end
                     end
                     default:pf_state<=PF_IDLE;
@@ -723,7 +728,7 @@ module parallel_phase_generator #(
                     else if(segment_left==1)begin
                         current_segment<=next_segment;segment_left<=queued_meta[next_slot][159:128];
                         segment_tail<=queued_meta[next_slot][159:128]==1;
-                        last_segment<=({1'b0,next_segment}+11'd1)=={1'b0,run_segments};
+                        last_segment<=({1'b0,next_segment}+13'd1)=={1'b0,run_segments};
                         queue_valid[next_slot]<=0;
                     end else begin
                         segment_left<=segment_left-1'b1;

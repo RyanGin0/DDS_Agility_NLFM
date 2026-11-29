@@ -79,7 +79,7 @@ module tb_axi_mailbox_audit;
  reg [31:0] value;
  initial begin
   repeat(10)@(negedge aclk);aresetn=1;wresetn=1;repeat(200)@(negedge aclk);
-  read_axi(0,value);check(value==32'h56313038,"ABI ID");read_axi(4,value);check(value==32'h00030003,"ABI version");
+  read_axi(0,value);check(value==32'h56313038,"ABI ID");read_axi(4,value);check(value==32'h00030004,"ABI version");
   split_write(0,16'h100,15,0);split_write(1,16'h17c,15,0);read_axi(16'h17c,value);check(value==32'hdeadbeef,"independent AW W");
   split_write(1,16'h100,7,2);split_write(0,16'h101,15,2);split_write(1,16'h180,15,2);
   @(negedge aclk);araddr=16'h001;arvalid=1;@(posedge aclk);check(arready,"AR ready");@(negedge aclk);arvalid=0;

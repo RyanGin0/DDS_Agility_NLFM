@@ -6,13 +6,13 @@ module tb_parallel_phase;
     reg prepare=0,commit_prepared=0;
     reg [2:0] prepare_profile=0;
     wire prepare_done,prepared_valid;
-    reg [11:0] cold_addr=0,meta_addr=0,verify_addr=0,compact_addr=0,compact_verify_addr=0;
+    reg [13:0] cold_addr=0,meta_addr=0,verify_addr=0,compact_addr=0,compact_verify_addr=0;
     reg [3:0] cold_lane=0,verify_lane=0;
     reg [383:0] cold_data=0;
     reg [159:0] meta_data=0;
     reg [543:0] compact_data=0;
     reg [2:0] profile_index=0;
-    reg [9:0] segment_count=0;
+    reg [11:0] segment_count=0;
     reg [31:0] total_words=0;
     wire [383:0] verify_data;wire [159:0] verify_meta;
     wire [543:0] compact_verify_data;
@@ -141,14 +141,14 @@ module tb_parallel_phase;
             am[0]=poly(amodel[p][0],amodel[p][1],amodel[p][2],amodel[p][3],sample);
             am[1]=amodel[p][1]+sample*amodel[p][2]+choose2(sample)*amodel[p][3];am[2]=amodel[p][2]+sample*amodel[p][3];am[3]=amodel[p][3];
             wanted={32'(length),am[3],am[2],am[1],am[0],ph[3],ph[2],ph[1],ph[0]};
-            @(negedge wave_clk);compact_addr=(p<<9)|s;compact_data=wanted;compact_wr=1;
+            @(negedge wave_clk);compact_addr=(p<<11)|s;compact_data=wanted;compact_wr=1;
             @(negedge wave_clk);compact_wr=0;compact_verify_addr=compact_addr;compact_verify=1;
             @(negedge wave_clk);compact_verify=0;
             wait(compact_verify_valid);#0.10;if(compact_verify_data!==wanted)$fatal(1,"COMPACT_FAIL compact readback p%0d s%0d",p,s);reads=reads+1;
             @(negedge wave_clk);
             if(s<3)begin
                 w3=ph[3]*4096;aw3=am[3]*4096;
-                meta_data={32'(length),aw3,w3};meta_addr=(p<<9)|s;
+                meta_data={32'(length),aw3,w3};meta_addr=(p<<11)|s;
                 for(l=0;l<16;l=l+1)begin
                     w1=16*ph[1]+120*ph[2]+560*ph[3]+l*(16*ph[2]+120*ph[3])+choose2(l)*16*ph[3];
                     w2=256*ph[2]+3840*ph[3]+l*256*ph[3];
@@ -196,8 +196,8 @@ module tb_parallel_phase;
             amodel[p][0]=64'h0800000000000000-p*64'h0100000000000000;amodel[p][1]=0;amodel[p][2]=0;amodel[p][3]=0;
         end
         reset_core(0);base=0;
-        for(s=0;s<128;s=s+1)begin len=s==127?1626:1562;write_segment(0,s,base,len);base=base+len;end
-        if(base!=200000)$fatal(1,"COMPACT_FAIL long total");launch_and_check(0,128,200000);
+        for(s=0;s<2048;s=s+1)begin len=s==2047?1441:97;write_segment(0,s,base,len);base=base+len;end
+        if(base!=200000)$fatal(1,"COMPACT_FAIL long total");launch_and_check(0,2048,200000);
         reset_core(1);
         for(p=0;p<3;p=p+1)begin
             base=0;for(s=0;s<32;s=s+1)begin write_segment(p,s,base,40);base=base+40;end
@@ -358,8 +358,8 @@ module tb_parallel_phase;
         $display("V108_COMPACT_ILLEGAL_START_PASS good_words=%0d rejected_word=%0d control_restart=0 extra_word_latency=3",invalid_start_good_words,invalid_start_word);
         if(fault_cases!=5)$fatal(1,"COMPACT_FAIL fault coverage");
         $display("V108_COMPACT_FAULT_PIPELINE_PASS cases=%0d good_words_before_amplitude_fault=%0d extra_word_latency=3",fault_cases,quarantined_words);
-        if(max_prefetch>32)$fatal(1,"COMPACT_FAIL preparation exceeds compiler budget %0d",max_prefetch);
-        $display("V108_COMPACT_PHASE_PASS words=%0d values=%0d reads=%0d starts=%0d lasts=%0d negatives=%0d max_prefetch_cycles=%0d long_words=200000 pool_rows=128 agile_profiles=3",words,checks,reads,starts,lasts,negative_cases,max_prefetch);
+        if(max_prefetch>16)$fatal(1,"COMPACT_FAIL preparation exceeds compiler budget %0d",max_prefetch);
+        $display("V108_COMPACT_PHASE_PASS words=%0d values=%0d reads=%0d starts=%0d lasts=%0d negatives=%0d max_prefetch_cycles=%0d long_words=200000 pool_rows=2048 agile_profiles=3",words,checks,reads,starts,lasts,negative_cases,max_prefetch);
         if(rejected_local_starts!=3)
             $fatal(1,"COMPACT_FAIL local START rejection coverage %0d",rejected_local_starts);
         $display("V108_COMPACT_LOCAL_START_PASS copies=32 parameter=1 rejected_starts=%0d raw_scalar_tie=1",rejected_local_starts);

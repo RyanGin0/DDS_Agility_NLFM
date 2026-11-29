@@ -79,7 +79,7 @@ module waveform_command_decoder (
     IDLE:if(launch)begin
      args<=arguments;original_op<=opcode;result<=0;response<=0;synthetic<=0;
      case(opcode)
-      1,9,10,12,32,33,34,35,36,37:forward(opcode,arguments[991:0]);
+      1,9,10,12,26,32,33,34,35,36,37:forward(opcode,arguments[991:0]);
       8,14,15:finish(3); // Retired waveform-group selectors.
       16:if(arguments[31:0]>1 || arguments[63:32]>65535 || arguments[95:64]==0 || arguments[95:64]>29)finish(40);
        else begin
@@ -88,7 +88,8 @@ module waveform_command_decoder (
         wave_command[64+:928]<=arguments[96+:928];state<=SEND;
        end
       2:if(arguments[31:0]==0 || arguments[63:32]>1 || arguments[95:64]>1 ||
-             (arguments[63:32]!=0 && arguments[95:64]!=0) ||
+             (arguments[63:32]!=0 && arguments[95:64]!=0 && !arguments[133]) ||
+             (arguments[133] && (arguments[63:32]!=1 || arguments[191:160]>256)) ||
              arguments[127:96]!=3 || (arguments[159:128]&32'h10)==0)finish(49);
         else forward(opcode,arguments[991:0]);
       3,4:if(generation==0)finish(41);
@@ -114,7 +115,7 @@ module waveform_command_decoder (
       if((next_crc^32'hffffffff)!=(original_op==3?args[831:800]:(schema==3?args[703:672]:args[447:416])))begin base_fault<=1;finish(54);end
       else if(original_op==3)begin
        if(args[26*32+:32]>1 || args[127:96]==0 || args[127:96]>200000 ||
-          args[63:32]>1 || args[735:704]>128 || args[95:64]>3 ||
+          args[63:32]>1 || args[735:704]>2048 || args[95:64]>3 ||
           args[767:736]>65535 || args[799:768]>65535)begin base_fault<=1;finish(54);end
        else begin
         current_profile<=args[26*32+:3];profiles[args[26*32+:3]]<=args[831:0];
@@ -163,7 +164,7 @@ module waveform_command_decoder (
     end
     COMPACT_SEND:if(!wave_received && !wave_send)begin
      wave_command<=0;wave_command[31:0]<=25;
-     wave_command[1*32+:32]<={20'b0,current_profile,seg_index[8:0]};
+     wave_command[1*32+:32]<={18'b0,seg_index[10:9],current_profile,seg_index[8:0]};
      wave_command[2*32+:32]<=seg_length;
      wave_command[3*32+:512]<={ad3,ad2,ad1,aa,pd3,pd2,pd1,pp};
      wave_send<=1;state<=COMPACT_REPLY;
@@ -176,7 +177,7 @@ module waveform_command_decoder (
     end
     EXPAND:if(!wave_received && !wave_send)begin
      wave_command<=0;wave_command[31:0]<=17;
-     wave_command[1*32+:32]<={20'b0,current_profile,seg_index[8:0]};wave_command[2*32+:32]<=lane;
+     wave_command[1*32+:32]<={18'b0,seg_index[10:9],current_profile,seg_index[8:0]};wave_command[2*32+:32]<=lane;
      wave_command[3*32+:384]<={wad2,wad1,aa,wpd2,wpd1,pp};
      wave_command[15*32+:64]<=wpd3;wave_command[17*32+:64]<=wad3;
      wave_command[19*32+:32]<=seg_length;

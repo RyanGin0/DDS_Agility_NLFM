@@ -26,7 +26,7 @@ module waveform_engine #(parameter integer TILE0_TRIGGER=0) (
  reg [1:0] mode;
  reg quality_mode_local;
  reg [31:0] ids[0:1],lengths[0:1],holds[0:1],lut_lengths[0:1];
- reg [9:0] segment_counts[0:1];
+ reg [11:0] segment_counts[0:1];
  reg [1:0] present;
  reg [2:0] b0[0:0],b1[0:0];
  reg [31:0] starts0[0:0],starts1[0:0],durations[0:0];
@@ -49,7 +49,7 @@ module waveform_engine #(parameter integer TILE0_TRIGGER=0) (
  reg [31:0] prepared_words[0:1],active_words[0:1];
  reg [31:0] prepared_last_word[0:1],active_last_word[0:1];
  reg [31:0] prepared_hold[0:1],active_hold[0:1];
- reg [9:0] prepared_segments[0:1],active_segments[0:1];
+ reg [11:0] prepared_segments[0:1],active_segments[0:1];
  reg [3:0] prepared_fine[0:1],active_fine[0:1];
  reg [4:0] prepared_tail[0:1],active_tail[0:1];
  reg [15:0] prepared_first_mask[0:1],active_first_mask[0:1];
@@ -96,7 +96,7 @@ module waveform_engine #(parameter integer TILE0_TRIGGER=0) (
  reg [5:0] lut_copy_index;
  reg [1:0] warm_ch;
  reg cold_wr,meta_wr,verify_rd;
- reg [11:0] cold_addr;
+ reg [13:0] cold_addr;
  reg [3:0] cold_lane;
  reg [383:0] cold_data;
  reg [159:0] meta_data;
@@ -312,9 +312,28 @@ module waveform_engine #(parameter integer TILE0_TRIGGER=0) (
   shifted_index<=align_index;
   index_pipe[0]<=shifted_index;for(integer p=1;p<10;p=p+1)index_pipe[p]<=index_pipe[p-1];
  end
+ reg [8:0] rf_event_count,rf_uploaded,rf_cursor;
+ reg rf_owner;
+ (* ram_style="distributed" *) reg [33:0] rf_events[0:255];
+ reg [15:0] rf_mask_pipe[0:9];
+ wire [8:0] rf_lookup=phase_first[0] ? 9'd0 : rf_cursor;
+ wire [33:0] rf_event=rf_events[rf_lookup[7:0]];
+ wire rf_match=rf_lookup<rf_event_count && phase_index[31:0]=={14'b0,rf_event[33:16]};
+ always @(posedge clk)begin
+  if(!resetn || core_reset)begin
+   rf_cursor<=0;rf_owner<=0;
+  end else if(phase_valid[0])begin
+   if(rf_match)begin rf_cursor<=rf_lookup+1'b1;rf_owner<=rf_event[15];end
+   else if(phase_first[0])begin rf_cursor<=0;rf_owner<=0;end
+  end
+  rf_mask_pipe[0]<=rf_match ? rf_event[15:0] : {16{!phase_first[0] && rf_owner}};
+  for(integer p=1;p<10;p++)rf_mask_pipe[p]<=rf_mask_pipe[p-1];
+ end
  generate for(genvar c=0;c<2;c=c+1)begin:g_pipeline
+  wire [15:0] band_mask=c==0 ? ~rf_mask_pipe[9] : rf_mask_pipe[9];
   wire [15:0] current_mask=corrected_valid[c] ?
-    (corrected_index[c]==active_last_word[c]?active_tail_mask[c]:16'hffff):16'd0;
+    ((corrected_index[c]==active_last_word[c]?active_tail_mask[c]:16'hffff) &
+      (rf_event_count==0 ? 16'hffff : band_mask)):16'd0;
   wire [31:0] fine_mask=align_mask[c]<<active_fine[c][1:0];
   always @(posedge clk)begin
    lookup_phase[c]<=phase_words[c*512+:512];lookup_amp[c]<=amplitude_words[c*256+:256];lookup_index[c]<=phase_index[c*32+:32];
@@ -531,7 +550,7 @@ module waveform_engine #(parameter integer TILE0_TRIGGER=0) (
  always @(posedge clk)begin
   if(!resetn)begin
    state<=IDLE;cmd<=0;cmd_done<=0;reply<=0;generation<=0;mode<=0;compensation<=0;schema<=2;
-   quality_mode_local<=1;
+   quality_mode_local<=1;rf_event_count<=0;rf_uploaded<=0;
    cmd_id_match<=0;cmd0_match<=0;cmd1_match<=0;
    lookup0<=0;lookup1<=0;lookup_slot<=0;
    lookup0_valid<=0;lookup1_valid<=0;lookup_slot_valid<=0;lookup_pair_valid<=0;
@@ -609,7 +628,7 @@ module waveform_engine #(parameter integer TILE0_TRIGGER=0) (
     CW_REPLY:begin
      if(cw_done)begin
       if(cmd[31:0]==32 && cw_status==0)begin
-       mode<=3;compensation<=0;quality_mode_local<=0;schema<=3;
+       mode<=3;compensation<=0;quality_mode_local<=0;schema<=3;rf_event_count<=0;rf_uploaded<=0;
        core_stop<=0;core_reset<=1;fault<=0;hardware_status<=0;generation<=generation+1;
        first_owner<=0;timing_owner<=0;first_pending<=0;published<=0;
       end
@@ -645,24 +664,26 @@ module waveform_engine #(parameter integer TILE0_TRIGGER=0) (
      case(command[31:0])
       1:begin running<=0;armed<=0;execution_ready<=0;core_stop<=1;requested_operation<=0;start_copies[0]<=0;start_copies[1]<=0;drain_left<=DRAIN_CYCLES;state<=DRAIN;end
       2:if(!safe_idle)snapshot(20);
-       else if(command[2*32+:32]>1)snapshot(3);
+       else if(command[2*32+:32]>1 || command[6*32+:32]>256)snapshot(3);
        else if(command[2*32+:32]==0 && command[4*32+:32]==2)snapshot(3);
        else begin
        generation<=command[1*32+:32];mode<=command[2*32+:32];compensation<=command[3*32+:32];schema<=command[4*32+:32];
        quality_mode_local<=command[2*32+:32]==0;
+        rf_event_count<=command[5*32+5] ? command[6*32+:9] : 9'd0;
+        rf_uploaded<=0;
        start_copies[0]<=0;start_copies[1]<=0;
        legacy_quality<=0;
        present<=0;slots_present<=0;sealed<=0;published<=0;armed<=0;fault<=0;execution_ready<=0;
        timing_owner<=0;first_owner<=0;first_pending<=0;first_pulse<=0;hardware_status<=0;core_reset<=1;snapshot(0);
       end
       3:if(!safe_idle || command[1*32+:32]>1 ||
-            command[5*32+:32]>128)snapshot(20);else begin
+            command[5*32+:32]>2048)snapshot(20);else begin
        ids[command[1*32+:3]]<=command[2*32+:32];lengths[command[1*32+:3]]<=command[3*32+:32];
-       segment_counts[command[1*32+:3]]<=command[5*32+:10];lut_lengths[command[1*32+:3]]<=command[7*32+:32];
+       segment_counts[command[1*32+:3]]<=command[5*32+:12];lut_lengths[command[1*32+:3]]<=command[7*32+:32];
        holds[command[1*32+:3]]<=command[8*32+:32]==0?1:command[8*32+:32];
        present[command[1*32+:3]]<=1;snapshot(0);
       end
-      6:if(!safe_idle || command[1*32+:32]!=generation)snapshot(43);else begin
+      6:if(!safe_idle || command[1*32+:32]!=generation || rf_uploaded!=rf_event_count)snapshot(43);else begin
        sealed<=1;
        // Legacy firmware fallback. New HAL binds every schema's groups.
        if(schema==2 && slots_present==0)begin
@@ -680,14 +701,19 @@ module waveform_engine #(parameter integer TILE0_TRIGGER=0) (
              command[1*32+10+:2]!=0 || command[1*32+12+:20]!=0)snapshot(20);
        else begin
         // Global alternating profile index maps to one of four local banks.
-        warm_ch<=command[1*32+9];cold_addr<={1'b0,command[1*32+10+:2],command[1*32+:9]};
+        warm_ch<=command[1*32+9];cold_addr<={3'b000,command[1*32+12+:2],command[1*32+:9]};
         cold_lane<=command[2*32+:4];cold_data<=command[3*32+:384];meta_data<=command[15*32+:160];state<=WARM_WRITE;
        end
-      25:if(!safe_idle || sealed || command[1*32+10+:2]!=0 || command[1*32+12+:20]!=0 ||
-             command[1*32+:9]>=128 ||
+      26:if(!safe_idle || sealed || rf_uploaded>=rf_event_count ||
+             command[1*32+:32]!={23'b0,rf_uploaded} || command[2*32+:32]>=200000 ||
+             command[3*32+16+:16]!=0)snapshot(40);else begin
+        rf_events[rf_uploaded[7:0]]<={command[2*32+:18],command[3*32+:16]};
+        rf_uploaded<=rf_uploaded+1'b1;snapshot(0);
+      end
+      25:if(!safe_idle || sealed || command[1*32+10+:2]!=0 || command[1*32+14+:18]!=0 ||
              command[2*32+:32]==0)snapshot(20);
        else begin
-        warm_ch<=command[1*32+9];cold_addr<={1'b0,command[1*32+10+:2],command[1*32+:9]};
+        warm_ch<=command[1*32+9];cold_addr<={3'b000,command[1*32+12+:2],command[1*32+:9]};
         compact_data<={command[2*32+:32],command[3*32+:512]};state<=COMPACT_WRITE;
        end
       default:snapshot(3);
@@ -753,12 +779,12 @@ module waveform_engine #(parameter integer TILE0_TRIGGER=0) (
      // Explicit channel reads keep the cold bank selectors independent.
      prepared_id[0]<=ids[prepared_bank[0]];prepared_words[0]<=lengths[prepared_bank[0]];
      prepared_hold[0]<=holds[prepared_bank[0]];
-     prepared_segments[0]<=segment_counts[prepared_bank[0]]==0?10'd1:segment_counts[prepared_bank[0]];
+     prepared_segments[0]<=segment_counts[prepared_bank[0]]==0?12'd1:segment_counts[prepared_bank[0]];
      prepared_first_mask[0]<=16'hffff<<prepared_fine[0];
      prepared_tail_mask[0]<=16'hffff>>(16-prepared_tail[0]);
      prepared_id[1]<=ids[prepared_bank[1]];prepared_words[1]<=lengths[prepared_bank[1]];
      prepared_hold[1]<=holds[prepared_bank[1]];
-     prepared_segments[1]<=segment_counts[prepared_bank[1]]==0?10'd1:segment_counts[prepared_bank[1]];
+     prepared_segments[1]<=segment_counts[prepared_bank[1]]==0?12'd1:segment_counts[prepared_bank[1]];
      prepared_first_mask[1]<=16'hffff<<prepared_fine[1];
      prepared_tail_mask[1]<=16'hffff>>(16-prepared_tail[1]);
      prepared_period_last<=prepared_period-1;state<=PREPARE_CALC;

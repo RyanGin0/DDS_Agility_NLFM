@@ -138,7 +138,7 @@ module waveform_axi_registers (
     if(s_axi_araddr[1:0]!=0)rresp<=2;
     else case(s_axi_araddr)
      16'h000:rdata<=32'h56313038;
-     16'h004:rdata<=32'h00030003;
+     16'h004:rdata<=32'h00030004;
      16'h014:rdata<=32'h43575132;
      16'h008:rdata<={29'b0,control_ready,1'b0,cmd_busy || launch};
      16'h00c:rdata<=command_result;
