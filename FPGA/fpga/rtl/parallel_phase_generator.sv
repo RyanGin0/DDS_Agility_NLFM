@@ -164,6 +164,22 @@ module parallel_phase_generator #(
     wire [13:0] issue_address={run_profile,issue_segment[10:0]};
     wire descriptor_read=verify_compact_read || prefetch_request;
     wire [10:0] descriptor_read_address=pool_address(verify_compact_read?compact_verify_addr:issue_address);
+    wire [10:0] issue_pool_address=pool_address(issue_address);
+    reg [4:0] pf_presence_bank;
+    reg [31:0] pf_presence_rows;
+    reg pf_descriptor_present;
+    // Match the two existing BRAM read/capture stages. The descriptor bitmap
+    // is frozen during playback. Splitting its lookup keeps the 2048-entry
+    // mux off both the prefetch-state input and the fault quarantine input.
+    always @(posedge wave_clk) begin
+        if(prefetch_request)pf_presence_bank<=issue_pool_address[10:6];
+        if(pf_state==PF_READ)pf_descriptor_present<=pf_presence_rows[pf_presence_bank];
+    end
+    generate for(genvar bank=0;bank<32;bank=bank+1)begin:g_pf_presence
+        wire [63:0] written=descriptor_written[bank*64+:64];
+        always @(posedge wave_clk)
+            if(prefetch_request)pf_presence_rows[bank]<=written[issue_pool_address[5:0]];
+    end endgenerate
     wire prepare_profile_ok=prepare_profile<PROFILE_COUNT && (agile_layout || prepare_profile==0);
     wire prepare_ready=prepare_profile_ok && profile_ready[prepare_profile];
     wire prepare_request=prepare && !prepare_busy && !cold_busy && !commit_prepared && !fault && prepare_ready;
@@ -203,7 +219,7 @@ module parallel_phase_generator #(
     wire [15:0] current_start_local=LOCAL_START_COPIES ? start_copies[15:0] : {16{start}};
     wire [15:0] queued_start_local=LOCAL_START_COPIES ? start_copies[31:16] : {16{start}};
     wire step_stall=active && !ce && !stop && !fault;
-    wire missing_descriptor=prefetch_request && !descriptor_written[pool_address(issue_address)];
+    wire missing_descriptor=pf_state==PF_CAPTURE && !pf_descriptor_present;
     // Three additional word-clock stages quarantine data until all checks
     // corresponding to that word are registered. No wide arithmetic result
     // drives current/queued metadata, the preparer, or runtime CE/reset.
@@ -699,13 +715,11 @@ module parallel_phase_generator #(
                     queue_valid[pf_payload_slot[3]]<=1;
                 end
                 case(pf_state)
-                    PF_IDLE:if(prefetch_request)begin
-                        pf_state<=PF_READ;
-                        if(!descriptor_written[pool_address(issue_address)])pf_state<=PF_IDLE;
-                    end
+                    PF_IDLE:if(prefetch_request)pf_state<=PF_READ;
                     PF_READ:pf_state<=PF_CAPTURE;
                     PF_CAPTURE:begin
-                        pf_length<=descriptor_q[543:512];pf_state<=PF_PARTS;
+                        pf_length<=descriptor_q[543:512];
+                        pf_state<=missing_descriptor ? PF_IDLE : PF_PARTS;
                     end
                     PF_PARTS:pf_state<=PF_SUMS;
                     PF_SUMS:pf_state<=PF_INIT;

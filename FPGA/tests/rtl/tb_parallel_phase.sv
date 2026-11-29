@@ -213,7 +213,15 @@ module tb_parallel_phase;
         @(negedge wave_clk);profile_index=0;segment_count=4;total_words=4;start=1;commit_prepared=1;
         @(negedge wave_clk);start=0;commit_prepared=0;repeat(8)@(negedge wave_clk);
         if(!fault || !underflow)$fatal(1,"COMPACT_FAIL missing deadline did not fault");negative_cases=negative_cases+1;
-        reset_core(1);@(negedge wave_clk);compact_wr=1;compact_addr=(2<<9)|32;
+        // A missing descriptor must also fail the registered presence lookup
+        // with ample time left in the current segment.
+        reset_core(0);for(s=0;s<3;s=s+1)write_segment(0,s,s*48,48);
+        prepare_heads(0);
+        @(negedge wave_clk);profile_index=0;segment_count=4;total_words=192;start=1;commit_prepared=1;
+        @(negedge wave_clk);start=0;commit_prepared=0;repeat(12)@(negedge wave_clk);
+        if(!fault || !underflow || active)$fatal(1,"COMPACT_FAIL missing cold descriptor was consumed");
+        negative_cases=negative_cases+1;
+        reset_core(1);@(negedge wave_clk);compact_wr=1;compact_addr=(2<<11)|32;
         @(negedge wave_clk);compact_wr=0;repeat(4)@(negedge wave_clk);if(!fault)$fatal(1,"COMPACT_FAIL illegal agile pool accepted");negative_cases=negative_cases+1;
         reset_core(0);@(negedge wave_clk);start=1;profile_index=0;segment_count=1;total_words=1;
         @(negedge wave_clk);start=0;repeat(4)@(negedge wave_clk);if(!fault)$fatal(1,"COMPACT_FAIL unprepared trigger accepted");negative_cases=negative_cases+1;
