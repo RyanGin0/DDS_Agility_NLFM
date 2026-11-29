@@ -43,4 +43,4 @@ test_general_nlfm_measurement;
 
 运行 FPGA/tools/verify_fpga_modules.ps1，选择 tb_general_nlfm，并用 GeneralNlfmFrame 指向 pressure.bin。Native C 通过 FPGA/tools/verify_processor.py 的 --nlfm-frame 参数检查同一计划和非法掩码。原有检查见 CONTRIBUTING.md。
 
-板测用已知触发与实际链路延时给分析器提供脉冲起点，验证两路本振相对相位及跨界时延。校准模型必须对应实际通道、线缆和参考面，现有示例模型的历史数据没有绝对双路 LO 相位标定。记录示波器完整采集、频率 RMSE、峰值误差、有效窗口以及跨界覆盖数。最终比较的对象是实际整脉冲频率轨迹和输入目标，门限为 R² ≥ 0.999999。
+板测用已知触发与实际链路延时给分析器提供脉冲起点，验证两路本振相对相位及跨界时延。完成独立测量后，在采集的 metadata 中记录 nlfm_seam_calibration_verified 和测量记录编号。校准模型必须对应实际通道、线缆和参考面，现有示例模型的历史数据没有绝对双路 LO 相位标定。记录示波器完整采集、频率 RMSE、峰值误差、有效窗口以及跨界覆盖数。最终比较的对象是实际整脉冲频率轨迹和输入目标，门限为 R² ≥ 0.999999。

@@ -8,7 +8,8 @@ time=index/fs;
 inside=time>=0 & time<T;
 y=zeros(size(time));
 t=time(inside);
-y(inside)=.25*cos(2*pi*(9e9*t-2.5e9*sin(2*pi*rate*t)/(2*pi*rate)));
+theta=2*pi*(9e9*t-2.5e9*sin(2*pi*rate*t)/(2*pi*rate));
+y(inside)=.25*cos(theta);
 tx=(0:640000)'/6.4e9;
 reference=9e9-2.5e9*cos(2*pi*rate*tx);
 seams=tx(find(diff(reference(1:end-1)>=9e9))+1);
@@ -21,6 +22,14 @@ capture=struct('capture_id','SIM_NLFM_32','source','SIM','time_s',time, ...
 r=radarlab.analyze(capture,cfg);
 assert(r.valid && r.metrics.ideal_R2>=0.999999);
 assert(r.metrics.covered_crossings==64 && r.metrics.expected_crossings==64);
+assert(~r.metrics.seam_calibration_verified && ~r.metrics.general_nlfm_r2_met);
+% Deliberate quadrature phase step in the upper band is diagnostic even
+% when capture metadata declares completed independent seam calibration.
+jumped=capture;
+jumped.voltage_v(inside)=.25*cos(theta+(pi/2)*(cos(2*pi*rate*t)<=0));
+jumped.metadata.nlfm_seam_calibration_verified=true;
+step=radarlab.analyze(jumped,cfg);
+assert(~step.metrics.general_nlfm_r2_met);
 cfg.analysis_origin_explicit=false;
 unbound=radarlab.analyze(capture,cfg);
 assert(~unbound.metrics.general_nlfm_r2_met);

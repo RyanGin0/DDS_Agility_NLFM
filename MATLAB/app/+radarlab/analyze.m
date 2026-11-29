@@ -50,7 +50,7 @@ end
 ordinaryStarts=starts;
 if general && ~isempty(seams)
  boundary=round((seams(:).'-t(1))*fs)+1;
- seamStarts=[boundary-N boundary];
+ seamStarts=[boundary-N boundary-N/2 boundary];
  seamStarts=seamStarts(seamStarts>=sampleFirst & seamStarts<=sampleLast-N+1);
  starts=unique([starts seamStarts]);
 end
@@ -192,11 +192,16 @@ if general
  r.metrics.trajectory_coverage_fraction=nnz(good & inside)/max(nnz(inside),1);
  intervals=diff([start;seams(:);start+T]);
  gridCoversTrace=frameStep<=min(intervals)/4;
- r.metrics.general_nlfm_r2_met=complete && ~r.integrity.measurement_limited && ...
+ seamEvidence=isempty(seams) || get(get(c,'metadata',struct()),'nlfm_seam_calibration_verified',false);
+ r.metrics.seam_calibration_verified=seamEvidence;
+ r.metrics.general_nlfm_r2_met=complete && ~r.integrity.measurement_limited && seamEvidence && ...
      explicitOrigin && all(seamSeen) && gridCoversTrace && ...
      get(cfg,'measurement_reference_verified',false) && ...
      r.metrics.ideal_R2>=0.999999;
  if ~complete || ~all(seamSeen),r.status='轨迹不完整';end
+ if ~seamEvidence
+  r.warnings{end+1}='跨界测频已计算。实测验收还需记录独立的两路相位及时延校准。';
+ end
  if ~explicitOrigin || ~gridCoversTrace
   r.warnings{end+1}='该评分供诊断。验收需要独立脉冲起点和覆盖各频段的测频帧。';
  end
