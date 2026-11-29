@@ -5,10 +5,17 @@ counts=repmat(numel(plan.wordLength),1,2);
 counts(~plan.enabled)=1;
 if ~isempty(plan.firstPrefetchFailure)
     k=plan.firstPrefetchFailure;
-    error('Radar:NLFMPrefetch','Segment %d is late by %d words.',k,-plan.prefetchSlackWords(k-3)+1);
+    first=plan.wordStart(k);
+    error('Radar:NLFMPrefetch','Segment %d (words [%d,%d)) needs %d more prefetch cycles.', ...
+        k,first,first+plan.wordLength(k),1-plan.prefetchSlackWords(k-3));
 end
 if all(plan.enabled)
-    assert(numel(plan.mask)<=256,'Radar:NLFMMasks','More than 256 channel selection words.');
+    selectionCapacity=256;
+    if numel(plan.mask)>selectionCapacity
+        first=double(plan.maskWord(selectionCapacity+1));
+        error('Radar:NLFMMasks','Selection needs %d entries, capacity %d. First excess at word %d (%.6f us).', ...
+            numel(plan.mask),selectionCapacity,first,first/400e6*1e6);
+    end
     schedule=encodeLE(reshape([plan.maskWord(:) uint32(plan.mask(:))].',[],1),'uint32');
 else
     schedule=uint8([]);
@@ -38,7 +45,10 @@ for c=1:2
 end
 tables=[profiles;slot;segments];
 payload=[tables;lut;schedule];
-assert(numel(payload)<=586368,'Radar:NLFMPayload','NLFM packet exceeds the payload capacity.');
+payloadCapacity=586368;
+assert(numel(payload)<=payloadCapacity,'Radar:NLFMPayload', ...
+    'NLFM payload needs %d bytes, capacity %d (short by %d bytes).', ...
+    numel(payload),payloadCapacity,numel(payload)-payloadCapacity);
 packet=waveform.frame(hex2dec('12'),1,payload,256);
 packet(6)=1;
 addresses=[32 36 40 44 48 52 56 64 68 72 76 80 84 88 92 96 100 104 108 ...

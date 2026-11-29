@@ -58,6 +58,18 @@ b=radarlab.compile(c,app);
 assert(isequal(loaded,b.packet) && report.r2>=0.999999);
 assert(numel(report.wordStart)==2048 && isempty(report.firstPrefetchFailure));
 assert(numel(b.packet)==521488 && numel(report.mask)==64);
+assert(isequal(report.segmentCountPerChannel,[2048 2048]) && report.minSegmentWords==19);
+assert(report.firstLegacyOverflowWord==2500 && report.minPrefetchSlackWords==41);
+assert(isequal(report.prefetchDeadlineWord-report.prefetchReadyWord,report.prefetchSlackWords));
+excess=p;
+excess.maskWord=uint32((0:256)');
+excess.mask=repmat(uint16(255),257,1);
+try
+    radarlab.packNLFM(excess,200000,0.5,{uint32([]),uint32([])},[0 0]);
+    error('Radar:CapacityTest','An oversized schedule was accepted.');
+catch exception
+    assert(strcmp(exception.identifier,'Radar:NLFMMasks') && contains(exception.message,'word 256'));
+end
 fprintf('NLFM_CALIBRATED_PASS segments_each=%d events=%d R2=%.12f rmse_Hz=%.3f peak_Hz=%.3f min_slack=%d packet_bytes=%d\n', ...
  numel(report.wordStart),numel(report.mask),report.r2,report.rmseHz,report.peakHz,min(report.prefetchSlackWords),numel(b.packet));
 if ~isempty(outputDir)

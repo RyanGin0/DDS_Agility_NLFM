@@ -21,7 +21,10 @@ cfg.compensation_enabled = true;
 cfg.quality_file = '@models/H_fullband_closedloop_20261110.mat';
 compiled = radarlab.compile(cfg,appRoot);
 disp(compiled.summary)
+disp(compiled.report)
 ```
+
+报告包含各通道有效段数、最短段长、各段预取就绪及截止字、最小预取余量、R²、频率 RMSE 和峰值误差。字序号从 0 开始，每字 2.5 ns。
 
 板卡预加载要求通用 NLFM 的配套 BIT/ELF。HELLO 必须报告 ABI 00030004 和能力 0x400。操作前从配套构建记录选择实际 PS build ID 和 BIT/ELF 哈希。用连接、预览、预加载、启动、停止的现有操作顺序。
 
