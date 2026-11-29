@@ -1,6 +1,6 @@
 # DDS Agility NLFM
 
-RFSoC 双通道波形发生器，支持 CW、LFM、二次 NLFM 和 CW 多频点跳频。Windows 双击 [MATLAB/start_lab.cmd](MATLAB/start_lab.cmd)，或在仓库根目录的 MATLAB 中执行 `run('MATLAB/open_lab.m')`。
+RFSoC 双通道波形发生器，支持 CW、LFM、二次 NLFM、通用 NLFM 和 CW 多频点跳频。[通用 NLFM 使用与验证](MATLAB/app/docs/GENERAL_NLFM.md)。Windows 双击 [MATLAB/start_lab.cmd](MATLAB/start_lab.cmd)，或在仓库根目录的 MATLAB 中执行 `run('MATLAB/open_lab.m')`。
 
 ## 按问题找代码
 
