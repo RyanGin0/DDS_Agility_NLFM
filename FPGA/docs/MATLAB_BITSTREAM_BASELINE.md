@@ -1,6 +1,6 @@
 # 历史 MATLAB 配套 BIT 的 FPGA 源码基线
 
-下列哈希标识历史 BIT/XSA 及其构建输入。当前 RTL 位于 [FPGA/fpga](../fpga/)；主机实际选择的固件及配对哈希见[固件配置](../../MATLAB/app/config/firmware_capabilities.json)。
+下列哈希标识历史 BIT/XSA 及其构建输入。当前 RTL 位于 [FPGA/fpga](../fpga/)；主机实际选择的固件及配对哈希见[固件配置](../../Host/app/config/firmware_capabilities.json)。
 - Linux 原始源码提交：`3cbcbad5678f50b520faeed7a46836ea0ced6a20`。这是 Linux 本地仓库的提交，不是本 GitHub 仓库的提交。
 - 本仓库的导入提交为 `ebec94797a1c4e1efd1630122e2173a194d3f1f3`。记录编制时对下列 21 个 FPGA 构建输入逐项比较了 Git blob，全部一致。
 - Linux 原始提交的 `git archive` 和留存源码归档 SHA-256 均为 `ea4ca64655cbfb6f8f83475b566a2a799b38235773691bc8e5507a0180ce5dff`；归档内 228 个文件与本机源码快照逐项一致。

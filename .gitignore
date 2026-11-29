@@ -1,9 +1,4 @@
-# Experiment records and generated validation output
-/MATLAB/app/data/
-/MATLAB/app/logs/
-/MATLAB/app/tests/results/
-# Machine-local MATLAB state
-/MATLAB/app/runtime/matlab_preferences/
+# Host environments and session output are ignored in Host/.gitignore.
 # Generated caches
 __pycache__/
 *.pyc

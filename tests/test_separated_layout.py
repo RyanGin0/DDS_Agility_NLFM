@@ -7,9 +7,9 @@ ROOT = Path(__file__).resolve().parents[1]
 class SeparatedLayoutTest(unittest.TestCase):
     def test_project_entry_points_are_separated(self):
         for path in (
-            'MATLAB/open_lab.m', 'MATLAB/paths.json',
-            'MATLAB/app/+radarlab/open.m',
-            'MATLAB/app/source/python/waveform_compiler/compiler.py',
+            'Host/open_lab.py', 'Host/paths.json',
+            'Host/ddslab/gui.py',
+            'Host/waveform_compiler/compiler.py',
             'FPGA/fpga/rtl/waveform_engine.sv',
             'FPGA/processor/src/waveform_server_main.c',
             'FPGA/tools/create_vivado_project.tcl',

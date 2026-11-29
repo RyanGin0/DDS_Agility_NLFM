@@ -1,0 +1,15 @@
+[project]
+name = "dds-lab"
+version = "0.1.0"
+description = "Desktop control and offline analysis for the RFSoC waveform generator"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "matplotlib>=3.8",
+    "h5py>=3.10",
+    "hdf5storage>=0.2,<0.3",
+]
+
+[tool.uv]
+package = false

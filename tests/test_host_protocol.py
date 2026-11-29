@@ -5,7 +5,7 @@ import struct
 import sys
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'MATLAB/app/source/python'))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'Host'))
 from waveform_compiler import protocol as wire
 from waveform_compiler.compiler import compile_config
 

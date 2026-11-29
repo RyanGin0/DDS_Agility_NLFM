@@ -10,7 +10,7 @@
 
 ## Run locally
 
-From the repository root, use Python 3.12. The workflow lists the exact runner arguments for each job. The following commands exercise the root and compiler suites and validate the native report on Linux.
+From the repository root, use the Python 3.12 environment created by `uv sync --project Host --locked`. GUI tests need a display. On a headless Linux runner, prefix the full root test command with `xvfb-run -a`. The workflow lists the exact runner arguments for each job. The following commands exercise the root and compiler suites and validate the native report on Linux.
 
 ```sh
 python tools/ci/run_unittests.py --start-directory tests --minimum-tests 48 --expected-skips 8 --allow-skip-prefix test_processor_build_entrypoints.WindowsWrapperTests.
@@ -28,4 +28,4 @@ python tools/ci/run_unittests.py --start-directory tests --pattern test_processo
 
 [run_unittests.py](run_unittests.py) rejects empty or undersized suites, errors, failures, unexpected successes, expected failures, and unapproved skips. Review changes to thresholds or skip policy alongside the affected tests. Actions are pinned to full commits in the workflow. Verify upstream changes before updating those pins.
 
-MATLAB, Vivado/Vitis, routed timing, board communication and RF have separate validation requirements. See [contribution guidelines](../../CONTRIBUTING.md) for the applicable checks and [repository rules](../../AGENTS.md) for merge authorization.
+Vivado/Vitis, routed timing, board communication and RF have separate validation requirements. See [contribution guidelines](../../CONTRIBUTING.md) for the applicable checks and [repository rules](../../AGENTS.md) for merge authorization.
