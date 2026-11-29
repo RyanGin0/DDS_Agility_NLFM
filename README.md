@@ -1,19 +1,19 @@
 # DDS Agility NLFM
 
-RFSoC 双通道波形发生器，支持 CW、LFM、二次 NLFM 和 CW 多频点跳频。Windows 双击 [MATLAB/start_lab.cmd](MATLAB/start_lab.cmd)，或在仓库根目录的 MATLAB 中执行 `run('MATLAB/open_lab.m')`。
+RFSoC 双通道波形发生器，支持 CW、LFM、二次 NLFM 和 CW 多频点跳频。Windows 双击 [Host/start_lab.cmd](Host/start_lab.cmd) 启动 Python 上位机。使用 uv 管理的 Python 3.12，首次运行按 Host/uv.lock 建立独立环境。
 
 ## 按问题找代码
 
 | 要找的功能 | 入口 |
 |---|---|
-| GUI、连接、预览、预加载、启停、采集 | [上位机使用说明和源码地图](MATLAB/app/docs/NETWORK_RELEASE.md) · [Controller.m](MATLAB/app/+radarlab/Controller.m) |
-| 路径、示波器、固件版本 | [paths.json](MATLAB/paths.json) · [instruments.json](MATLAB/app/config/instruments.json) 的 `active.scope` · [firmware_capabilities.json](MATLAB/app/config/firmware_capabilities.json) 的 `selected_firmware` |
-| 波形编译与主机协议 | [Python 编译器](MATLAB/app/source/python/waveform_compiler/) · [MATLAB 主机驱动](MATLAB/app/source/matlab/)；[FPGA/python](FPGA/python/) 是同一编译器的兼容导入路径 |
+| GUI、连接、预览、预加载、启停、采集 | [上位机使用说明](Host/README.md) · [会话控制](Host/ddslab/session.py) |
+| 路径、示波器、固件版本 | [paths.json](Host/paths.json) · [instruments.json](Host/app/config/instruments.json) 的 `active.scope` · [firmware_capabilities.json](Host/app/config/firmware_capabilities.json) 的 `selected_firmware` |
+| 波形编译与主机协议 | [Python 编译器](Host/waveform_compiler/) · [FPGA 与示波器驱动](Host/ddslab/devices/)；[FPGA/python](FPGA/python/) 是同一编译器的兼容导入路径 |
 | DAC 输出、外触发、时钟和引脚 | [功能与通道映射](FPGA/docs/CURRENT_FUNCTIONS.md) · [RTL](FPGA/fpga/rtl/) · [BD](FPGA/fpga/board/) · [XDC](FPGA/fpga/constraints/) |
 | PS 网络、命令与邮箱 | [处理器源码](FPGA/processor/src/) · [协议审阅](FPGA/docs/PROCESSOR_PROTOCOL_AUDIT.md) |
 | 离线回归、历史结果 | [跨层测试](tests/) · [FPGA 测试](FPGA/tests/) · [CI 命令](tools/ci/README.md) · [历次验证记录](audit/README.md) |
 
-示波器预设中的示例地址需要按实际台架填写。HELLO 校验所选 PS 身份与协议；配套 BIT/ELF 以构建或烧录记录中的哈希核对。[独立分析脚本](MATLAB/analysis/)的输入文件需指向实际采集数据。
+示波器预设中的示例地址需要按实际台架填写。HELLO 校验所选 PS 身份与协议；配套 BIT/ELF 以构建或烧录记录中的哈希核对。[独立分析脚本](Host/analysis/)的输入文件需指向实际采集数据。
 
 ## 硬件与处理器重建
 
@@ -23,7 +23,7 @@ RFSoC 双通道波形发生器，支持 CW、LFM、二次 NLFM 和 CW 多频点�
 $Repo = (Get-Location).Path
 $Tools = 'D:\AMDDesignTools\2025.2'
 $Vivado = "$Tools\Vivado\bin\vivado.bat"
-$Python = "$Repo\MATLAB\app\runtime\python\python.exe"
+$Python = (uv python find --managed-python --no-python-downloads 3.12)
 $Build = 'C:\dds-build-new'
 New-Item -ItemType Directory -Path $Build -ErrorAction Stop | Out-Null
 ```
@@ -60,8 +60,8 @@ if ($LASTEXITCODE) { throw "Vitis build failed ($LASTEXITCODE)" }
 
 ## 验证
 
-- **MATLAB**　在仓库根目录执行 `r = runtests('tests'); assertSuccess(r)`，包括固件选择、示波器预设、GUI、主机状态、采集与分析。使用测试替身，无需连接设备。
+- **上位机**　在仓库根目录运行 `Host\start_lab.cmd --check` 与 `Host\start_lab.cmd --gui-smoke`。完整离线回归使用 `uv run --project Host --locked python -m unittest discover -s tests`。
 - **Python 与原生 C**　依赖、完整性门槛和命令见[离线 CI](tools/ci/README.md)。
 - **RTL**　Windows 使用 [verify_fpga_modules.ps1](FPGA/tools/verify_fpga_modules.ps1)，例如 `& "$Repo\FPGA\tools\verify_fpga_modules.ps1" -Vivado "$Tools\Vivado" -Python $Python -OutputDirectory "$Build\rtl"`。数字仿真覆盖模块和接口。板级时钟、接线与 RF 表现需要实测。
 
-[贡献与验证要求](CONTRIBUTING.md) · [协作规则](AGENTS.md) · [main 分支保护](docs/MAIN_PROTECTION.md)
+[逐项重构评估](docs/REFACTOR_REVIEW.md) · [贡献与验证要求](CONTRIBUTING.md) · [协作规则](AGENTS.md) · [main 分支保护](docs/MAIN_PROTECTION.md)

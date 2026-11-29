@@ -11,7 +11,7 @@
 | CW 码流捷变 | 1–256 个不同频点、1–256 项码流；每个有效外触发推进一项，末尾循环 |
 | CW 随机捷变 | 2–256 个候选频点；FPGA 自主选频、相邻不重复，可设置非零 32 位种子复现序列 |
 
-普通脉冲每路脉宽最大 500 μs，PRI 最大 1000 μs，脉冲窗口必须落在 PRI 内。CW 跳频 START 后静默等待首个有效触发，此后在触发间保持当前 CW。MATLAB 双本振 RF 目标覆盖 6.5–11.5 GHz，单频目标低于 9 GHz 分给 CH0，达到 9 GHz 分给 CH1。直连 DAC 时，标记跟随实际启用的数字通道。[主机能力配置](../../MATLAB/app/config/firmware_capabilities.json)
+普通脉冲每路脉宽最大 500 μs，PRI 最大 1000 μs，脉冲窗口必须落在 PRI 内。CW 跳频 START 后静默等待首个有效触发，此后在触发间保持当前 CW。MATLAB 双本振 RF 目标覆盖 6.5–11.5 GHz，单频目标低于 9 GHz 分给 CH0，达到 9 GHz 分给 CH1。直连 DAC 时，标记跟随实际启用的数字通道。[主机能力配置](../../Host/app/config/firmware_capabilities.json)
 
 ### DAC0 和 DAC1 的输出触发
 

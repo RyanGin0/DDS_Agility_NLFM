@@ -23,6 +23,6 @@
 | PS / 主机帧 | 45 次原生 C 调用通过，覆盖分包、背压、超时、合法与非法帧。使用 mock lwIP/MMIO。 | [处理器契约](../FPGA/docs/PROCESSOR_PROTOCOL_AUDIT.md)、[机器清单](../FPGA/reports/integration_review_20261113/processor_verification.json) |
 | Python / MATLAB | 32 项 Python 和 14 项 MATLAB 测试通过，完成五类波形离线编译。MATLAB 首次因服务错误 5202 未启动，重试后退出码 0。 | [主机审阅与验证记录](../audit/README.md) |
 
-本轮未运行完整布局布线、时序/CDC/MTS 签核、配套固件构建或板测。后续桌面实现的实测结果另见[2026-11-14 构建记录](../audit/DESKTOP_BUILD_20261114.md)。当前选择的 PS build ID 由[固件配置](../MATLAB/app/config/firmware_capabilities.json)决定，HELLO 仅验证 PS 身份和协议。
+本轮未运行完整布局布线、时序/CDC/MTS 签核、配套固件构建或板测。后续桌面实现的实测结果另见[2026-11-14 构建记录](../audit/DESKTOP_BUILD_20261114.md)。当前选择的 PS build ID 由[固件配置](../Host/app/config/firmware_capabilities.json)决定，HELLO 仅验证 PS 身份和协议。
 
 逐项计数、原测试环境和目录拆分前的复现命令可查[历史全文](https://github.com/RyanGin0/DDS_Agility_NLFM/blob/6f5ece58ffdb1b33ae3b7c6cfa38481738325160/docs/INTEGRATION_REVIEW.md)。

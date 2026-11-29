@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "relative_to": "project_root",
+  "paths": {
+    "app_dir": "app",
+    "user_config_file": "app/config/user_platform.json",
+    "instruments_config_file": "app/config/instruments.json",
+    "capabilities_file": "app/config/firmware_capabilities.json",
+    "data_dir": "app/data/sessions",
+    "log_dir": "app/logs",
+    "models_dir": "app/resources/models",
+    "presets_dir": "app/resources/presets"
+  }
+}

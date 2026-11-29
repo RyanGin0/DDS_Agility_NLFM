@@ -62,7 +62,7 @@ Use `--cc` to specify a different GCC executable. Omit `--vectors` to run only t
 - Mailbox offsets agree with `waveform_axi_registers.sv`: ID 0x000, version 0x004, busy 0x008, result 0x00C, command 0x010, CW capability 0x014, 32 argument words at 0x100, 64 response words at 0x200. Generated XSA headers determine the physical base. The adapter requires at least a 0x300-byte aperture.
 - `waveform_device.c` uses device-memory mapping plus ordering barriers, consumes the retained boot identity before exposing it, and disables the legacy transaction owner when binding the asynchronous waveform HAL. The compact build never maps the removed correction-controller/LUT apertures.
 - The ordinary waveform manager uses operation IDs, bounded history, SHA-256 content/action identity, boot epochs and generation binding. Replaying a completed load/start must not republish. CWQ2 has a separate state model and must not be assumed to offer the same replay semantics. A timeout or lost CW ACK requires QUERY/recovery, not blind resubmission.
-- Source default `DPD_TCP_BUILD_ID=0x20261001` is an offline fallback. Production `build_processor.py` derives the candidate ID from the source, XSA and build inputs. The host selects its expected PS identity through the [firmware configuration](../../MATLAB/app/config/firmware_capabilities.json).
+- Source default `DPD_TCP_BUILD_ID=0x20261001` is an offline fallback. Production `build_processor.py` derives the candidate ID from the source, XSA and build inputs. The host selects its expected PS identity through the [firmware configuration](../../Host/app/config/firmware_capabilities.json).
 
 ## Module disposition
 

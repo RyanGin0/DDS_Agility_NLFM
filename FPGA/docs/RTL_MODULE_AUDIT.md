@@ -52,7 +52,7 @@
 - MMIO 0x014及响应word40 = `0x43575132`（CWQ2能力标识），不是PS软件构建哈希。
 - 参数窗口0x100..0x17c为32词；响应0x200..0x2fc为64词。
 - 当前在线普通波形每通道最多128段；CW点/序列表各256。历史512/4096容量不可用于此实现。
-- 当时主机使用 PS build ID `0x187D9B3C`。协议能力掩码 0x300、CWQ2 标识和 PS 构建身份各有独立字段；当前主机的预期身份来自[所选固件配置](../../MATLAB/app/config/firmware_capabilities.json)。
+- 当时主机使用 PS build ID `0x187D9B3C`。协议能力掩码 0x300、CWQ2 标识和 PS 构建身份各有独立字段；当前主机的预期身份来自[所选固件配置](../../Host/app/config/firmware_capabilities.json)。
 - 现有schema2/legacy_quality分支部分不可由当前生产BEGIN入口到达；legacy_quality从未置1。综合能剪掉常量分支。保留外部端口/BD兼容壳不等于重复硬件。彻底移除旧源接口须单独更改BD/HAL契约并回归，本次不做未经验证的批量删除。
 
 ## 复现

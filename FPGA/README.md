@@ -10,7 +10,7 @@ Vivado/Vitis 2025.2，器件 `xczu47dr-ffve1156-2-e`。波形逻辑每个 400 MH
 | 创建工程、综合布线、导出 XSA 和构建 ELF | [仓库构建说明](../README.md)、[构建工具](tools/) |
 | 离线验证 | [Windows RTL 仿真](tools/verify_fpga_modules.ps1)、[原生 C 与协议向量](tools/verify_processor.py)、[回归用例](tests/) |
 
-上位机从 [MATLAB/open_lab.m](../MATLAB/open_lab.m) 启动。[FPGA/python](python/waveform_compiler/__init__.py) 供旧测试导入同一份 [Python 波形编译器](../MATLAB/app/source/python/waveform_compiler/)。
+上位机从 [Host/open_lab.py](../Host/open_lab.py) 启动。[FPGA/python](python/waveform_compiler/__init__.py) 供旧测试导入同一份 [Python 波形编译器](../Host/waveform_compiler/)。
 
 ## 历史记录
 

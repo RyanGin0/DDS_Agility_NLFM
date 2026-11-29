@@ -7,7 +7,7 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-CANONICAL = ROOT / "MATLAB/app/source/python"
+CANONICAL = ROOT / "Host"
 COMPATIBILITY = ROOT / "FPGA/python"
 
 
@@ -37,7 +37,7 @@ print(json.dumps(dict(source=str(Path(compiler.__file__).resolve()), hashes=hash
 
 class IntegratedCompilerTests(unittest.TestCase):
     def test_frontend_does_not_claim_a_new_matching_hardware_build(self):
-        cap = json.loads((ROOT / "MATLAB/app/config/firmware_capabilities.json").read_text())
+        cap = json.loads((ROOT / "Host/app/config/firmware_capabilities.json").read_text())
         versions = cap["firmware_versions"]
         self.assertEqual(versions["legacy_qspi"]["build_status"], "HISTORICAL_IDENTITY_REBUILD_REQUIRED")
         self.assertEqual(versions["legacy_qspi"]["expected_build_id"], "0x187D9B3C")
